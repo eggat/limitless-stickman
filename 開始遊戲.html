@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8f5">
+  <title>無限 · LIMITLESS — 2D 技能試煉</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="home" class="screen title-screen">
+  <div class="menu-world" aria-hidden="true"><svg viewBox="0 0 1400 800" preserveAspectRatio="none"><path d="M0 624H1400V800H0Z" fill="#dfe9d8"/><path d="M0 624H1400" stroke="#88a68a" stroke-width="2"/><g fill="#d3dfd2" stroke="#b1c5b0" stroke-width="2"><path d="M50 624V468H177V624M31 468H195V453H31Z"/><path d="M458 624V404H610V624M444 404H625V389H444Z"/><path d="M465 389V366H514V389"/></g><g fill="#edf3e7"><path d="M72 488H92V516H72ZM117 488H137V516H117ZM72 540H92V568H72ZM117 540H137V568H117Z"/><path d="M480 429H499V455H480ZM526 429H545V455H526ZM571 429H590V455H571ZM480 481H499V507H480ZM526 481H545V507H526ZM571 481H590V507H571ZM480 533H499V559H480ZM526 533H545V559H526ZM571 533H590V559H571Z"/></g><path d="M0 630H1400" stroke="#bbcfb5"/></svg></div>
+  <div class="menu-fighter" aria-hidden="true"><svg class="hero-stick" viewBox="0 0 300 370"><defs><filter id="glow"><feGaussianBlur stdDeviation="5"/></filter></defs><ellipse cx="153" cy="340" rx="74" ry="8" fill="#73bdbb" opacity=".1"/><g fill="none" stroke="#345b63" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="72" r="26" fill="#f6f8f5"/><path d="M150 101 L150 208 M150 128 L103 162 L67 147 M150 129 L197 151 L236 125 M150 208 L121 263 L109 324 M150 208 L180 266 L203 324"/></g><path d="M130 70 H170" stroke="#111111" stroke-width="8" stroke-linecap="round"/><circle cx="67" cy="147" r="18" fill="#57d8f4" opacity=".5" filter="url(#glow)"/><circle cx="236" cy="125" r="18" fill="#ff6279" opacity=".5" filter="url(#glow)"/><circle cx="67" cy="147" r="11" fill="#a1f1ff"/><circle cx="236" cy="125" r="11" fill="#ffa3b0"/></svg></div>
+  <div class="menu-panel"><div class="menu-kicker">2D 術式闖關 <span>v0.5</span></div><h1>無限</h1><p class="menu-subtitle">初始之地 · 無限術師</p>
+    <button class="start-button" id="start">開始遊戲 <span>→</span></button>
+    <button class="training-start" id="training-start">訓練中心 <span>自訂血量 ∞</span></button>
+    <div class="menu-options"><button data-panel="levels">關卡選擇</button><button data-panel="characters">角色選擇</button><button data-panel="options">選項</button><button data-panel="help">操作說明</button></div>
+    <div class="menu-controls" id="menu-control-hint"><span>A / D 移動　SPACE 跳躍</span><span>左鍵近戰　右鍵格擋／投射</span></div>
+  </div><div class="menu-footer"><span>電腦／手機皆可遊玩</span><span>赫 · 蒼 · 芷</span></div>
+</section>
+  <section id="game" class="screen hidden" aria-label="遊戲畫面">
+    <canvas id="arena" aria-label="2D 橫向動作遊戲，支援手機觸控；A D 移動、空白鍵跳躍、滑鼠攻擊、E 與 Shift 附魔、Q 融合"></canvas>
+    <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">術師 01 <span>THE LIMITLESS</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div></div></div><div class="level-panel"><span id="level-title">01 / 初始之地</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">向右前進，抵達終點</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
+    <div id="training-tools" class="training-tools hidden"><span>TRAINING LAB</span><button id="training-settings">T · 敵人設定</button><button id="training-reset">R · 重建訓練場</button><b id="training-stats"></b></div><div id="cataclysm-label" class="cataclysm-label hidden"><span>極式解放</span><strong>芷</strong><small>空間崩壞 · 沿途湮滅</small></div><div id="tip" class="game-tip"><span>試煉開始</span> A / D 移動 · SPACE 跳躍 · 朝右方前進</div>
+    <div class="game-bottom"><div class="basic-controls"><div><kbd>左鍵</kbd><span id="left-label">普通攻擊</span></div><div><kbd>右鍵</kbd><span id="right-label">按住格擋</span></div><small>方向依移動／滑鼠位置決定</small></div><div class="skill-bar"><div class="skill red" id="skill-red"><kbd>E</kbd><div><strong>赫</strong><span>斥力附魔</span></div><b class="cooldown">就緒</b><div class="skill-meter"></div></div><div class="skill blue" id="skill-blue"><kbd>SHIFT</kbd><div><strong>蒼</strong><span>引力附魔</span></div><b class="cooldown">就緒</b><div class="skill-meter"></div></div><div class="skill purple locked" id="skill-purple"><kbd>Q</kbd><div><strong>融合 · 芷</strong><span>需同時啟動赫與蒼</span></div><b class="cooldown">未共鳴</b><div class="skill-meter"></div></div></div><button class="help-button" id="help" aria-label="操作說明">? <span>操作說明</span></button></div>
+    <div id="touch-controls" class="touch-controls hidden" aria-label="手機觸控操作">
+      <div class="touch-move"><button id="touch-left" aria-label="向左移動">◀</button><button id="touch-right" aria-label="向右移動">▶</button></div>
+      <div class="touch-skills"><button id="touch-red" class="red"><strong>赫</strong><small>就緒</small></button><button id="touch-blue" class="blue"><strong>蒼</strong><small>就緒</small></button><button id="touch-purple" class="purple"><strong>芷</strong><small>手持雙附魔</small></button></div>
+      <div class="touch-actions"><button id="touch-jump">跳躍</button><button id="touch-attack">近戰</button><button id="touch-block">格擋</button></div>
+      <div class="touch-hint">附魔後點場景投射 · 紅藍同點自動引爆芷</div>
+    </div><div id="cinema" class="hidden"><span>RED × BLUE</span><strong>術式融合</strong><small>兩極交會 · 歸於虛無</small></div>
+  </section>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-card"><button id="close-modal" class="close" aria-label="關閉">×</button><div id="modal-content"></div></div></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</main>
+<script src="game.js"></script>
+</body></html>
