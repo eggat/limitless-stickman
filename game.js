@@ -13,6 +13,7 @@
   training.count = Math.max(1, Math.min(16, Math.floor(Number(training.count) || 6)));
   const keys = new Set();
   const touchHolds = new Map();
+  const joystick = { pointerId: null, x: 0, y: 0, upLatched: false };
   const state = { mode: 'home', time: 0, width: 1280, height: 720, camera: 0, shake: 0,
     player: null, enemies: [], particles: [], projectiles: [], rings: [], texts: [], slashes: [],
     red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 }, ultimateCd: 0, ultimate: null,
@@ -54,15 +55,14 @@
     const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches;
     const detectedTouch = typeof coarsePointer === 'boolean' ? coarsePointer : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || innerWidth <= 900;
     touchMode = settings.controlMode === 'mobile' || (settings.controlMode === 'auto' && !!detectedTouch);
-    const portrait = innerHeight > innerWidth;
-    const reserve = touchMode ? (portrait ? 190 : Math.min(150, Math.max(126, innerHeight * .36))) : 0;
-    viewHeight = Math.max(180, innerHeight - reserve);
+    if (joystick.pointerId !== null) resetJoystick();
+    viewHeight = innerHeight;
     viewScale = Math.max(viewHeight / 720, touchMode ? .6 : 0);
-    viewOffsetY = touchMode && viewScale > viewHeight / 720 ? viewHeight * .77 - FLOOR * viewScale : 0;
+    viewOffsetY = touchMode ? innerHeight * .74 - FLOOR * viewScale : 0;
     if (previousMode !== touchMode) clearInput();
     $('#game').classList.toggle('touch-mode', touchMode);
     $('#touch-controls').classList.toggle('hidden', !touchMode);
-    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏 · 左下四向鍵，上跳、下蹲</span><span>右下普攻／格擋 · 1、2、3 技能</span>' : '<span>W A S D 移動／跳躍／蹲下 · 1 / 2 / 3 技能</span><span>左鍵普攻 · 右鍵格擋／投射</span>';
+    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏 · 左下搖桿，上推跳、下推蹲</span><span>右下普攻／格擋 · 1、2、3 技能</span>' : '<span>W A S D 移動／跳躍／蹲下 · 1 / 2 / 3 技能</span><span>左鍵普攻 · 右鍵格擋／投射</span>';
     canvas.style.height = `${viewHeight}px`;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(viewHeight * dpr);
@@ -140,7 +140,7 @@
       Object.keys(defaults).forEach(k => { const input = $(`#set-${k}`); input.oninput = () => { settings[k] = k === 'controlMode' ? input.value : k === 'volume' ? +input.value : input.checked; saveSettings(); if (k === 'controlMode') { resize(); updateHUD(); } }; });
       $('#options-back').onclick = closeModal;
     } else if (panel === 'help') {
-      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機請橫放：左下四向鍵，上跳、下蹲、左右移動。右下大圓左下半普攻、右上半格擋，均可按住。技能 1 赫、2 蒼、3 芷；附魔後點場景投射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
+      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機請橫放：拖曳左下搖桿左右移動，上推跳躍、下推蹲下。右下大圓左下半普攻、右上半格擋，均可按住。技能 1 赫、2 蒼、3 芷；附魔後點場景投射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
         `<div class="control-list"><div class="control-row"><kbd>A / D 或 ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>SPACE / W / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>S / ↓</kbd><span>蹲下／慢速移動</span></div><div class="control-row"><kbd>滑鼠左鍵</kbd><span>普通近戰；附魔時變為強化近戰</span></div><div class="control-row"><kbd>按住滑鼠右鍵</kbd><span>正常狀態格擋；附魔時向點擊位置發射</span></div><div class="control-row"><kbd>1 / E · 赫</kbd><span>紅色拳頭 · 近戰高傷擊退 / 斥力球</span></div><div class="control-row"><kbd>2 / SHIFT · 蒼</kbd><span>青藍拳頭 · 必中近戰 / 定點強引力場</span></div><div class="control-row"><kbd>3 / Q · 融合</kbd><span>赫 + 蒼同時附魔時可用；融合後向前發射芷球，摧毀沿途敵人與佈景</span></div><div class="control-row"><kbd>紅藍球落點接近</kbd><span>自動融合定點芷，1.5 秒後原地引爆</span></div><div class="control-row"><kbd>ESC</kbd><span>暫停 / 繼續</span></div></div><p class="fine">附魔最多持有 6 秒，近戰不消耗；右鍵投射或持有到期後冷卻 8 秒。赫在點擊位置爆炸，將半徑 480 內敵人向外彈飛；蒼會在落點停留 7 秒並強力吸附。<br><br>紅藍落點相距 190 內即可自動融合成定點芷，順序不限；赫爆炸後有 4 秒能量殘留可供融合。融合 1.5 秒後，半徑 700 內敵人與佈景遭到毀滅性爆炸。自身也會被波及，但同源減傷 80%，實際扣 20 HP。融合期間可自由移動離開範圍。<br><br>手持雙附魔按 Q 仍是向前發射芷，冷卻 20 秒。T 調整訓練設定，訓練時 R 重建場景。</p><button class="primary" id="help-back">了解，繼續試煉</button>`, origin);
       $('#help-back').onclick = closeModal;
     }
@@ -180,8 +180,8 @@
     $('#level-title').textContent = session === 'training' ? '∞ / 訓練中心' : '01 / 初始之地';
     $('#objective').textContent = session === 'training' ? '自由測試 · T 設定 · R 重建' : '向右前進，抵達終點';
     if (session === 'training') $('#tip').innerHTML = '<span>訓練中心</span>右鍵點選任意位置投射 · R 重建訓練場 · T 自訂血量';
-    document.activeElement?.blur(); resize(); updateHUD();
-    if (touchMode) $('#tip').innerHTML = session === 'training' ? '<span>訓練中心</span>點技能附魔，再點場景投射 · 上方可設定與重建' : '<span>開始遊戲</span>左下方向鍵：上跳下蹲 · 右下普攻／格擋與技能 1、2、3';
+    document.activeElement?.blur(); resize(); state.camera = minimumCamera(); updateHUD();
+    if (touchMode) $('#tip').innerHTML = session === 'training' ? '<span>訓練中心</span>點技能附魔，再點場景投射 · 上方可設定與重建' : '<span>開始遊戲</span>左下搖桿：上推跳、下推蹲 · 右下普攻／格擋與技能 1、2、3';
     void requestLandscape();
   }
   $('#rotate-fullscreen').onclick = requestLandscape;
@@ -194,6 +194,7 @@
   document.querySelectorAll('[data-home],.brand').forEach(b => b.onclick = e => { e.preventDefault(); home(); });
   $('#modal').addEventListener('mousedown', e => { if (e.target === $('#modal') && !['dead', 'win'].includes(state.mode)) closeModal(); });
   function clearInput() {
+    resetJoystick();
     keys.clear(); state.mouseRight = false; state.touchAttacking = false; state.touchBlocking = false;
     for (const hold of touchHolds.values()) hold.button.classList.remove('pressed');
     touchHolds.clear(); if (state.player) { state.player.block = false; state.player.crouch = false; }
@@ -264,12 +265,53 @@
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, release));
     button.addEventListener('contextmenu', e => e.preventDefault());
   }
-  bindTouchHold('#touch-left', 'left'); bindTouchHold('#touch-right', 'right'); bindTouchHold('#touch-down', 'down');
   bindTouchHold('#touch-attack', 'attack'); bindTouchHold('#touch-block', 'block');
-  [['#touch-jump', jump], ['#touch-red', () => activate('red')], ['#touch-blue', () => activate('blue')], ['#touch-purple', ultimate]].forEach(([selector, action]) => {
+  [['#touch-red', () => activate('red')], ['#touch-blue', () => activate('blue')], ['#touch-purple', ultimate]].forEach(([selector, action]) => {
     $(selector).addEventListener('pointerdown', e => { e.preventDefault(); if (!orientationBlocked && state.mode === 'play' && !state.ultimate) action(); });
     $(selector).addEventListener('contextmenu', e => e.preventDefault());
   });
+
+  function resetJoystick() {
+    const pointerId = joystick.pointerId;
+    Object.assign(joystick, { pointerId: null, x: 0, y: 0, upLatched: false });
+    const pad = $('#touch-joystick');
+    pad.classList.remove('dragging');
+    pad.style.setProperty('--stick-x', '0px'); pad.style.setProperty('--stick-y', '0px');
+    if (pointerId !== null) { try { pad.releasePointerCapture?.(pointerId); } catch (_) {} }
+  }
+  function moveJoystick(e) {
+    if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
+    const pad = $('#touch-joystick'), rect = pad.getBoundingClientRect();
+    const limit = Math.max(1, rect.width * .28);
+    let dx = e.clientX - rect.left - rect.width / 2, dy = e.clientY - rect.top - rect.height / 2;
+    const distance = Math.hypot(dx, dy), clamp = distance > limit ? limit / distance : 1;
+    dx *= clamp; dy *= clamp;
+    const nx = dx / limit, ny = dy / limit;
+    joystick.x = Math.abs(nx) > .18 ? Math.sign(nx) * Math.min(1, (Math.abs(nx) - .18) / .82) : 0;
+    joystick.y = ny;
+    pad.style.setProperty('--stick-x', `${dx}px`); pad.style.setProperty('--stick-y', `${dy}px`);
+    if (ny < -.55 && !joystick.upLatched) {
+      joystick.upLatched = true;
+      if (!state.ultimate) jump();
+    } else if (ny > -.28) joystick.upLatched = false;
+  }
+  const joystickPad = $('#touch-joystick');
+  joystickPad.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!touchMode || orientationBlocked || state.mode !== 'play' || state.ultimate || joystick.pointerId !== null || e.button > 0) return;
+    joystick.pointerId = e.pointerId; joystick.upLatched = false;
+    joystickPad.setPointerCapture?.(e.pointerId); joystickPad.classList.add('dragging'); moveJoystick(e);
+  });
+  joystickPad.addEventListener('pointermove', e => {
+    if (e.pointerId !== joystick.pointerId) return;
+    e.preventDefault();
+    if (orientationBlocked || state.mode !== 'play') resetJoystick(); else moveJoystick(e);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => joystickPad.addEventListener(type, e => {
+    if (e.pointerId === joystick.pointerId) resetJoystick();
+  }));
+  joystickPad.addEventListener('contextmenu', e => e.preventDefault());
+  function minimumCamera() { return touchMode ? -Math.max(0, 205 / viewScale - 190) : 0; }
 
   // Desktop uses the same numbered abilities without the on-screen direction pad.
   [['red',()=>activate('red')],['blue',()=>activate('blue')],['purple',ultimate]].forEach(([name,action])=>{
@@ -594,18 +636,19 @@
     p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
     if (state.mouseRight) secondary(); else p.block = state.touchBlocking;
     if (state.touchAttacking && !p.block) attack();
-    const move = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
-    p.crouch = p.y >= FLOOR - .1 && (keys.has('KeyS') || keys.has('ArrowDown'));
+    const keyboardMove = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    const move = keyboardMove || joystick.x;
+    p.crouch = p.y >= FLOOR - .1 && (keys.has('KeyS') || keys.has('ArrowDown') || joystick.y > .55);
     const targetSpeed = move * (p.crouch ? 105 : p.block ? 105 : 310);
     p.vx += (targetSpeed - p.vx) * Math.min(1, dt * (p.hurt > .5 ? 3 : 15));
-    if (move && p.attack <= 0 && !p.block) p.face = move;
+    if (move && p.attack <= 0 && !p.block) p.face = Math.sign(move);
     p.x = Math.max(35, Math.min(WORLD - 40, p.x + p.vx * dt));
     const airborne = p.y < FLOOR; p.vy += 1550 * dt; p.y += p.vy * dt;
     if (p.y >= FLOOR) { p.y = FLOOR; if (airborne && p.vy > 300) { burst(p.x, FLOOR - 2, '#789d96', 9, 90); p.land = .14; } p.vy = 0; }
     const cinematicShot = state.projectiles.find(s => s.type === 'purple');
     const focusX = cinematicShot ? cinematicShot.x - state.width * .45 : p.x - state.width * .3;
-    state.camera += (Math.max(0, Math.min(WORLD - state.width, focusX)) - state.camera) * Math.min(1, dt * (cinematicShot ? 9 : 5));
-    state.camera = Math.max(0, state.camera);
+    state.camera += (Math.max(minimumCamera(), Math.min(WORLD - state.width, focusX)) - state.camera) * Math.min(1, dt * (cinematicShot ? 9 : 5));
+    state.camera = Math.max(minimumCamera(), state.camera);
     for (const e of state.enemies) {
       if (e.dead) continue;
       e.flash = Math.max(0, e.flash - dt); e.hit = Math.max(0, e.hit - dt); e.attacking = Math.max(0, e.attacking - dt);
@@ -1020,13 +1063,14 @@
   }
   // Read-only inspection for smoke testing; game state is never modified through this API.
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
-    blocking: state.player?.block, crouching: state.player?.crouch, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
+    blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
-    session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
+    session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
     kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead })), settings: { ...settings }, training: { ...training } }) });
   requestAnimationFrame(frame);
 })();
+
 
 
 
