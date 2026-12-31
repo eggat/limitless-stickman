@@ -184,7 +184,7 @@
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
       hostiles: [], impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
@@ -392,11 +392,50 @@
       state[type].cd = skillCooldown();
     }); sfx('shoot');
   }
+  const CAST_SCALE=1.45,CAST_RECOVERY=.58;
+  const CAST_FRAMES=[
+    {t:0,head:[-3,-61],neck:[-1,-50],shoulder:[-1,-46],hip:[-4,-25],backKnee:[-17,-12],backFoot:[-26,0],frontKnee:[16,-14],frontFoot:[25,0],elbow:[13,-39],hand:[21,-42],supportElbow:[5,-28],support:[14,-39],finger:[28,-44]},
+    {t:.5,head:[-6,-64],neck:[-2,-52],shoulder:[-2,-47],hip:[-7,-25],backKnee:[-20,-11],backFoot:[-28,0],frontKnee:[16,-14],frontFoot:[26,0],elbow:[18,-48],hand:[32,-55],supportElbow:[12,-30],support:[22,-49],finger:[40,-58]},
+    {t:1.15,head:[-7,-65],neck:[-2,-53],shoulder:[-2,-47],hip:[-8,-25],backKnee:[-21,-11],backFoot:[-29,0],frontKnee:[17,-13],frontFoot:[27,0],elbow:[20,-54],hand:[43,-61],supportElbow:[13,-32],support:[28,-56],finger:[53,-65]},
+    {t:2.25,head:[-7,-65],neck:[-2,-53],shoulder:[-2,-47],hip:[-8,-25],backKnee:[-21,-11],backFoot:[-29,0],frontKnee:[17,-13],frontFoot:[27,0],elbow:[20,-54],hand:[43,-61],supportElbow:[13,-32],support:[28,-56],finger:[53,-65]},
+    {t:2.66,head:[-1,-64],neck:[3,-52],shoulder:[3,-47],hip:[-5,-25],backKnee:[-22,-11],backFoot:[-30,0],frontKnee:[18,-13],frontFoot:[28,0],elbow:[29,-55],hand:[51,-62],supportElbow:[20,-34],support:[35,-58],finger:[61,-66]},
+    {t:2.8,head:[3,-63],neck:[6,-51],shoulder:[6,-47],hip:[-4,-25],backKnee:[-22,-11],backFoot:[-30,0],frontKnee:[19,-13],frontFoot:[29,0],elbow:[35,-55],hand:[58,-62],supportElbow:[24,-34],support:[41,-58],finger:[68,-66]}
+  ];
+  const REST_CAST={t:CAST_RECOVERY,head:[0,-61],neck:[0,-50],shoulder:[0,-46],hip:[0,-25],backKnee:[-12,-13],backFoot:[-17,0],frontKnee:[13,-13],frontFoot:[20,0],elbow:[15,-43],hand:[23,-37],supportElbow:[-8,-42],support:[-9,-31],finger:[23,-37]};
+  const RECOVER_FRAMES=[{...CAST_FRAMES[5],t:0},{...CAST_FRAMES[2],t:.13,head:[-12,-63],shoulder:[-7,-46],neck:[-7,-51],hip:[-9,-25],hand:[38,-55],finger:[46,-58],support:[24,-50]},REST_CAST];
+  function blendCast(frames,time){
+    const clamped=Math.max(0,Math.min(time,frames[frames.length-1].t));let a=frames[0],b=frames[frames.length-1];
+    for(let i=1;i<frames.length;i++)if(clamped<=frames[i].t){a=frames[i-1];b=frames[i];break;}
+    const q=b.t===a.t?1:(clamped-a.t)/(b.t-a.t),s=q*q*(3-2*q),pose={};
+    for(const key of Object.keys(a))if(key!=='t')pose[key]=[a[key][0]+(b[key][0]-a[key][0])*s,a[key][1]+(b[key][1]-a[key][1])*s];
+    return pose;
+  }
+  function castPose(time,recovering=false){return blendCast(recovering?RECOVER_FRAMES:CAST_FRAMES,time);}
+  function castAnchor(player,time,face=player.face){const pose=castPose(time);return {x:player.x+face*(pose.finger[0]*CAST_SCALE+67),y:player.y+pose.finger[1]*CAST_SCALE-4};}
+  function drawCastActor(p){
+    const recovering=!state.ultimate,pose=castPose(recovering?CAST_RECOVERY-p.castRecovery:state.ultimate.t,recovering),face=state.ultimate?.face||p.castFace||p.face;
+    const color=mixColor('#223d49','#f0e8ff',state.storm),air=p.grounded?0:12;
+    ctx.save();ctx.fillStyle='#324b3a28';ctx.beginPath();ctx.ellipse(p.x,p.grounded?p.y+4:FLOOR+4,36,5,0,0,Math.PI*2);ctx.fill();
+    ctx.translate(p.x,p.y);ctx.scale(face*CAST_SCALE,CAST_SCALE);ctx.lineCap='round';ctx.lineJoin='round';
+    if(p.hurt>0&&Math.floor(p.hurt*18)%2)ctx.globalAlpha=.55;
+    const segment=(a,b,width,shade=color)=>line(a[0],a[1],b[0],b[1],shade,width);
+    const bk=[pose.backKnee[0],pose.backKnee[1]-air*.5],bf=[pose.backFoot[0],pose.backFoot[1]-air],fk=[pose.frontKnee[0],pose.frontKnee[1]-air*.5],ff=[pose.frontFoot[0],pose.frontFoot[1]-air];
+    segment(pose.hip,bk,4.5);segment(bk,bf,4.5);segment(pose.hip,fk,4.8);segment(fk,ff,4.8);
+    segment(pose.hip,pose.shoulder,5.5);segment(pose.shoulder,pose.neck,4.6);
+    // The lower arm bends up to brace the extended forearm, matching the sketch.
+    segment(pose.shoulder,pose.supportElbow,3.8);segment(pose.supportElbow,pose.support,3.8);circle(...pose.support,2.9,color);
+    segment(pose.shoulder,pose.elbow,4.3);segment(pose.elbow,pose.hand,4.3);circle(...pose.hand,3,color);segment(pose.hand,pose.finger,2.8);
+    circle(...pose.head,11.5,'#fffaf0');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(...pose.head,11.5,0,Math.PI*2);ctx.stroke();
+    line(pose.head[0]-7,pose.head[1]-1,pose.head[0]+7,pose.head[1]-1,'#111111',3.1);
+    if(!recovering){glow(pose.hand[0],pose.hand[1],19,'#c292f4',.35);line(pose.hand[0]+3,pose.hand[1]-1,pose.finger[0]+4,pose.finger[1]-1,'#e6c8ff',1);}
+    ctx.restore();
+  }
+
   function ultimate() {
     if (state.ultimateCd > 0) return;
     if (state.red.active <= 0 || state.blue.active <= 0) return;
     const p = state.player;
-    state.ultimate = { t: 0, x: p.x + p.face * 100, y: p.y - 78, face: p.face };
+    const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.crouch=false;
     state.red.active = 0; state.blue.active = 0; state.red.cd = skillCooldown(); state.blue.cd = skillCooldown();
     state.ultimateCd = state.session === 'training' && training.freeCooldown ? 0 : B.ultimateCooldown; p.vx = 0; p.block = false; state.mouseRight = false;
     state.aftermath = 5;
@@ -446,7 +485,7 @@
       residue.life = 0; field.life = 0;
       const x = (field.x + residue.x) / 2, y = (field.y + residue.y) / 2;
       state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, nextPulse: B.purplePullInterval, pullPulses: 0, exploded: false, life: 1.6, hit: new Set(), fusion: true });
-      state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
+      state.player.fusionGesture=.65;state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
       sfx('charge');
       // The consumed blue sphere transfers its capture to the merging core.
       for (const e of state.enemies) if (e.gravityHeld) { e.vx = 0; e.vy = 0; }
@@ -618,13 +657,13 @@
     updateAtmosphere(dt);
     const p = state.player;
     if (state.ultimate) {
-      const u = state.ultimate; u.t += dt;
+      const u = state.ultimate; u.t += dt;p.face=u.face;Object.assign(u,castAnchor(p,Math.min(2.8,u.t),u.face));
       if (u.t > 1.2 && Math.random() < .55) burst(u.x, u.y, u.t > 1.8 ? colors.purple : (Math.random() < .5 ? colors.red : colors.blue), 1, 80);
       if (u.t >= 2.8) {
         state.projectiles.push({ type: 'purple', x: u.x, y: u.y, vx: u.face * 900, vy: 0, life: 5.5, r: 88, hit: new Set(), pulse: 0, trailX: u.x });
         state.ultimateBursts.push({x:u.x,y:u.y,t:0,life:1,kind:'launch'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
         burst(u.x, u.y, colors.purple, 75, 600); ring(u.x, u.y, colors.purple, 180, .65);
-        shake(26); state.flash = .3; state.aftermath = 5; state.ultimate = null; $('#cinema').classList.add('hidden'); sfx('ultimate');
+        shake(26); state.flash = .3; state.aftermath = 5; p.castRecovery=CAST_RECOVERY;p.castFace=u.face;state.ultimate = null; $('#cinema').classList.add('hidden'); sfx('ultimate');
       }
       updateFX(dt); updateHUD(); return;
     }
@@ -639,11 +678,13 @@
     state.ultimateCd = Math.max(0, state.ultimateCd - dt); state.attackCd = Math.max(0, state.attackCd - dt); state.shootCd = Math.max(0, state.shootCd - dt);
     updateStage(dt);
     if(state.mode!=='play')return;
+    p.castRecovery=Math.max(0,(p.castRecovery||0)-dt);p.fusionGesture=Math.max(0,(p.fusionGesture||0)-dt);
     p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
     if (state.mouseRight) secondary(); else p.block = state.touchBlocking;
     if (state.touchAttacking && !p.block) attack();
     const keyboardMove = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     const move = keyboardMove || joystick.x;
+    if(move||p.attack>0||p.block)p.castRecovery=0;
     p.crouch = p.grounded && (keys.has('KeyS') || keys.has('ArrowDown') || joystick.y > .55);
     const wind=state.session==='stage'&&state.map.level.wind&&p.x>500&&p.x<3100?Math.sin(state.map.time*.8)*110:0;
     const targetSpeed = move * (p.crouch ? B.crouchSpeed : p.block ? B.guardSpeed : B.moveSpeed)+wind;
@@ -944,6 +985,7 @@
     line(ax,ay,jx,jy,color,width);line(jx,jy,bx,by,color,width);
   }
   function stick(p, enemy = false) {
+    if(!enemy&&(state.ultimate||p.castRecovery>0)){drawCastActor(p);return;}
     const speed=enemy?Math.min(1,Math.abs(p.vx)/235):Math.min(1,Math.abs(p.vx)/B.moveSpeed),air=!p.grounded;
     const phase=state.time*14,step=Math.sin(phase),bounce=air?0:Math.abs(Math.cos(phase))*speed*2;
     const attacking=enemy?p.attacking>0:p.attack>0,duration=enemy?.24:p.action==='cast'?.32:.28;
@@ -951,6 +993,7 @@
     const punch=attacking?(progress<.2?-Math.sin(progress/.2*Math.PI/2)*.25:Math.pow(Math.sin(Math.min(1,(progress-.2)/.8)*Math.PI),.55)):0;
     const uppercut=!enemy&&p.comboIndex===2&&p.action==='strike';
     const guarding=p.block||enemy&&p.windup>0,held=enemy&&p.gravityHeld;
+    const remote=!enemy&&p.fusionGesture>0&&!attacking&&!guarding;
     const recoil=enemy&&p.hit>0?Math.min(1,p.hit/.3):!enemy&&p.hurt>.4?.65:0;
     const crouch=!air?(p.land||0)*24+(p.crouch?12:0)+(guarding?4:0)+(uppercut?Math.max(0,-punch)*14:0):0;
     const lean=speed*5+Math.max(0,punch)*9-recoil*12-(guarding?4:0);
@@ -971,8 +1014,15 @@
     line(hipX,hipY,shoulderX,shoulderY,color,5.5);
     const fist={x:guarding?22:23+Math.max(-.25,punch)*48,y:guarding?-58:uppercut?-36-Math.max(0,punch)*39:-37-Math.max(0,punch)*8};
     const rear={x:guarding?11:-9-step*speed*9,y:guarding?-49:-31-Math.max(0,punch)*12};
-    limb(shoulderX-2,shoulderY+2,rear.x,rear.y,1,color,3.8,17);
-    limb(shoulderX+1,shoulderY+2,fist.x,fist.y,uppercut?-1:1,color,4.2,attacking?27:19);
+    if(remote){
+      const reach=Math.sin(Math.min(1,p.fusionGesture/.65)*Math.PI)*.6+.4;
+      fist.x=28+reach*12;fist.y=-53-reach*5;rear.x=24;rear.y=-52;
+      line(shoulderX-2,shoulderY+2,14,-31,color,3.8);line(14,-31,rear.x,rear.y,color,3.8);
+      line(shoulderX+1,shoulderY+2,20,-50,color,4.2);line(20,-50,fist.x,fist.y,color,4.2);line(fist.x,fist.y,fist.x+7,fist.y-3,color,2.7);
+    }else{
+      limb(shoulderX-2,shoulderY+2,rear.x,rear.y,1,color,3.8,17);
+      limb(shoulderX+1,shoulderY+2,fist.x,fist.y,uppercut?-1:1,color,4.2,attacking?27:19);
+    }
     circle(fist.x,fist.y,3.4,color);circle(rear.x,rear.y,2.7,color);
     const headX=lean+recoil*2,headY=-61;
     circle(headX,headY,11.5,enemy?'#f2f1e7':'#fffaf0');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(headX,headY,11.5,0,Math.PI*2);ctx.stroke();
@@ -1102,7 +1152,7 @@
   }
   function drawFusion(u) {
     const t = u.t, merge = Math.max(0, Math.min(1, (t - .8) / 1.5));
-    const dist = 75 * (1 - merge), angle = t * (3 + merge * 6), bx = u.x + Math.cos(angle) * dist, by = u.y + Math.sin(angle) * dist * .65;
+    const dist = 55 * (1 - merge), angle = t * (3 + merge * 6), bx = u.x + Math.cos(angle) * dist, by = u.y + Math.sin(angle) * dist * .65;
     const rx = u.x - Math.cos(angle) * dist, ry = u.y - Math.sin(angle) * dist * .65;
     glow(u.x, u.y, 180, colors.purple, merge);
     drawEnergyCrown(u.x,u.y,125+merge*120,state.time,.35+merge*.65);drawFusionThreads(u.x,u.y,state.time,merge,250+merge*80);
@@ -1322,7 +1372,7 @@
   }
   // Read-only inspection for smoke testing; game state is never modified through this API.
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
-    incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
+    castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded, pullPulses:g.pullPulses })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
