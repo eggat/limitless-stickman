@@ -17,7 +17,7 @@
   const state = { mode: 'home', time: 0, width: 1280, height: 720, camera: 0, shake: 0,
     player: null, enemies: [], particles: [], projectiles: [], rings: [], texts: [], slashes: [],
     red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 }, ultimateCd: 0, ultimate: null,
-    kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, hintTime: 0, mouseRight: false, cleared: false,
+    kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
     touchAttacking: false, touchBlocking: false, impacts: [] };
@@ -25,7 +25,7 @@
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = 7;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
   const SELF_BLAST_DAMAGE = 100, SAME_ORIGIN_REDUCTION = .8;
-  let dpr = 1, last = performance.now(), toastTimer, priorFocus, modalReturn = 'home', touchMode = false, viewHeight = innerHeight, viewScale = 1, viewOffsetY = 0;
+  let dpr = 1, last = performance.now(), priorFocus, modalReturn = 'home', touchMode = false, viewHeight = innerHeight, viewScale = 1, viewOffsetY = 0;
   let audioCtx, orientationBlocked = false, orientationRequestPending = false;
 
   function syncOrientation() {
@@ -74,10 +74,6 @@
   window.screen?.orientation?.addEventListener?.('change', resize);
   resize();
   function saveSettings() { try { localStorage.setItem('limitless-settings', JSON.stringify(settings)); } catch (_) {} }
-  function toast(message) {
-    clearTimeout(toastTimer); $('#toast').textContent = message; $('#toast').classList.remove('hidden');
-    toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), 2400);
-  }
   function sfx(kind) {
     if (!settings.sound) return;
     try {
@@ -110,15 +106,16 @@
     return `<div class="modal-eyebrow">${eyebrow}</div><h2 id="modal-title">${title}</h2><p class="subtitle">${desc}</p>`;
   }
   function showPanel(panel) {
+    if (['help', 'characters'].includes(panel) && state.mode !== 'home') return;
     const origin = state.mode === 'pause' ? modalReturn : state.mode;
     if (panel === 'levels') {
       openModal(heading('CHAPTER SELECT', '關卡選擇', '每一次試煉，都是掌握術式的開始。') +
         `<button class="select-card" id="select-level"><span class="big-num">01</span><div><strong>初始之地</strong><p>單一平地 · 4 個假人 · 可摧毀的背景佈景<br>到達終點即可完成試煉。</p></div><span class="badge">已選擇 ✓</span></button><div class="select-card locked-card"><span class="big-num">02</span><div><strong>下一段旅程</strong><p>更多地形與敵人，等待後續擴充。</p></div><span class="badge">尚未開放</span></div><button class="primary" id="level-start">進入第 01 關 →</button>`, origin);
-      $('#select-level').onclick = () => toast('已選擇：第 01 關 · 初始之地');
+      $('#select-level').onclick = () => $('#level-start').focus();
       $('#level-start').onclick = startGame;
     } else if (panel === 'training') {
       openModal(heading('TRAINING CENTER', '訓練中心', '自由測試引力與破壞力。設定敵人血量，再建立你的訓練場。') +
-        `<div class="training-fields"><div class="training-field"><label for="training-hp">每名敵人的血量</label><input id="training-hp" type="number" min="1" max="1000000000" step="1" value="${training.hp}" inputmode="numeric"><small>1 ～ 1,000,000,000 HP</small></div><div class="training-field"><label for="training-count">敵人數量</label><input id="training-count" type="number" min="1" max="16" step="1" value="${training.count}" inputmode="numeric"><small>1 ～ 16 名</small></div></div><div class="hp-presets" aria-label="血量快速設定"><button data-hp="140">140 HP</button><button data-hp="1000">1,000 HP</button><button data-hp="10000">10,000 HP</button><button data-hp="1000000">100 萬 HP</button></div><div class="setting"><label for="training-attack">敵人反擊<small>關閉時可安心觀察吸引、命中與破壞效果</small></label><input id="training-attack" type="checkbox" ${training.enemyAttack ? 'checked' : ''}></div><div class="setting"><label for="training-free">技能無冷卻<small>開啟後可立即重新附魔，方便測試兩種芷</small></label><input id="training-free" type="checkbox" ${training.freeCooldown ? 'checked' : ''}></div><p id="training-error" class="form-error" role="alert"></p><button class="primary" id="training-enter">${state.session === 'training' && origin === 'play' ? '套用並重建訓練場' : '進入訓練中心'} →</button><p class="fine">訓練沒有通關終點。R 可重建假人與背景、恢復生命及技能；T 可再次調整設定。芷可用 Q 向前發射，也可由紅藍同點引爆。定點爆炸會波及自身，同源減傷 80%。</p>`, origin);
+        `<div class="training-fields"><div class="training-field"><label for="training-hp">每名敵人的血量</label><input id="training-hp" type="number" min="1" max="1000000000" step="1" value="${training.hp}" inputmode="numeric"><small>1 ～ 1,000,000,000 HP</small></div><div class="training-field"><label for="training-count">敵人數量</label><input id="training-count" type="number" min="1" max="16" step="1" value="${training.count}" inputmode="numeric"><small>1 ～ 16 名</small></div></div><div class="hp-presets" aria-label="血量快速設定"><button data-hp="140">140 HP</button><button data-hp="1000">1,000 HP</button><button data-hp="10000">10,000 HP</button><button data-hp="1000000">100 萬 HP</button></div><div class="setting"><label for="training-attack">敵人反擊<small>關閉時可安心觀察吸引、命中與破壞效果</small></label><input id="training-attack" type="checkbox" ${training.enemyAttack ? 'checked' : ''}></div><div class="setting"><label for="training-free">技能無冷卻<small>施放後立即恢復冷卻</small></label><input id="training-free" type="checkbox" ${training.freeCooldown ? 'checked' : ''}></div><p id="training-error" class="form-error" role="alert"></p><button class="primary" id="training-enter">${state.session === 'training' && origin === 'play' ? '套用並重建訓練場' : '進入訓練中心'} →</button>`, origin);
       $('#modal-content').querySelectorAll('[data-hp]').forEach(b => b.onclick = () => { $('#training-hp').value = b.dataset.hp; });
       $('#training-enter').onclick = () => {
         const hp = Number($('#training-hp').value), count = Number($('#training-count').value);
@@ -130,8 +127,14 @@
         startGame('training');
       };
     } else if (panel === 'characters') {
-      openModal(heading('CHARACTER SELECT', '角色選擇', '術師 01 · 引力與斥力的操縱者。') +
-        `<div class="select-card"><span class="big-num">∞</span><div><strong>角色 1 · 無限術師</strong><p>火柴人 / 近戰與遠程<br><span style="color:var(--red)">赫</span> · 斥力　<span style="color:var(--blue)">蒼</span> · 引力　<span style="color:var(--purple)">芷</span> · 融合</p></div><span class="badge">使用中 ✓</span></div><div class="control-list"><div class="control-row"><kbd>1 / 2（E / SHIFT）</kbd><span>持有上限 6 秒；發射或到期後冷卻 8 秒</span></div><div class="control-row"><kbd>附魔 + 左鍵 / 右鍵</kbd><span>近戰保留附魔 / 發射後消耗並進入冷卻</span></div><div class="control-row"><kbd>3 / Q · 發射芷</kbd><span>手持雙附魔 · 向前發射 · 冷卻 20 秒</span></div><div class="control-row"><kbd>紅藍球同點 · 定點芷</kbd><span>落點接近自動融合 · 爆炸會波及自身</span></div></div><button class="primary" id="character-confirm">確認角色</button><p class="fine">目前提供角色 1；其他角色將於後續版本加入。</p>`, origin);
+      openModal(heading('CHARACTER SELECT', '角色選擇', '角色 01 · 無限術師') +
+        `<div class="select-card"><span class="big-num">∞</span><div><strong>無限術師</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">使用中 ✓</span></div>
+        <div class="character-guides">
+          <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰造成 80 傷害並強力擊飛敵人，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 65 傷害並將範圍內敵人向外彈飛。</p></article>
+          <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 52 傷害。投射可指定任意落點，造成 40 傷害；引力場停留 7 秒，強力吸引並牢牢鎖住敵人。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，按 3／Q 或技能圖示；紅藍球牽引融合後，芷向前發射，摧毀沿途敵人與背景。冷卻 20 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。1.5 秒後在原地大範圍爆炸，摧毀敵人與佈景。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
+        </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 8 秒。普通近戰造成 24 傷害；雙附魔近戰會吸引後擊飛，造成 105 傷害。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
+        <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
     } else if (panel === 'options') {
       const check = k => settings[k] ? 'checked' : '';
@@ -140,16 +143,19 @@
       Object.keys(defaults).forEach(k => { const input = $(`#set-${k}`); input.oninput = () => { settings[k] = k === 'controlMode' ? input.value : k === 'volume' ? +input.value : input.checked; saveSettings(); if (k === 'controlMode') { resize(); updateHUD(); } }; });
       $('#options-back').onclick = closeModal;
     } else if (panel === 'help') {
-      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機請橫放：拖曳左下搖桿左右移動，上推跳躍、下推蹲下。右下大圓左下半普攻、右上半格擋，均可按住。技能 1 赫、2 蒼、3 芷；附魔後點場景投射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
-        `<div class="control-list"><div class="control-row"><kbd>A / D 或 ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>SPACE / W / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>S / ↓</kbd><span>蹲下／慢速移動</span></div><div class="control-row"><kbd>滑鼠左鍵</kbd><span>普通近戰；附魔時變為強化近戰</span></div><div class="control-row"><kbd>按住滑鼠右鍵</kbd><span>正常狀態格擋；附魔時向點擊位置發射</span></div><div class="control-row"><kbd>1 / E · 赫</kbd><span>紅色拳頭 · 近戰高傷擊退 / 斥力球</span></div><div class="control-row"><kbd>2 / SHIFT · 蒼</kbd><span>青藍拳頭 · 必中近戰 / 定點強引力場</span></div><div class="control-row"><kbd>3 / Q · 融合</kbd><span>赫 + 蒼同時附魔時可用；融合後向前發射芷球，摧毀沿途敵人與佈景</span></div><div class="control-row"><kbd>紅藍球落點接近</kbd><span>自動融合定點芷，1.5 秒後原地引爆</span></div><div class="control-row"><kbd>ESC</kbd><span>暫停 / 繼續</span></div></div><p class="fine">附魔最多持有 6 秒，近戰不消耗；右鍵投射或持有到期後冷卻 8 秒。赫在點擊位置爆炸，將半徑 480 內敵人向外彈飛；蒼會在落點停留 7 秒並強力吸附。<br><br>紅藍落點相距 190 內即可自動融合成定點芷，順序不限；赫爆炸後有 4 秒能量殘留可供融合。融合 1.5 秒後，半徑 700 內敵人與佈景遭到毀滅性爆炸。自身也會被波及，但同源減傷 80%，實際扣 20 HP。融合期間可自由移動離開範圍。<br><br>手持雙附魔按 Q 仍是向前發射芷，冷卻 20 秒。T 調整訓練設定，訓練時 R 重建場景。</p><button class="primary" id="help-back">了解，繼續試煉</button>`, origin);
+      openModal(heading('HOW TO PLAY', '操作說明', '選擇角色與關卡後開始闖關；向右抵達終點即可過關。') +
+        `<h3 class="guide-section-title">手機 · 橫屏遊玩</h3><div class="control-list"><div class="control-row"><kbd>左下虛擬搖桿</kbd><span>左右移動；輕推慢走、推到底快走。上推跳躍，下推蹲下；鬆手回中。</span></div><div class="control-row"><kbd>右下大圓</kbd><span>左下半按住普攻，右上半按住格擋。</span></div><div class="control-row"><kbd>技能 1／2／3</kbd><span>點圖示施放，支援另一指同時操作搖桿。詳細招式請到角色選單查看。</span></div></div>
+        <h3 class="guide-section-title">電腦 · 鍵盤與滑鼠</h3><div class="control-list"><div class="control-row"><kbd>A / D · ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>W / SPACE / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>S / ↓</kbd><span>蹲下，並以較慢速度移動</span></div><div class="control-row"><kbd>滑鼠左鍵 / 右鍵</kbd><span>普攻 / 格擋或角色的投射動作</span></div><div class="control-row"><kbd>1 / 2 / 3</kbd><span>三個技能；E / Shift / Q 也可使用。</span></div><div class="control-row"><kbd>ESC / 右上暫停</kbd><span>暫停與繼續</span></div></div>
+        <h3 class="guide-section-title">訓練與裝置</h3><p class="subtitle">訓練中心可自訂敵人血量、數量、反擊與無冷卻。T 開啟設定，R 重建訓練場；手機可用上方設定與重建按鈕。手機請橫放，直屏時暫停；若無法自動旋轉，請關閉手機方向鎖定。選項可手動切換操作介面。</p><button class="secondary" id="guide-character">前往角色與技能說明</button><button class="primary" id="help-back">返回開始介面</button>`, 'home');
+      $('#guide-character').onclick = () => showPanel('characters');
       $('#help-back').onclick = closeModal;
     }
   }
   function pauseGame() {
     if (state.mode === 'play') {
       openModal(heading('TAKE A BREATH', '試煉暫停', '時間暫停，術式也在等待你的回歸。') +
-        `<button class="primary" id="resume">繼續試煉 →</button><button class="secondary" id="pause-training">訓練中心 · 自訂敵人血量</button><button class="secondary" id="pause-help">操作說明</button><button class="secondary" id="pause-options">選項</button><button class="secondary" id="restart">重新開始</button><button class="secondary" id="quit">返回主選單</button>`, 'play');
-      $('#resume').onclick = closeModal; $('#pause-help').onclick = () => showPanel('help');
+        `<button class="primary" id="resume">繼續試煉 →</button><button class="secondary" id="pause-training">訓練中心 · 自訂敵人血量</button><button class="secondary" id="pause-options">選項</button><button class="secondary" id="restart">重新開始</button><button class="secondary" id="quit">返回主選單</button>`, 'play');
+      $('#resume').onclick = closeModal;
       $('#pause-options').onclick = () => showPanel('options'); $('#restart').onclick = () => startGame(state.session); $('#quit').onclick = home;
       $('#pause-training').onclick = () => showPanel('training');
     } else if (state.mode === 'pause') closeModal();
@@ -172,21 +178,18 @@
       player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, attack: 0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
-      ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, hintTime: 0, mouseRight: false });
+      ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
     clearInput(); $('#home').classList.add('hidden'); $('#modal').classList.add('hidden'); $('#cinema').classList.add('hidden'); $('#game').classList.remove('hidden');
-    $('#tip').style.opacity = 1; $('#tip').innerHTML = '<span>試煉開始</span>A / D 移動 · W 跳躍 / S 蹲下 · 1 / 2 / 3 技能';
     $('#game').classList.remove('apocalypse'); $('#cataclysm-label').classList.add('hidden');
     $('#training-tools').classList.toggle('hidden', session !== 'training');
     $('#level-title').textContent = session === 'training' ? '∞ / 訓練中心' : '01 / 初始之地';
-    $('#objective').textContent = session === 'training' ? '自由測試 · T 設定 · R 重建' : '向右前進，抵達終點';
-    if (session === 'training') $('#tip').innerHTML = '<span>訓練中心</span>右鍵點選任意位置投射 · R 重建訓練場 · T 自訂血量';
+    $('#objective').textContent = session === 'training' ? '訓練紀錄' : '關卡進度';
     document.activeElement?.blur(); resize(); state.camera = minimumCamera(); updateHUD();
-    if (touchMode) $('#tip').innerHTML = session === 'training' ? '<span>訓練中心</span>點技能附魔，再點場景投射 · 上方可設定與重建' : '<span>開始遊戲</span>左下搖桿：上推跳、下推蹲 · 右下普攻／格擋與技能 1、2、3';
     void requestLandscape();
   }
   $('#rotate-fullscreen').onclick = requestLandscape;
   $('#rotate-home').onclick = home;
-  $('#start').onclick = startGame; $('#pause').onclick = pauseGame; $('#help').onclick = () => showPanel('help');
+  $('#start').onclick = startGame; $('#pause').onclick = pauseGame;
   $('#training-start').onclick = () => showPanel('training'); $('#training-settings').onclick = () => showPanel('training');
   $('#training-reset').onclick = () => startGame('training');
   $('#close-modal').onclick = () => { if (['dead', 'win'].includes(state.mode)) home(); else closeModal(); };
@@ -330,12 +333,12 @@
 
   function jump() { const p = state.player; if (p.y >= FLOOR - .1) { p.vy = -590; p.block = false; burst(p.x, FLOOR - 2, '#82a59f', 8, 90); } }
   function activate(type) {
-    if (state[type].cd > 0) { toast(`${type === 'red' ? '赫' : '蒼'}尚在冷卻中`); return; }
-    if (state[type].active > 0) { toast(`${type === 'red' ? '赫' : '蒼'}仍握在手中，可近戰或右鍵發射`); return; }
+    if (state[type].cd > 0) return;
+    if (state[type].active > 0) return;
     state[type].active = 6; state[type].cd = 0;
     ring(state.player.x, state.player.y - 58, colors[type], 90, .45);
     burst(state.player.x, state.player.y - 66, colors[type], 20, 180);
-    floatText(state.player.x, state.player.y - 145, type === 'red' ? '赫 · 斥力附魔' : '蒼 · 引力附魔', colors[type]); sfx('charge');
+    floatText(state.player.x, state.player.y - 145, type === 'red' ? '赫' : '蒼', colors[type]); sfx('charge');
   }
   function attack() {
     if (state.attackCd > 0) return;
@@ -378,8 +381,8 @@
     }); sfx('shoot');
   }
   function ultimate() {
-    if (state.ultimateCd > 0) { toast(`融合冷卻中 · ${Math.ceil(state.ultimateCd)} 秒`); return; }
-    if (state.red.active <= 0 || state.blue.active <= 0) { toast('先啟動 1「赫」與 2「蒼」，再按 3 融合'); return; }
+    if (state.ultimateCd > 0) return;
+    if (state.red.active <= 0 || state.blue.active <= 0) return;
     const p = state.player;
     state.ultimate = { t: 0, x: p.x + p.face * 100, y: p.y - 78, face: p.face };
     state.red.active = 0; state.blue.active = 0; state.red.cd = skillCooldown(); state.blue.cd = skillCooldown();
@@ -420,7 +423,7 @@
     state.redResidues.push({ id: s.id, x: s.x, y: s.y, life: 4 });
     repulsionWave(s.x, s.y, RED_BLAST_RADIUS);
     burst(s.x, s.y, colors.red, 60, 760); shake(22); sfx('ultimate');
-    floatText(s.x, s.y - 90, `赫 · 斥力爆發${count ? ' / 彈飛 ' + count + ' 名' : ''}`, colors.red);
+    floatText(s.x, s.y - 90, '赫', colors.red);
   }
   function checkGroundFusion() {
     for (const residue of state.redResidues) {
@@ -431,7 +434,7 @@
       const x = (field.x + residue.x) / 2, y = (field.y + residue.y) / 2;
       state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, exploded: false, life: 1.6, hit: new Set(), fusion: true });
       state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
-      floatText(x, y - 130, '蒼 × 赫 · 定點芷融合', '#8850d5'); sfx('charge');
+      floatText(x, y - 130, '芷', '#8850d5'); sfx('charge');
       // The consumed blue sphere transfers its capture to the merging core.
       for (const e of state.enemies) if (e.gravityHeld) { e.vx = 0; e.vy = 0; }
     }
@@ -454,7 +457,7 @@
     if (Math.hypot(p.x - g.x, p.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
       selfDamage = Math.round(SELF_BLAST_DAMAGE * (1 - SAME_ORIGIN_REDUCTION));
       p.hp = Math.max(0, p.hp - selfDamage); p.hurt = .9; p.vx = (Math.sign(p.x - g.x) || -p.face) * 850; p.vy = -360;
-      floatText(p.x, p.y - 145, `同源減傷 80% · −${selfDamage}`, '#f0bde7');
+      floatText(p.x, p.y - 145, `−${selfDamage}`, '#f0bde7');
     }
     state.lastGroundBlast = { x: g.x, y: g.y, radius: GROUND_BLAST_RADIUS, selfDamage, kills: count };
     const groundReach = Math.sqrt(Math.max(0, GROUND_BLAST_RADIUS ** 2 - (FLOOR - g.y) ** 2));
@@ -602,7 +605,6 @@
     $('#game').classList.toggle('apocalypse', state.storm > .4);
     $('#cataclysm-label').classList.toggle('hidden', !purple && !ground && state.flash <= .05);
     $('#cataclysm-label').querySelector('span').textContent = ground ? '定點融合' : '極式解放';
-    $('#cataclysm-label').querySelector('small').textContent = ground ? '範圍爆發 · 同源減傷 80%' : '空間崩壞 · 沿途湮滅';
     const quake = settings.shake ? Math.min(6, state.shake * .25) : 0;
     $('#game').style.setProperty('--quake-x', `${(Math.random() - .5) * quake}px`);
     $('#game').style.setProperty('--quake-y', `${(Math.random() - .5) * quake}px`);
@@ -669,9 +671,6 @@
     applyGravity(dt);
     updateFX(dt); updateHUD();
     if (p.x >= END && state.session !== 'training') finish(true);
-    state.hintTime += dt;
-    if (state.hintTime > 7 && state.hintTime < 14) $('#tip').innerHTML = '<span>兩種芷</span>雙附魔按 Q 發射／紅藍球落點接近，自動定點引爆';
-    $('#tip').style.opacity = state.hintTime > 16 ? 0 : 1;
   }
   function updateFX(dt) {
     state.shake *= Math.exp(-9 * dt);
@@ -693,11 +692,9 @@
     const p = state.player; if (!p) return;
     $('#health').style.width = `${p.hp}%`; $('#hp-label').textContent = `${p.hp} / 100`;
     const red = state.red.active > 0, blue = state.blue.active > 0;
-    $('#stance').textContent = state.ultimate ? '術式融合中' : red && blue ? '雙重附魔 · 共鳴' : red ? '赫 · 斥力附魔' : blue ? '蒼 · 引力附魔' : p.block ? '格擋中' : '通常狀態';
+    $('#stance').textContent = state.ultimate ? '術式融合中' : red && blue ? '雙重附魔 · 共鳴' : red ? '赫' : blue ? '蒼' : p.block ? '格擋中' : '通常狀態';
     const pendingGround = state.groundFusions.find(g => !g.exploded && Math.hypot(p.x - g.x, p.y - 50 - g.y) <= GROUND_BLAST_RADIUS);
-    if (pendingGround) $('#stance').textContent = `芷 ${Math.max(0, 1.5 - pendingGround.t).toFixed(1)}s · 波及 20 HP`;
-    $('#left-label').textContent = red && blue ? '吸引 + 高傷擊退' : red ? '高傷擊退近戰' : blue ? '吸引必中近戰' : '普通攻擊';
-    $('#right-label').textContent = red && blue ? '發射雙色能量球' : red ? '發射斥力球' : blue ? '發射引力球' : '按住格擋';
+    if (pendingGround) $('#stance').textContent = `芷 ${Math.max(0, 1.5 - pendingGround.t).toFixed(1)}s`;
     const progress = state.session === 'training' ? state.kills / Math.max(1, state.enemies.length) * 100 : Math.max(0, Math.min(100, (p.x - 190) / (END - 190) * 100));
     $('#progress').style.width = `${progress}%`; $('#distance').textContent = state.session === 'training' ? `${state.enemies.length - state.kills}/${state.enemies.length} 存活` : `${Math.round(progress)}%`;
     $('#training-stats').textContent = `HP ${training.hp.toLocaleString()} · 佈景摧毀 ${state.destroyed}/${state.scenery.length}`;
@@ -713,7 +710,6 @@
     q.style.setProperty('--charge-angle',ultimateAngle);$('#touch-purple').style.setProperty('--charge-angle',ultimateAngle);
     q.classList.toggle('ready', ready); q.classList.toggle('locked', !ready && state.ultimateCd <= 0 && !state.ultimate);
     q.querySelector('.cooldown').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '共鳴 · 可釋放' : '未共鳴';
-    q.querySelector('div>span').textContent = state.groundFusions.some(g => !g.exploded) ? '定點芷融合中' : ready ? '按 Q 發射芷' : 'Q 發射／同點引爆';
     q.querySelector('.skill-meter').style.width = `${(state.ultimateCd > 0 ? 1 - state.ultimateCd / 20 : ready ? 1 : 0) * 100}%`;
     ['red', 'blue'].forEach(k => {
       const button = $(`#touch-${k}`), skill = state[k];
@@ -722,7 +718,7 @@
       button.querySelector('small').textContent = skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `${skill.cd.toFixed(1)}s` : '就緒';
     });
     $('#touch-purple').classList.toggle('enchanted', ready);
-    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '點擊發射芷' : '需雙附魔';
+    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '就緒' : '未共鳴';
   }
 
   function line(x1, y1, x2, y2, color, width = 1) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
@@ -852,7 +848,6 @@
       if (progress > .35) orb(g.x, g.y, 15 + progress * 38, 'purple', state.time * 2);
       ctx.textAlign = 'center'; ctx.fillStyle = '#f0dcff'; ctx.font = 'bold 18px "Microsoft JhengHei",sans-serif';
       ctx.fillText(`芷 · 定點爆發 ${(1.5 - g.t).toFixed(1)}s`, g.x, g.y - 145);
-      ctx.font = '14px "Microsoft JhengHei",sans-serif'; ctx.fillStyle = '#e8b8d9'; ctx.fillText('離開爆炸範圍 / 同源減傷 80%', g.x, g.y - 118);
     } else {
       const progress = Math.min(1, 1 - g.life / 1.6);
       glow(g.x, g.y, 620, '#b16cf5', (1 - progress) * .95);
@@ -993,7 +988,7 @@
     }
     for (const residue of state.redResidues) {
       ctx.save(); ctx.globalAlpha = Math.min(.7, residue.life / 4); glow(residue.x, residue.y, 105, colors.red, .5); orb(residue.x, residue.y, 15, 'red', state.time);
-      ctx.textAlign = 'center'; ctx.fillStyle = state.storm > .4 ? '#ffb4ce' : '#c43d60'; ctx.font = '13px "Microsoft JhengHei",sans-serif'; ctx.fillText(`赫殘留 ${residue.life.toFixed(1)}s · 可與蒼融合`, residue.x, residue.y + 52); ctx.restore();
+      ctx.textAlign = 'center'; ctx.fillStyle = state.storm > .4 ? '#ffb4ce' : '#c43d60'; ctx.font = '13px "Microsoft JhengHei",sans-serif'; ctx.fillText(`赫殘留 ${residue.life.toFixed(1)}s`, residue.x, residue.y + 52); ctx.restore();
     }
     for (const wave of state.repulsionWaves) drawRepulsionWave(wave);
     for (const s of state.projectiles) if (s.type === 'blue') drawGravityField(s);
