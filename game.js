@@ -143,10 +143,10 @@
       openModal(heading('CHARACTER SELECT', '角色選擇', '角色 01 · 無限術師') +
         `<div class="select-card"><span class="big-num">∞</span><div><strong>無限術師</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">使用中 ✓</span></div>
         <div class="character-guides">
-          <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰造成 78 傷害並強力擊飛敵人，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
+          <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害。投射可指定任意落點，造成 42 傷害；引力場停留 4.5 秒，強力吸引並牢牢鎖住敵人。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，按 3／Q 或技能圖示；紅藍球牽引融合後，芷向前發射，造成敵人最大生命值 40% 的傷害並摧毀沿途背景。冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。融合拉扯持續 3.2 秒，每 0.2 秒對範圍內敵人造成最大生命值 1% 的撕裂傷害；結束後在原地爆炸，造成最大生命值 30% 的傷害並摧毀佈景；融合本身全程命中共 45%，赫與蒼先前命中傷害另計。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
-        </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會吸引後擊飛，造成 100 傷害。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
+        </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
     } else if (panel === 'options') {
@@ -363,17 +363,18 @@
       const dx = (e.x - p.x) * p.face, dy = Math.abs(e.y - p.y);
       if (dx > -22 && dx < (blue ? 520 : 102) && dy < (blue ? 150 : 83)) {
         if (blue && dx > 95) {
-          const old = e.x; e.x = p.x + p.face * 66; e.y = p.y;
+          const old = e.x; e.x = p.x + p.face * 66; e.y = p.y;e.support=-1;e.grounded=p.grounded;
           for (let i = 0; i < 12; i++) burst(old + (e.x - old) * i / 12, e.y - 50, colors.blue, 2, 35);
           ring(p.x + p.face * 66, p.y - 38, colors.blue, 50, .3);
         }
+        // Attraction cancels old launch momentum so the next close strike can connect.
+        if(blue){e.vx=0;e.vy=0;e.repel=0;e.trail=[];}
         damage(e, attackDamage, red ? 0 : p.face * 95, red ? colors.red : blue ? colors.blue : colors.mint);
-        if (red && !e.dead) repelEnemy(e, p.x, p.y - 52, 1900, p.face);
         hits++;
       }
     }
     meleeTargets(red,blue,attackDamage);
-    if (hits) { shake(red ? 15 : 3); if (red) repulsionWave(p.x + p.face * 65, p.y - 54, 155); sfx('hit'); }
+    if (hits) { shake(red ? 8 : 3); sfx('hit'); }
   }
   function secondary() {
     const p = state.player, types = ['red', 'blue'].filter(k => state[k].active > 0);
