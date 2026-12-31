@@ -15,9 +15,9 @@ body,button,input,select,textarea,kbd{font-family:var(--font-ui)}
 #incantation-word{display:flex;justify-content:center;gap:.09em;font-family:"Beyond Brush","BiauKai","KaiTi",var(--font-display);font-weight:700;font-size:clamp(56px,8vw,112px);letter-spacing:0;padding:0 .12em;line-height:1.28;white-space:nowrap;filter:drop-shadow(0 3px 1px #211329) drop-shadow(0 0 14px #b774cd88);text-shadow:none}
 #incantation-word>span{display:inline-block;background:linear-gradient(155deg,#fffef1 20%,#fff0c7 48%,#dfb47b 75%,#fff2d0 95%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:.35px #fff5dd80;transform:rotate(-4deg)}
 #incantation-word>span:nth-child(2n){transform:translateY(-.055em) rotate(3deg)}#incantation-word>span:nth-child(3n){transform:translateY(.04em) rotate(-6deg)}
-#incantation-count{font-size:11px;font-weight:600;letter-spacing:.4em;margin-left:.4em;color:#ead3ff}
+
 .chant-a .chant-frame{animation:chant-arrive-a .4s cubic-bezier(.16,1,.3,1) both}.chant-b .chant-frame{animation:chant-arrive-b .4s cubic-bezier(.16,1,.3,1) both}
 @keyframes chant-arrive-a{from{opacity:0;transform:translateX(-24px) rotate(-6deg) scale(1.14);filter:blur(4px)}to{opacity:1;transform:translateX(0) rotate(-3deg) scale(1);filter:blur(0)}}
 @keyframes chant-arrive-b{from{opacity:0;transform:translateX(20px) rotate(1deg) scale(.92);filter:blur(4px)}to{opacity:1;transform:translateX(0) rotate(-3deg) scale(1);filter:blur(0)}}
-@media(max-height:500px) and (orientation:landscape){.incantation{padding-top:58px}.chant-frame{padding:6px 18px 10px}.chant-mode{font-size:10px}.chant-rule{margin:6px 0;width:170px}#incantation-word{font-size:clamp(46px,7vw,64px);line-height:1.25}#incantation-count{font-size:10px}}
+@media(max-height:500px) and (orientation:landscape){.incantation{padding-top:58px}.chant-frame{padding:6px 18px 10px}.chant-mode{font-size:10px}.chant-rule{margin:6px 0;width:170px}#incantation-word{font-size:clamp(46px,7vw,64px);line-height:1.25}}
 @media(prefers-reduced-motion:reduce){.chant-a .chant-frame,.chant-b .chant-frame{animation:none}}

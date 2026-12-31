@@ -29,7 +29,7 @@
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
   const SAME_ORIGIN_REDUCTION = .8;
   const CHANT_WORDS=['九綱','偏光','烏與聲明','表裡之間'];
-  function percentDamage(target,ratio){return Math.max(1,Math.ceil(target.maxHp*ratio));}
+  function percentDamage(target,ratio){return Math.max(0,Math.round(target.maxHp*ratio*100)/100);}
   function updateIncantation(){
     const ground=[...state.groundFusions].reverse().find(g=>!g.exploded);
     const source=state.ultimate||ground,overlay=$('#incantation');
@@ -37,7 +37,7 @@
     const duration=state.ultimate?2.8:B.purpleFusionDuration,progress=Math.min(1,source.t/duration);
     if(progress>=.96){overlay.classList.add('hidden');$('#incantation-word').textContent='';state.chantKey='';return;}
     const beat=Math.min(3,Math.floor(progress/.24)),key=(state.ultimate?'hand':'ground'+source.id)+':'+beat;
-    if(state.chantKey!==key){state.chantKey=key;overlay.className='incantation '+(beat%2?'chant-b':'chant-a');const word=$('#incantation-word');word.textContent=CHANT_WORDS[beat];word.innerHTML=[...CHANT_WORDS[beat]].map((glyph,i)=>`<span style="--glyph:${i}">${glyph}</span>`).join('');$('#incantation-count').textContent=String(beat+1).padStart(2,'0')+' / 04';}
+    if(state.chantKey!==key){state.chantKey=key;overlay.className='incantation '+(beat%2?'chant-b':'chant-a');const word=$('#incantation-word');word.textContent=CHANT_WORDS[beat];word.innerHTML=[...CHANT_WORDS[beat]].map((glyph,i)=>`<span style="--glyph:${i}">${glyph}</span>`).join('');}
     overlay.classList.remove('hidden');overlay.style.setProperty('--chant-progress',progress);
     $('#incantation-mode').textContent=state.ultimate?'虛式 · 詠唱':'共鳴 · 融合';
   }
@@ -145,7 +145,7 @@
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰造成 78 傷害並強力擊飛敵人，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害。投射可指定任意落點，造成 42 傷害；引力場停留 4.5 秒，強力吸引並牢牢鎖住敵人。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，按 3／Q 或技能圖示；紅藍球牽引融合後，芷向前發射，造成敵人最大生命值 100% 的傷害並摧毀沿途背景。冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。融合拉扯持續 3.2 秒，每 0.2 秒對範圍內敵人造成最大生命值 5% 的撕裂傷害；結束後在原地爆炸，造成最大生命值 100% 的傷害並摧毀佈景。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，按 3／Q 或技能圖示；紅藍球牽引融合後，芷向前發射，造成敵人最大生命值 40% 的傷害並摧毀沿途背景。冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。融合拉扯持續 3.2 秒，每 0.2 秒對範圍內敵人造成最大生命值 1% 的撕裂傷害；結束後在原地爆炸，造成最大生命值 30% 的傷害並摧毀佈景；融合本身全程命中共 45%，赫與蒼先前命中傷害另計。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會吸引後擊飛，造成 100 傷害。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
@@ -444,7 +444,7 @@
   function damage(e, amount, force, color, label) {
     if (e.dead) return;
     state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65});
-    e.hp = Math.max(0, e.hp - amount); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
+    e.hp = Math.max(0, Math.round((e.hp - amount)*100)/100); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
     burst(e.x, e.y - 52, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
     ring(e.x, e.y - 52, color, amount > 100 ? 80 : 36, .35);
@@ -497,7 +497,7 @@
     g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:1.3,kind:'ground'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
     let count = 0;
     for (const e of state.enemies) if (!e.dead && Math.hypot(e.x - g.x, e.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
-      damage(e, percentDamage(e,B.purpleBlastRatio), 0, colors.purple, '100% · 湮滅'); count++;
+      damage(e, percentDamage(e,B.purpleBlastRatio), 0, colors.purple, `${B.purpleBlastRatio*100}% · 爆裂`); count++;
     }
     for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,percentDamage(target,B.purpleBlastRatio),'purple');
     for (const object of state.scenery) {
@@ -527,7 +527,7 @@
       g.t += dt;
       // Fixed scheduled pulses make damage independent of frame rate. No tick occurs at detonation.
       while(!g.exploded&&g.nextPulse<B.purpleFusionDuration-1e-6&&g.t+1e-8>=g.nextPulse){
-        for(const e of state.enemies)if(!e.dead&&Math.hypot(e.x-g.x,e.y-50-g.y)<=GROUND_BLAST_RADIUS)damage(e,percentDamage(e,B.purplePullRatio),0,colors.purple,'5% · 撕裂');
+        for(const e of state.enemies)if(!e.dead&&Math.hypot(e.x-g.x,e.y-50-g.y)<=GROUND_BLAST_RADIUS)damage(e,percentDamage(e,B.purplePullRatio),0,colors.purple,`${B.purplePullRatio*100}% · 撕裂`);
         for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,percentDamage(target,B.purplePullRatio),'purple');
         g.pullPulses++;g.nextPulse+=B.purplePullInterval;ring(g.x,g.y,'#d399ff',140+g.pullPulses*15,.25);shake(6);
       }
@@ -590,7 +590,7 @@
         if (!contact) continue;
         s.hit.add(e);
         const direction = s.type === 'purple' ? Math.sign(s.vx) : Math.sign(e.x - s.x) || state.player.face;
-        damage(e, percentDamage(e,B.purpleShotRatio), direction * 1200, colors.purple, '100% · 湮滅');
+        damage(e, percentDamage(e,B.purpleShotRatio), direction * 1200, colors.purple, `${B.purpleShotRatio*100}% · 貫穿`);
         shake(s.type === 'purple' ? 16 : 6); sfx('hit');
       }
       if (s.type === 'purple') {
@@ -1198,7 +1198,9 @@
   function hitPlayer(e) {if(Math.abs(e.x-state.player.x)<115&&Math.abs(e.y-state.player.y)<90)hurtPlayer(B.enemyMelee,e.x,240);}
   function damageTarget(target,amount,type) {
     if(target.dead||!target.active||target.type&&target.type!==type)return;
-    target.hp=Math.max(0,target.hp-amount);target.flash=.18;
+    // Energy seals react to the matching energy, rather than a health threshold.
+    if(target.type)amount=target.hp;
+    target.hp=Math.max(0,Math.round((target.hp-amount)*100)/100);target.flash=.18;
     state.impacts.push({x:target.x,y:target.y,color:colors[type]||colors.mint,life:.24,max:.24,big:true});
     burst(target.x,target.y,colors[type]||colors.mint,16,250);sfx('hit');
     if(target.hp<=0){target.dead=true;ring(target.x,target.y,state.map.level.theme.accent,115,.7);burst(target.x,target.y,'#e4c77e',26,360);shake(8);}
