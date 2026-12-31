@@ -4,13 +4,16 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f8f5">
   <title>越界 · BEYOND — 2D 動作闖關</title>
-  <link rel="stylesheet" href="style.css?v=0.8">
-  <link rel="stylesheet" href="controls.css?v=0.8">
+  <link rel="preload" href="beyond-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="beyond-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=0.8.1">
+  <link rel="stylesheet" href="controls.css?v=0.8.1">
+  <link rel="stylesheet" href="type.css?v=0.8.1">
 </head>
 <body>
 <main id="app">
   <section id="home" class="screen title-screen hub">
-    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
+    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8.1</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
     <div class="hub-layout">
       <div class="hub-copy"><p class="hub-eyebrow"><span></span> 你的招式，你的闖關方式</p><h1>越界<span>BEYOND THE LIMIT</span></h1><p class="hub-description">選擇角色，踏上試煉。<br>在每一場交鋒裡，打出自己的節奏。</p>
         <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 晨光城門</small></span><b>→</b></button>
@@ -65,7 +68,8 @@
           <svg class="split-divider" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0 100 100"/></svg>
         </div>
       </div>
-    </div><div id="cinema" class="hidden"><strong>芷</strong></div>
+    </div><div id="cinema" class="hidden" aria-hidden="true"></div>
+      <div id="incantation" class="incantation hidden" aria-hidden="true"><div class="chant-frame"><span id="incantation-mode" class="chant-mode">虛式 · 詠唱</span><span class="chant-rule"></span><strong id="incantation-word">九綱</strong><span class="chant-rule"></span><small id="incantation-count">01 / 04</small></div></div>
   </section>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-card"><button id="close-modal" class="close" aria-label="關閉">×</button><div id="modal-content"></div></div></div>
   <section id="rotate-screen" class="rotate-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
@@ -77,8 +81,8 @@
     </div>
   </section>
 </main>
-<script src="campaign.js?v=0.8"></script>
-<script src="game.js?v=0.8"></script>
+<script src="campaign.js?v=0.8.1"></script>
+<script src="game.js?v=0.8.1"></script>
 </body></html>
 
 

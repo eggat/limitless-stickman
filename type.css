@@ -1,0 +1,20 @@
+@font-face{font-family:"Beyond Sans";src:url("beyond-sans.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:"Beyond Display";src:url("beyond-display.woff2") format("woff2");font-style:normal;font-weight:200 900;font-display:swap}
+:root{--font-ui:"Beyond Sans","PingFang TC","Microsoft JhengHei",sans-serif;--font-display:"Beyond Display","Noto Serif TC","Songti TC","PMingLiU",serif;font-family:var(--font-ui);font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body,button,input,select,textarea,kbd{font-family:var(--font-ui)}
+#home.hub h1,.modal h2,.hub-stage-label b,.hub-stage-stamp b,.character-guide h3,.campaign-level strong{font-family:var(--font-display);font-weight:800}
+#home.hub h1{letter-spacing:.12em}.hub-brand{font-family:var(--font-ui);font-weight:900}.hub-buttons button,.hub .start-button,.hub-character strong{font-weight:700}.modal p,.character-guide p,.campaign-level p{font-weight:450;line-height:1.85}.player-name,.level-panel,.skill-copy,.moba-skill{font-variant-numeric:tabular-nums}.campaign-level>b{font-family:var(--font-ui)}
+#cinema{background:radial-gradient(ellipse at 50% 35%,#a86aed25,transparent 65%);pointer-events:none}
+.incantation{position:absolute;inset:0;z-index:12;pointer-events:none;display:flex;justify-content:center;align-items:flex-start;padding:clamp(80px,18vh,160px) 18px 0;overflow:hidden;isolation:isolate}
+.chant-frame{display:flex;align-items:center;flex-direction:column;position:relative;max-width:100%;padding:14px 36px 20px;color:#fffaeb;text-align:center;text-shadow:0 2px 5px #140b26,0 0 22px #813fc0,0 0 60px #aa5aff90}
+.chant-frame:before{content:"";position:absolute;z-index:-1;inset:-30px -80px;background:radial-gradient(ellipse,#1f102c9c,transparent 72%)}
+.chant-mode{font-size:12px;font-weight:700;letter-spacing:.55em;margin-left:.55em;color:#eed6ff}
+.chant-rule{height:1px;width:clamp(110px,22vw,290px);margin:12px 0;background:linear-gradient(90deg,transparent,#efcefd,transparent);box-shadow:0 0 8px #bb77d7}
+#incantation-word{display:block;font-family:var(--font-display);font-weight:900;font-size:clamp(48px,7vw,100px);letter-spacing:.24em;padding-left:.24em;line-height:1.28;white-space:nowrap;color:#fff8e9;filter:drop-shadow(0 0 14px #c586db66)}
+#incantation-count{font-size:11px;font-weight:600;letter-spacing:.4em;margin-left:.4em;color:#ead3ff}
+.chant-a .chant-frame{animation:chant-arrive-a .4s cubic-bezier(.16,1,.3,1) both}.chant-b .chant-frame{animation:chant-arrive-b .4s cubic-bezier(.16,1,.3,1) both}
+.chant-release #incantation-word{font-size:clamp(76px,10vw,142px);color:#f0d5ff;letter-spacing:.1em;padding-left:.1em}.chant-release .chant-rule{background:linear-gradient(90deg,transparent,#fff0c9,transparent)}
+@keyframes chant-arrive-a{from{opacity:0;transform:translateY(14px) scale(1.12);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes chant-arrive-b{from{opacity:0;transform:translateY(-10px) scale(.92);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-height:500px) and (orientation:landscape){.incantation{padding-top:58px}.chant-frame{padding:6px 18px 10px}.chant-mode{font-size:10px}.chant-rule{margin:6px 0;width:170px}#incantation-word{font-size:clamp(40px,6vw,58px);line-height:1.25}.chant-release #incantation-word{font-size:72px}#incantation-count{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.chant-a .chant-frame,.chant-b .chant-frame{animation:none}}

@@ -27,7 +27,19 @@
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
-  const SELF_BLAST_DAMAGE = 100, SAME_ORIGIN_REDUCTION = .8;
+  const SAME_ORIGIN_REDUCTION = .8;
+  const CHANT_WORDS=['九綱','偏光','烏與聲明','表裡之間','芷'];
+  function percentDamage(target,ratio){return Math.max(1,Math.ceil(target.maxHp*ratio));}
+  function updateIncantation(){
+    const ground=[...state.groundFusions].reverse().find(g=>g.t<B.purpleFusionDuration+.65);
+    const source=state.ultimate||ground,overlay=$('#incantation');
+    if(!source||!['play','pause'].includes(state.mode)){overlay.classList.add('hidden');state.chantKey='';return;}
+    const duration=state.ultimate?2.8:B.purpleFusionDuration,progress=Math.min(1,source.t/duration);
+    const beat=Math.min(4,Math.floor(progress/.21)),key=(state.ultimate?'hand':'ground'+source.id)+':'+beat;
+    if(state.chantKey!==key){state.chantKey=key;overlay.className='incantation '+(beat%2?'chant-b':'chant-a')+(beat===4?' chant-release':'');$('#incantation-word').textContent=CHANT_WORDS[beat];$('#incantation-count').textContent=beat===4?'極式 · 解放':String(beat+1).padStart(2,'0')+' / 04';}
+    overlay.classList.remove('hidden');overlay.style.setProperty('--chant-progress',progress);
+    $('#incantation-mode').textContent=state.ultimate?'虛式 · 詠唱':'共鳴 · 融合';
+  }
   let dpr = 1, last = performance.now(), priorFocus, modalReturn = 'home', touchMode = false, viewHeight = innerHeight, viewScale = 1, viewOffsetY = 0;
   let audioCtx, orientationBlocked = false, orientationRequestPending = false;
 
@@ -132,7 +144,7 @@
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰造成 78 傷害並強力擊飛敵人，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害。投射可指定任意落點，造成 42 傷害；引力場停留 4.5 秒，強力吸引並牢牢鎖住敵人。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，按 3／Q 或技能圖示；紅藍球牽引融合後，芷向前發射，造成 320 傷害並摧毀沿途背景。冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。1.5 秒後在原地大範圍爆炸，對敵人造成 400 傷害並摧毀佈景。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，按 3／Q 或技能圖示；紅藍球牽引融合後，芷向前發射，造成敵人最大生命值 100% 的傷害並摧毀沿途背景。冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。融合拉扯持續 3.2 秒，每 0.2 秒對範圍內敵人造成最大生命值 5% 的撕裂傷害；結束後在原地爆炸，造成最大生命值 100% 的傷害並摧毀佈景。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會吸引後擊飛，造成 100 傷害。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
@@ -161,7 +173,7 @@
     } else if (state.mode === 'pause') closeModal();
   }
   function home() {
-    state.mode = 'home'; clearInput(); $('#modal').classList.add('hidden'); $('#game').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#cinema').classList.add('hidden'); $('#start').focus();
+    state.mode = 'home';$('#incantation').classList.add('hidden');state.chantKey='';clearInput(); $('#modal').classList.add('hidden'); $('#game').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#cinema').classList.add('hidden'); $('#start').focus();
     syncOrientation();refreshHome();
   }
   function skillCooldown() { return state.session === 'training' && training.freeCooldown ? 0 : B.skillCooldown; }
@@ -171,11 +183,11 @@
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
       hostiles: [], impacts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
-    clearInput(); $('#home').classList.add('hidden'); $('#modal').classList.add('hidden'); $('#cinema').classList.add('hidden'); $('#game').classList.remove('hidden');
+    state.chantKey='';$('#incantation').classList.add('hidden');clearInput(); $('#home').classList.add('hidden'); $('#modal').classList.add('hidden'); $('#cinema').classList.add('hidden'); $('#game').classList.remove('hidden');
     $('#game').classList.remove('apocalypse'); $('#cataclysm-label').classList.add('hidden');
     $('#training-tools').classList.toggle('hidden', session !== 'training');
     $('#level-title').textContent = session === 'training' ? '∞ / 訓練中心' : String(selectedStage+1).padStart(2,'0')+' / '+state.map.level.name;
@@ -389,14 +401,14 @@
     state.aftermath = 5;
     $('#cinema').classList.remove('hidden'); sfx('ultimate');
   }
-  function damage(e, amount, force, color) {
+  function damage(e, amount, force, color, label) {
     if (e.dead) return;
     state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65});
     e.hp = Math.max(0, e.hp - amount); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
     burst(e.x, e.y - 52, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
     ring(e.x, e.y - 52, color, amount > 100 ? 80 : 36, .35);
-    floatText(e.x, e.y - 128, amount >= 999 ? '湮滅' : `${amount}`, color);
+    floatText(e.x, e.y - 128, label || `${amount.toLocaleString()}`, color);
     if (e.hp <= 0) { e.dead = true; state.kills++; burst(e.x, e.y - 50, color, 24, 260); }
   }
   function repelEnemy(e, x, y, strength, fixedDirection = 0) {
@@ -432,7 +444,7 @@
       if (!field) continue;
       residue.life = 0; field.life = 0;
       const x = (field.x + residue.x) / 2, y = (field.y + residue.y) / 2;
-      state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, exploded: false, life: 1.6, hit: new Set(), fusion: true });
+      state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, nextPulse: B.purplePullInterval, pullPulses: 0, exploded: false, life: 1.6, hit: new Set(), fusion: true });
       state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
       floatText(x, y - 130, '芷', '#8850d5'); sfx('charge');
       // The consumed blue sphere transfers its capture to the merging core.
@@ -445,9 +457,9 @@
     g.exploded = true; g.life = 1.6;
     let count = 0;
     for (const e of state.enemies) if (!e.dead && Math.hypot(e.x - g.x, e.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
-      damage(e, B.purpleBlast, 0, colors.purple); count++;
+      damage(e, percentDamage(e,B.purpleBlastRatio), 0, colors.purple, '100% · 湮滅'); count++;
     }
-    for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,B.purpleBlast,'purple');
+    for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,percentDamage(target,B.purpleBlastRatio),'purple');
     for (const object of state.scenery) {
       const closestX = Math.max(object.x - object.w / 2, Math.min(g.x, object.x + object.w / 2));
       const closestY = Math.max(object.y - object.h, Math.min(g.y, object.y));
@@ -456,7 +468,7 @@
     const p = state.player;
     let selfDamage = 0;
     if (Math.hypot(p.x - g.x, p.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
-      selfDamage = Math.round(SELF_BLAST_DAMAGE * (1 - SAME_ORIGIN_REDUCTION));
+      selfDamage = Math.round(p.maxHp * (1 - SAME_ORIGIN_REDUCTION));
       p.hp = Math.max(0, p.hp - selfDamage); p.hurt = .9; p.vx = (Math.sign(p.x - g.x) || -p.face) * 850; p.vy = -360;
       floatText(p.x, p.y - 145, `−${selfDamage}`, '#f0bde7');
     }
@@ -473,7 +485,13 @@
     state.redResidues = state.redResidues.filter(r => r.life > 0);
     for (const g of state.groundFusions) {
       g.t += dt;
-      if (!g.exploded && g.t >= 1.5) explodeGroundFusion(g);
+      // Fixed scheduled pulses make damage independent of frame rate. No tick occurs at detonation.
+      while(!g.exploded&&g.nextPulse<B.purpleFusionDuration-1e-6&&g.t+1e-8>=g.nextPulse){
+        for(const e of state.enemies)if(!e.dead&&Math.hypot(e.x-g.x,e.y-50-g.y)<=GROUND_BLAST_RADIUS)damage(e,percentDamage(e,B.purplePullRatio),0,colors.purple,'5% · 撕裂');
+        for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,percentDamage(target,B.purplePullRatio),'purple');
+        g.pullPulses++;g.nextPulse+=B.purplePullInterval;ring(g.x,g.y,'#d399ff',140+g.pullPulses*15,.25);shake(6);
+      }
+      if (!g.exploded && g.t >= B.purpleFusionDuration) explodeGroundFusion(g);
       else if (g.exploded) g.life -= dt;
     }
     state.groundFusions = state.groundFusions.filter(g => !g.exploded || g.life > 0);
@@ -532,11 +550,11 @@
         if (!contact) continue;
         s.hit.add(e);
         const direction = s.type === 'purple' ? Math.sign(s.vx) : Math.sign(e.x - s.x) || state.player.face;
-        damage(e, B.purpleShot, direction * (s.type === 'purple' ? 1200 : 900), colors[s.type]);
+        damage(e, percentDamage(e,B.purpleShotRatio), direction * 1200, colors.purple, '100% · 湮滅');
         shake(s.type === 'purple' ? 16 : 6); sfx('hit');
       }
       if (s.type === 'purple') {
-        for(const target of state.map.targets)if(!s.hit.has(target)&&segmentDistance(target.x,target.y,oldX,oldY,s.x,s.y)<s.r+35){s.hit.add(target);damageTarget(target,B.purpleShot,'purple');}
+        for(const target of state.map.targets)if(!s.hit.has(target)&&segmentDistance(target.x,target.y,oldX,oldY,s.x,s.y)<s.r+35){s.hit.add(target);damageTarget(target,percentDamage(target,B.purpleShotRatio),'purple');}
         const minX = Math.min(oldX, s.x) - s.r, maxX = Math.max(oldX, s.x) + s.r;
         for (const object of state.scenery) if (!object.destroyed && object.x + object.w / 2 > minX && object.x - object.w / 2 < maxX &&
           s.y + s.r > object.y - object.h && s.y - s.r < object.y + 20) destroyScenery(object, Math.sign(s.vx));
@@ -661,13 +679,14 @@
     state.debris = state.debris.filter(d => d.life > 0);
   }
   function updateHUD() {
+    updateIncantation();
     const p = state.player; if (!p) return;
     $('#objective').textContent=objectiveText();
     $('#health').style.width = `${p.hp}%`; $('#hp-label').textContent = `${p.hp} / 100`;
     const red = state.red.active > 0, blue = state.blue.active > 0;
     $('#stance').textContent = state.ultimate ? '術式融合中' : red && blue ? '雙重附魔 · 共鳴' : red ? '赫' : blue ? '蒼' : p.block ? '格擋中' : '通常狀態';
     const pendingGround = state.groundFusions.find(g => !g.exploded && Math.hypot(p.x - g.x, p.y - 50 - g.y) <= GROUND_BLAST_RADIUS);
-    if (pendingGround) $('#stance').textContent = `芷 ${Math.max(0, 1.5 - pendingGround.t).toFixed(1)}s`;
+    if (pendingGround) $('#stance').textContent = `芷 ${Math.max(0, B.purpleFusionDuration - pendingGround.t).toFixed(1)}s`;
     const progress = state.session === 'training' ? state.kills / Math.max(1, state.enemies.length) * 100 : Math.max(0, Math.min(100, (p.x - 190) / (END - 190) * 100));
     $('#progress').style.width = `${progress}%`; $('#distance').textContent = state.session === 'training' ? `${state.enemies.length - state.kills}/${state.enemies.length} 存活` : `${Math.round(progress)}%`;
     $('#training-stats').textContent = `HP ${training.hp.toLocaleString()} · 佈景摧毀 ${state.destroyed}/${state.scenery.length}`;
@@ -790,7 +809,7 @@
     ctx.globalAlpha = 1;
     const trapped = state.enemies.filter(e => !e.dead && e.gravityHeld && Math.hypot(e.x - s.x, e.y - 50 - s.y) < 50).length;
     if (settled || trapped) {
-      ctx.textAlign = 'center'; ctx.font = `bold ${touchMode ? 20 : 14}px "Microsoft JhengHei",sans-serif`; ctx.fillStyle = state.storm > .4 ? '#8ce2ff' : '#156e98';
+      ctx.textAlign = 'center'; ctx.font = `bold ${touchMode ? 20 : 14}px "Beyond Sans", "Microsoft JhengHei",sans-serif`; ctx.fillStyle = state.storm > .4 ? '#8ce2ff' : '#156e98';
       ctx.fillText(`蒼 · ${settled ? s.life.toFixed(1) + 's' : '吸引中'}${trapped ? ' / 鎖定 ' + trapped + ' 名' : ''}`, s.x, s.y - 105);
     }
     ctx.restore();
@@ -811,7 +830,7 @@
   function drawGroundFusion(g) {
     ctx.save();
     if (!g.exploded) {
-      const progress = Math.min(1, g.t / 1.5), r = 85 * (1 - progress), a = g.t * 7;
+      const progress = Math.min(1, g.t / B.purpleFusionDuration), r = 85 * (1 - progress), a = g.t * (4+progress*4);
       glow(g.x, g.y, 330, '#9052cc', .7);
       ctx.globalAlpha = .2 + progress * .2; ctx.strokeStyle = '#d9a2ff'; ctx.lineWidth = 1.3;
       ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.arc(g.x, g.y, GROUND_BLAST_RADIUS, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
@@ -819,8 +838,8 @@
       orb(g.x + Math.cos(a) * r, g.y + Math.sin(a) * r * .65, 23 + progress * 12, 'blue', state.time);
       orb(g.x - Math.cos(a) * r, g.y - Math.sin(a) * r * .65, 23 + progress * 12, 'red', -state.time);
       if (progress > .35) orb(g.x, g.y, 15 + progress * 38, 'purple', state.time * 2);
-      ctx.textAlign = 'center'; ctx.fillStyle = '#f0dcff'; ctx.font = 'bold 18px "Microsoft JhengHei",sans-serif';
-      ctx.fillText(`芷 · 定點爆發 ${(1.5 - g.t).toFixed(1)}s`, g.x, g.y - 145);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#f0dcff'; ctx.font = 'bold 18px "Beyond Sans", "Microsoft JhengHei",sans-serif';
+      ctx.fillText(`芷 · 融合 ${(Math.max(0,B.purpleFusionDuration - g.t)).toFixed(1)}s`, g.x, g.y - 145);
     } else {
       const progress = Math.min(1, 1 - g.life / 1.6);
       glow(g.x, g.y, 620, '#b16cf5', (1 - progress) * .95);
@@ -889,14 +908,14 @@
       if(state.blue.active>0)orb(state.red.active>0?rear.x:fist.x,state.red.active>0?rear.y:fist.y,12,'blue',state.time);
       if(p.block){ctx.strokeStyle='#308b85';ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(31,-42,8,29,-.15,-Math.PI/2,Math.PI/2);ctx.stroke();line(32,-56,36,-48,'#fafff3',2);}
       if(speed>.5&&!air){ctx.globalAlpha=.25;line(-36,-12,-55,-11,'#668b7e',1.5);line(-34,-7,-45,-6,'#668b7e',1.5);}
-    }else if(p.windup>0){ctx.fillStyle='#c85232';ctx.font='bold 25px "Segoe UI"';ctx.textAlign='center';ctx.fillText('!',headX,-89);}
+    }else if(p.windup>0){ctx.fillStyle='#c85232';ctx.font='bold 25px "Beyond Sans", "Microsoft JhengHei", sans-serif';ctx.textAlign='center';ctx.fillText('!',headX,-89);}
     ctx.restore();
     if(enemy&&!held){
       ctx.fillStyle=state.storm>.4?'#352b41':'#c7d4c4';ctx.fillRect(p.x-42,p.y-133,84,5);
       ctx.fillStyle=p.hp<40?'#d35b47':'#527e71';ctx.fillRect(p.x-42,p.y-133,84*p.hp/p.maxHp,5);
-      ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Segoe UI",sans-serif';
+      ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Beyond Sans", "Microsoft JhengHei", sans-serif,sans-serif';
       ctx.fillText(state.session==='training'?'HP '+p.hp.toLocaleString():p.hp.toLocaleString()+' / '+p.maxHp.toLocaleString(),p.x,p.y-145);
-      ctx.font=(touchMode?17:12)+'px "Microsoft JhengHei",sans-serif';ctx.fillText((state.session==='training'?'假人 ':'守衛 ')+String(p.id).padStart(2,'0'),p.x,p.y+30);
+      ctx.font=(touchMode?17:12)+'px "Beyond Sans", "Microsoft JhengHei",sans-serif';ctx.fillText((state.session==='training'?'假人 ':'守衛 ')+String(p.id).padStart(2,'0'),p.x,p.y+30);
     }
   }
   function drawImpacts() {
@@ -932,7 +951,7 @@
     ctx.save(); ctx.globalAlpha = .23;
     for (let x = -((cam * .17) % 64); x < w; x += 64) for (let y = 150; y < FLOOR - 35; y += 45) circle(x, y, .6, '#7eaa96');
     ctx.restore();
-    ctx.font = '13px "Segoe UI",sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = mixColor('#55745e', '#b09ac6', storm); if (!touchMode) ctx.fillText(state.session === 'training' ? 'TRAINING LAB' : state.map.level.name+' / '+String(state.stageId+1).padStart(2,'0'), w - 34, 190);
+    ctx.font = '13px "Beyond Sans", "Microsoft JhengHei", sans-serif,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = mixColor('#55745e', '#b09ac6', storm); if (!touchMode) ctx.fillText(state.session === 'training' ? 'TRAINING LAB' : state.map.level.name+' / '+String(state.stageId+1).padStart(2,'0'), w - 34, 190);
     ctx.save();
     if (state.shake > .2) ctx.translate((Math.random() - .5) * state.shake, (Math.random() - .5) * state.shake);
     ctx.translate(-cam, 0);
@@ -944,16 +963,16 @@
       line(scar.x - scar.w * .5, FLOOR, scar.x + scar.w * .5, FLOOR + 2, color, 3);
       line(scar.x, FLOOR + 1, scar.x + Math.sin(scar.seed * 4) * 18, FLOOR + 15 + scar.seed % 4 * 7, color, 1.5);
     }
-    ctx.textAlign = 'center'; ctx.font = '14px "Microsoft JhengHei",sans-serif'; ctx.fillStyle = '#5c8863'; ctx.fillText('起點', 150, FLOOR - 14);
+    ctx.textAlign = 'center'; ctx.font = '14px "Beyond Sans", "Microsoft JhengHei",sans-serif'; ctx.fillStyle = '#5c8863'; ctx.fillText('起點', 150, FLOOR - 14);
     if (END - cam < w + 100 && state.session !== 'training') {
       const goal = ctx.createLinearGradient(END - 30, 0, END + 30, 0); goal.addColorStop(0, '#19816b00'); goal.addColorStop(.5, '#19816b18'); goal.addColorStop(1, '#19816b00');
       ctx.fillStyle = goal; ctx.fillRect(END - 30, FLOOR - 170, 60, 170);
       line(END, FLOOR - 165, END, FLOOR, '#19816b65', 1); ctx.fillStyle = '#19816b'; ctx.font = '18px "Microsoft JhengHei"'; ctx.fillText('終點 →', END, FLOOR - 190);
-      ctx.font = '12px "Segoe UI"'; ctx.fillStyle = '#6e8f77'; ctx.fillText('TRIAL COMPLETE', END, FLOOR - 175);
+      ctx.font = '12px "Beyond Sans", "Microsoft JhengHei", sans-serif'; ctx.fillStyle = '#6e8f77'; ctx.fillText('TRIAL COMPLETE', END, FLOOR - 175);
     }
     for (const residue of state.redResidues) {
       ctx.save(); ctx.globalAlpha = Math.min(.7, residue.life / 4); glow(residue.x, residue.y, 105, colors.red, .5); orb(residue.x, residue.y, 15, 'red', state.time);
-      ctx.textAlign = 'center'; ctx.fillStyle = state.storm > .4 ? '#ffb4ce' : '#c43d60'; ctx.font = '13px "Microsoft JhengHei",sans-serif'; ctx.fillText(`赫殘留 ${residue.life.toFixed(1)}s`, residue.x, residue.y + 52); ctx.restore();
+      ctx.textAlign = 'center'; ctx.fillStyle = state.storm > .4 ? '#ffb4ce' : '#c43d60'; ctx.font = '13px "Beyond Sans", "Microsoft JhengHei",sans-serif'; ctx.fillText(`赫殘留 ${residue.life.toFixed(1)}s`, residue.x, residue.y + 52); ctx.restore();
     }
     for (const wave of state.repulsionWaves) drawRepulsionWave(wave);
     for (const s of state.projectiles) if (s.type === 'blue') drawGravityField(s);
@@ -992,11 +1011,11 @@
     for (const p of state.particles) { ctx.globalAlpha = p.life / p.max; circle(p.x, p.y, p.r, p.color); } ctx.globalAlpha = 1;
     for (const d of state.debris) { ctx.save(); ctx.globalAlpha = Math.min(1, d.life); ctx.translate(d.x, d.y); ctx.rotate(d.angle); ctx.fillStyle = d.color; ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h); ctx.restore(); }
     ctx.textAlign = 'center';
-    for (const t of state.texts) { ctx.globalAlpha = Math.min(1, t.life * 3); ctx.fillStyle = mixColor(t.color, '#eedaff', storm * .6); ctx.font = `${/^\d+$/.test(t.text) ? 'bold 23' : '17'}px "Segoe UI","Microsoft JhengHei",sans-serif`; ctx.fillText(t.text, t.x, t.y); } ctx.globalAlpha = 1;
+    for (const t of state.texts) { ctx.globalAlpha = Math.min(1, t.life * 3); ctx.fillStyle = mixColor(t.color, '#eedaff', storm * .6); ctx.font = `${/^\d+$/.test(t.text) ? 'bold 23' : '17'}px "Beyond Sans", "Microsoft JhengHei", sans-serif,"Beyond Sans", "Microsoft JhengHei",sans-serif`; ctx.fillText(t.text, t.x, t.y); } ctx.globalAlpha = 1;
     ctx.restore();
     const knockedLeft = state.enemies.filter(e => !e.dead && e.repel > 0 && e.x < cam - 40).length;
     const knockedRight = state.enemies.filter(e => !e.dead && e.repel > 0 && e.x > cam + w + 40).length;
-    ctx.font = 'bold 16px "Microsoft JhengHei",sans-serif'; ctx.fillStyle = state.storm > .4 ? '#ffa6c3' : '#c33f5f';
+    ctx.font = 'bold 16px "Beyond Sans", "Microsoft JhengHei",sans-serif'; ctx.fillStyle = state.storm > .4 ? '#ffa6c3' : '#c33f5f';
     if (knockedLeft) { ctx.textAlign = 'left'; ctx.fillText(`← 彈飛 ${knockedLeft} 名`, 25, FLOOR - 150); }
     if (knockedRight) { ctx.textAlign = 'right'; ctx.fillText(`彈飛 ${knockedRight} 名 →`, w - 25, FLOOR - 150); }
     if (state.flash > 0) { ctx.fillStyle = `rgba(221,192,255,${state.flash})`; ctx.fillRect(0, 0, w, 720); }
@@ -1178,7 +1197,7 @@
     $('#level-start').onclick=()=>startGame();
   }
   function finish(win) {
-    if(state.mode!=='play')return;state.mode=win?'win':'dead';clearInput();
+    if(state.mode!=='play')return;state.mode=win?'win':'dead';$('#incantation').classList.add('hidden');clearInput();
     if(win&&state.session==='stage'){const old=progressRecords[state.stageId];progressRecords[state.stageId]=old?Math.min(old,state.elapsed):state.elapsed;try{localStorage.setItem('beyond-progress',JSON.stringify(progressRecords));}catch(_){}}
     const sec=Math.floor(state.elapsed),time=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,last=state.stageId===9;
     openModal(heading(win?'CHAPTER COMPLETE':'TRY AGAIN',win?(last?'十關試煉完成':'關卡完成'):'挑戰結束',state.session==='training'?'訓練中心':`${String(state.stageId+1).padStart(2,'0')} / ${state.map.level.name}`)+`<div class="control-list"><div class="control-row"><kbd>時間</kbd><span>${time}</span></div><div class="control-row"><kbd>擊破守衛</kbd><span>${state.kills} / ${state.enemies.length}</span></div><div class="control-row"><kbd>剩餘生命</kbd><span>${state.player.hp} / 100</span></div></div>${win&&!last&&state.session==='stage'?'<button class="primary" id="next-stage">下一關 →</button>':''}<button class="${win&&!last?'secondary':'primary'}" id="again">再次挑戰</button><button class="secondary" id="result-home">返回主選單</button>`,state.mode);
@@ -1207,7 +1226,7 @@
     for(const h of m.hazards){if(!h.active&&!h.warning)continue;ctx.save();ctx.globalAlpha=h.active?.6:.18;ctx.fillStyle='#eaa448';ctx.fillRect(h.x-h.w/2,180,h.w,FLOOR-180);ctx.globalAlpha=.85;line(h.x,180,h.x,FLOOR,h.active?'#fff6c9':'#df9d4f',h.active?6:2);ctx.restore();}
     for(const r of m.relics)if(!r.taken){const y=r.y+Math.sin(m.time*2+r.id)*6;glow(r.x,y,45,'#e6bd55',.45);ctx.fillStyle='#f0c45a';ctx.strokeStyle='#997c35';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r.x,y-16);ctx.lineTo(r.x+12,y);ctx.lineTo(r.x,y+16);ctx.lineTo(r.x-12,y);ctx.closePath();ctx.fill();ctx.stroke();}
     const cp=m.level.checkpoint;if(cp){line(cp[0],cp[1],cp[0],cp[1]-82,m.checkpoint.activated?'#348d73':'#8b9c88',3);ctx.fillStyle=m.checkpoint.activated?'#6bd3a9':'#ccd8b6';ctx.beginPath();ctx.moveTo(cp[0],cp[1]-82);ctx.lineTo(cp[0]+37,cp[1]-70);ctx.lineTo(cp[0],cp[1]-58);ctx.fill();}
-    for(const t of m.targets){if(t.dead)continue;const c=t.type?colors[t.type]:theme.accent,r=t.core?57:29;glow(t.x,t.y,r*2,c,.35);ctx.save();ctx.translate(t.x,t.y);ctx.rotate(m.time*(t.core?.25:.6));ctx.strokeStyle=t.flash>0?'#fff8da':c;ctx.lineWidth=3;ctx.strokeRect(-r,-r,r*2,r*2);ctx.rotate(-m.time*(t.core?.25:.6));circle(0,0,r*.6,c);circle(0,0,r*.3,'#fff6d7');if(!t.active){ctx.strokeStyle='#8aabcb';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+13,0,Math.PI*2);ctx.stroke();}ctx.restore();ctx.fillStyle='#7d96835c';ctx.fillRect(t.x-r,t.y-r-16,r*2,5);ctx.fillStyle=c;ctx.fillRect(t.x-r,t.y-r-16,r*2*t.hp/t.maxHp,5);if(t.type){ctx.textAlign='center';ctx.fillStyle='#fff9e1';ctx.font='bold 18px "Segoe UI"';ctx.fillText(t.type==='red'?'1':t.type==='blue'?'2':'3',t.x,t.y+6);}}
+    for(const t of m.targets){if(t.dead)continue;const c=t.type?colors[t.type]:theme.accent,r=t.core?57:29;glow(t.x,t.y,r*2,c,.35);ctx.save();ctx.translate(t.x,t.y);ctx.rotate(m.time*(t.core?.25:.6));ctx.strokeStyle=t.flash>0?'#fff8da':c;ctx.lineWidth=3;ctx.strokeRect(-r,-r,r*2,r*2);ctx.rotate(-m.time*(t.core?.25:.6));circle(0,0,r*.6,c);circle(0,0,r*.3,'#fff6d7');if(!t.active){ctx.strokeStyle='#8aabcb';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+13,0,Math.PI*2);ctx.stroke();}ctx.restore();ctx.fillStyle='#7d96835c';ctx.fillRect(t.x-r,t.y-r-16,r*2,5);ctx.fillStyle=c;ctx.fillRect(t.x-r,t.y-r-16,r*2*t.hp/t.maxHp,5);if(t.type){ctx.textAlign='center';ctx.fillStyle='#fff9e1';ctx.font='bold 18px "Beyond Sans", "Microsoft JhengHei", sans-serif';ctx.fillText(t.type==='red'?'1':t.type==='blue'?'2':'3',t.x,t.y+6);}}
     const open=exitOpen();ctx.strokeStyle=open?'#42a986':'#aa8bba';ctx.lineWidth=4;ctx.strokeRect(END-17,FLOOR-155,34,155);if(!open){ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#a37abd';ctx.fillRect(END-17,FLOOR-155,34,155);ctx.restore();line(END-12,FLOOR-120,END+12,FLOOR-80,'#9873b0',3);line(END+12,FLOOR-120,END-12,FLOOR-80,'#9873b0',3);}
   }
   function drawEnemyEffects() {
@@ -1226,9 +1245,9 @@
   }
   // Read-only inspection for smoke testing; game state is never modified through this API.
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
-    blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
+    incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
-    groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
+    groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded, pullPulses:g.pullPulses })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
     kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead, grounded:e.grounded, blinkCharges:e.blinkCharges,blinkCount:e.blinkCount,blinkTime:e.blinkTime,windup:e.windup,castKind:e.castKind })), settings: { ...settings }, training: { ...training } }) });
   refreshHome();
