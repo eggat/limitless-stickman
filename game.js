@@ -18,13 +18,35 @@
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, hintTime: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-    touchAttacking: false, touchBlocking: false };
+    touchAttacking: false, touchBlocking: false, impacts: [] };
   const FLOOR = 552, END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = 7;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
   const SELF_BLAST_DAMAGE = 100, SAME_ORIGIN_REDUCTION = .8;
   let dpr = 1, last = performance.now(), toastTimer, priorFocus, modalReturn = 'home', touchMode = false, viewHeight = innerHeight, viewScale = 1, viewOffsetY = 0;
-  let audioCtx;
+  let audioCtx, orientationBlocked = false, orientationRequestPending = false;
+
+  function syncOrientation() {
+    const blocked = touchMode && innerHeight > innerWidth && state.mode !== 'home';
+    if (blocked !== orientationBlocked) clearInput();
+    orientationBlocked = blocked;
+    $('#rotate-screen').classList.toggle('hidden', !blocked);
+    $('#game').inert = blocked;
+    $('#modal').inert = blocked;
+  }
+  async function requestLandscape() {
+    if (!touchMode || orientationRequestPending) return;
+    orientationRequestPending = true;
+    try {
+      if (!document.fullscreenElement && document.documentElement?.requestFullscreen) {
+        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+      }
+      try { await window.screen?.orientation?.lock?.('landscape'); } catch (_) {}
+    } finally {
+      orientationRequestPending = false;
+      resize();
+    }
+  }
 
   function resize() {
     const previousMode = touchMode;
@@ -37,13 +59,17 @@
     if (previousMode !== touchMode) clearInput();
     $('#game').classList.toggle('touch-mode', touchMode);
     $('#touch-controls').classList.toggle('hidden', !touchMode);
-    $('#menu-control-hint').innerHTML = touchMode ? '<span>左側移動 · 右側近戰、格擋與技能</span><span>附魔後點場景，投射至指定位置</span>' : '<span>A / D 移動　SPACE 跳躍</span><span>左鍵近戰　右鍵格擋／投射</span>';
+    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏遊玩 · 支援多指操作</span><span>左側移動，右側近戰、跳躍與技能</span>' : '<span>A / D 移動　SPACE 跳躍</span><span>左鍵近戰　右鍵格擋／投射</span>';
     canvas.style.height = `${viewHeight}px`;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(viewHeight * dpr);
     state.width = innerWidth / viewScale;
+    syncOrientation();
   }
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', resize);
+  document.addEventListener('fullscreenchange', resize);
+  window.screen?.orientation?.addEventListener?.('change', resize);
+  resize();
   function saveSettings() { try { localStorage.setItem('limitless-settings', JSON.stringify(settings)); } catch (_) {} }
   function toast(message) {
     clearTimeout(toastTimer); $('#toast').textContent = message; $('#toast').classList.remove('hidden');
@@ -111,7 +137,7 @@
       Object.keys(defaults).forEach(k => { const input = $(`#set-${k}`); input.oninput = () => { settings[k] = k === 'volume' ? +input.value : input.checked; saveSettings(); }; });
       $('#options-back').onclick = closeModal;
     } else if (panel === 'help') {
-      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機：左側左右移動；右側近戰、跳躍與格擋。點赫／蒼附魔，再點場景投射；點芷按鈕可手持融合發射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
+      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機請橫放：左側左右移動；右側近戰、跳躍與格擋。點赫／蒼附魔，再點場景投射；點芷按鈕可手持融合發射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
         `<div class="control-list"><div class="control-row"><kbd>A / D 或 ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>SPACE / W / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>滑鼠左鍵</kbd><span>普通近戰；附魔時變為強化近戰</span></div><div class="control-row"><kbd>按住滑鼠右鍵</kbd><span>正常狀態格擋；附魔時向點擊位置發射</span></div><div class="control-row"><kbd>E · 赫</kbd><span>紅色拳頭 · 近戰高傷擊退 / 斥力球</span></div><div class="control-row"><kbd>SHIFT · 蒼</kbd><span>青藍拳頭 · 必中近戰 / 定點強引力場</span></div><div class="control-row"><kbd>Q · 融合</kbd><span>赫 + 蒼同時附魔時可用；融合後向前發射芷球，摧毀沿途敵人與佈景</span></div><div class="control-row"><kbd>紅藍球落點接近</kbd><span>自動融合定點芷，1.5 秒後原地引爆</span></div><div class="control-row"><kbd>ESC</kbd><span>暫停 / 繼續</span></div></div><p class="fine">附魔最多持有 6 秒，近戰不消耗；右鍵投射或持有到期後冷卻 8 秒。赫在點擊位置爆炸，將半徑 480 內敵人向外彈飛；蒼會在落點停留 7 秒並強力吸附。<br><br>紅藍落點相距 190 內即可自動融合成定點芷，順序不限；赫爆炸後有 4 秒能量殘留可供融合。融合 1.5 秒後，半徑 700 內敵人與佈景遭到毀滅性爆炸。自身也會被波及，但同源減傷 80%，實際扣 20 HP。融合期間可自由移動離開範圍。<br><br>手持雙附魔按 Q 仍是向前發射芷，冷卻 20 秒。T 調整訓練設定，訓練時 R 重建場景。</p><button class="primary" id="help-back">了解，繼續試煉</button>`, origin);
       $('#help-back').onclick = closeModal;
     }
@@ -127,6 +153,7 @@
   }
   function home() {
     state.mode = 'home'; clearInput(); $('#modal').classList.add('hidden'); $('#game').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#cinema').classList.add('hidden'); $('#start').focus();
+    syncOrientation();
   }
   function createEnemies(session) {
     const positions = session === 'training' ? Array.from({ length: training.count }, (_, i) => 540 + i * Math.min(210, 2530 / Math.max(1, training.count - 1))) : settings.dummies ? [780, 1430, 2070, 2690] : [];
@@ -137,9 +164,9 @@
   function startGame(session = 'stage') {
     session = session === 'training' ? 'training' : 'stage';
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
-      session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
+      impacts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, attack: 0, block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, attack: 0, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, hintTime: 0, mouseRight: false });
@@ -152,7 +179,10 @@
     if (session === 'training') $('#tip').innerHTML = '<span>訓練中心</span>右鍵點選任意位置投射 · R 重建訓練場 · T 自訂血量';
     document.activeElement?.blur(); resize(); updateHUD();
     if (touchMode) $('#tip').innerHTML = session === 'training' ? '<span>訓練中心</span>點技能附魔，再點場景投射 · 上方可設定與重建' : '<span>開始遊戲</span>左側移動，右側跳躍與近戰 · 附魔後點場景投射';
+    void requestLandscape();
   }
+  $('#rotate-fullscreen').onclick = requestLandscape;
+  $('#rotate-home').onclick = home;
   $('#start').onclick = startGame; $('#pause').onclick = pauseGame; $('#help').onclick = () => showPanel('help');
   $('#training-start').onclick = () => showPanel('training'); $('#training-settings').onclick = () => showPanel('training');
   $('#training-reset').onclick = () => startGame('training');
@@ -168,6 +198,7 @@
   addEventListener('blur', () => { clearInput(); if (state.mode === 'play') pauseGame(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'play') pauseGame(); });
   addEventListener('keydown', e => {
+    if (orientationBlocked) return;
     if (e.code === 'Tab' && !$('#modal').classList.contains('hidden')) {
       const focusable = [...$('#modal').querySelectorAll('button, input, a')].filter(el => !el.disabled);
       const first = focusable[0], end = focusable[focusable.length - 1];
@@ -195,7 +226,7 @@
   }
   canvas.addEventListener('mousedown', e => {
     if (e.sourceCapabilities?.firesTouchEvents) return;
-    e.preventDefault(); if (state.mode !== 'play' || state.ultimate) return;
+    e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate) return;
     aimAt(e.clientX, e.clientY);
     if (e.button === 0) { if (touchMode && (state.red.active > 0 || state.blue.active > 0)) secondary(); else attack(); }
     if (e.button === 2) { state.mouseRight = true; secondary(); }
@@ -203,14 +234,14 @@
   addEventListener('mouseup', e => { if (e.button === 2) { state.mouseRight = false; if (state.player) state.player.block = false; } });
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
-    e.preventDefault(); if (state.mode !== 'play' || state.ultimate) return;
+    e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate) return;
     aimAt(e.clientX, e.clientY);
     if (state.red.active > 0 || state.blue.active > 0) secondary();
   });
   function bindTouchHold(selector, kind) {
     const button = $(selector);
     button.addEventListener('pointerdown', e => {
-      e.preventDefault(); if (state.mode !== 'play' || state.ultimate) return;
+      e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate) return;
       button.setPointerCapture?.(e.pointerId);
       touchHolds.set(e.pointerId, { button, kind }); button.classList.add('pressed');
       if (kind === 'left') keys.add('KeyA');
@@ -232,7 +263,7 @@
   bindTouchHold('#touch-left', 'left'); bindTouchHold('#touch-right', 'right');
   bindTouchHold('#touch-attack', 'attack'); bindTouchHold('#touch-block', 'block');
   [['#touch-jump', jump], ['#touch-red', () => activate('red')], ['#touch-blue', () => activate('blue')], ['#touch-purple', ultimate]].forEach(([selector, action]) => {
-    $(selector).addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'play' && !state.ultimate) action(); });
+    $(selector).addEventListener('pointerdown', e => { e.preventDefault(); if (!orientationBlocked && state.mode === 'play' && !state.ultimate) action(); });
     $(selector).addEventListener('contextmenu', e => e.preventDefault());
   });
 
@@ -248,8 +279,9 @@
   function attack() {
     if (state.attackCd > 0) return;
     const p = state.player, red = state.red.active > 0, blue = state.blue.active > 0;
+    p.comboIndex = p.comboTimer > 0 ? (p.comboIndex + 1) % 3 : 0; p.comboTimer = 1.15; p.action = 'strike';
     state.attackCd = .38; p.attack = .28; p.block = false; sfx('punch');
-    state.slashes.push({ x: p.x + p.face * 43, y: p.y - 58, face: p.face, life: .22, max: .22, color: red && blue ? colors.purple : red ? colors.red : blue ? colors.blue : '#385e60', big: red || blue });
+    state.slashes.push({ x: p.x + p.face * 43, y: p.y - 58, face: p.face, life: .22, max: .22, color: red && blue ? colors.purple : red ? colors.red : blue ? colors.blue : '#557b70', combo:p.comboIndex, big: red || blue });
     let hits = 0;
     for (const e of state.enemies) {
       if (e.dead) continue;
@@ -271,7 +303,7 @@
     const p = state.player, types = ['red', 'blue'].filter(k => state[k].active > 0);
     if (!types.length) { p.block = true; return; }
     p.block = false; if (state.shootCd > 0) return;
-    state.shootCd = .65; p.attack = .2;
+    state.shootCd = .65; p.action = 'cast'; p.attack = .32;
     types.forEach((type, i) => {
       const x = p.x + p.face * (48 + i * 14), y = p.y - 60 - i * 15;
       const distance = Math.hypot(state.aim.x - x, state.aim.y - y), speed = type === 'red' ? 900 : 780;
@@ -296,6 +328,7 @@
   }
   function damage(e, amount, force, color) {
     if (e.dead) return;
+    state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65});
     e.hp = Math.max(0, e.hp - amount); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
     burst(e.x, e.y - 52, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
@@ -514,6 +547,7 @@
     $('#game').style.setProperty('--quake-y', `${(Math.random() - .5) * quake}px`);
   }
   function update(dt) {
+    if (orientationBlocked) return;
     state.time += dt;
     if (state.mode !== 'play') return;
     state.elapsed += dt;
@@ -538,7 +572,7 @@
       } else skill.cd = Math.max(0, skill.cd - dt);
     }
     state.ultimateCd = Math.max(0, state.ultimateCd - dt); state.attackCd = Math.max(0, state.attackCd - dt); state.shootCd = Math.max(0, state.shootCd - dt);
-    p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
+    p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
     if (state.mouseRight) secondary(); else p.block = state.touchBlocking && state.red.active <= 0 && state.blue.active <= 0;
     if (state.touchAttacking && !p.block) attack();
     const move = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
@@ -578,6 +612,7 @@
   }
   function updateFX(dt) {
     state.shake *= Math.exp(-9 * dt);
+    for (const hit of state.impacts) hit.life -= dt; state.impacts = state.impacts.filter(hit=>hit.life>0);
     for (const p of state.particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-2 * dt); p.vy += 85 * dt; }
     state.particles = state.particles.filter(p => p.life > 0);
     for (const r of state.rings) r.life -= dt; state.rings = state.rings.filter(r => r.life > 0);
@@ -630,12 +665,14 @@
     const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color + '70'); g.addColorStop(.25, color + '25'); g.addColorStop(1, color + '00');
     circle(x, y, r, g); ctx.restore();
   }
-  function orb(x, y, r, type, t) {
-    const color = colors[type]; glow(x, y, r * 3.8, color);
-    ctx.save(); ctx.shadowBlur = r; ctx.shadowColor = color;
-    const g = ctx.createRadialGradient(x - r * .25, y - r * .25, 0, x, y, r); g.addColorStop(0, '#f5f4ff'); g.addColorStop(.22, color); g.addColorStop(1, color + '35'); circle(x, y, r, g);
-    ctx.shadowBlur = 0; ctx.strokeStyle = color + 'a0'; ctx.lineWidth = 1;
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(x, y, r * (1.15 + i * .15), r * .45, t * (i % 2 ? -1.9 : 2) + i, 0, Math.PI * 2); ctx.stroke(); }
+  function orb(x,y,r,type,t){
+    const color=colors[type];glow(x,y,r*4,color,.9);ctx.save();
+    const g=ctx.createRadialGradient(x-r*.24,y-r*.24,r*.08,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.2,type==='purple'?'#e4bbff':'#fff5e6');g.addColorStop(.48,color);g.addColorStop(1,type==='blue'?'#164c80':type==='red'?'#ab2447':'#422167');
+    circle(x,y,r,g);ctx.strokeStyle=type==='blue'?'#70eaff':type==='red'?'#ffb794':'#dca2ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=type==='purple'?2.2:1.5;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x,y,r*(1.25+i*.18),r*.48,t*(i%2?-1.6:1.8)+i,0,Math.PI*2);ctx.stroke();}
+    if(type==='purple'){ctx.strokeStyle='#eed7ff';ctx.lineWidth=1.4;for(let i=0;i<7;i++){const a=i*Math.PI*2/7+t,rr=r*(1.5+Math.sin(t*6+i)*.15);line(x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a+.14)*rr,y+Math.sin(a+.14)*rr,'#dfb2ff',1.4);}}
+    else{ctx.strokeStyle=type==='blue'?'#c7ffff':'#ffe4c2';ctx.beginPath();ctx.arc(x-r*.12,y-r*.12,r*.57,3.5,5.1);ctx.stroke();}
     ctx.restore();
   }
   function mixColor(a, b, amount) {
@@ -661,7 +698,7 @@
     ctx.restore();
   }
   function drawScenery(cam, w) {
-    const storm = state.storm, body = mixColor('#d4dfd4', '#262031', storm), edge = mixColor('#a9bfb0', '#665376', storm);
+    const storm = state.storm, body = mixColor('#cadbd3', '#262031', storm), edge = mixColor('#8aa9a1', '#665376', storm);
     for (const o of state.scenery) {
       if (o.x + o.w < cam || o.x - o.w > cam + w) continue;
       ctx.save(); ctx.translate(o.x, o.y);
@@ -686,7 +723,7 @@
         ctx.fillStyle = body; ctx.fillRect(left - 10, -o.h - 20, right - left + 20, 22); ctx.strokeRect(left - 10, -o.h - 20, right - left + 20, 22);
         line(0, -o.h - 20, 0, -o.h - 42, edge, 2);
       } else {
-        ctx.fillRect(-o.w / 2, -o.h, o.w, o.h); ctx.strokeRect(-o.w / 2, -o.h, o.w, o.h);
+        ctx.fillRect(-o.w / 2, -o.h, o.w, o.h); ctx.fillStyle=mixColor('#a7c1b7','#1c1727',storm);ctx.fillRect(o.w/2-13,-o.h,13,o.h);ctx.fillStyle=body; ctx.strokeRect(-o.w / 2, -o.h, o.w, o.h);
         ctx.fillStyle = mixColor('#e9f0e6', '#4a3e5b', storm);
         for (let y = -o.h + 19; y < -18; y += 29) for (let x = -o.w / 2 + 12; x < o.w / 2 - 10; x += 24) ctx.fillRect(x, y, 11, 15);
         ctx.fillStyle = body; ctx.fillRect(-o.w / 2 - 5, -o.h - 9, o.w + 10, 9); ctx.strokeRect(-o.w / 2 - 5, -o.h - 9, o.w + 10, 9);
@@ -705,6 +742,8 @@
       ctx.globalAlpha = .09 + i * .025; ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.ellipse(s.x, s.y, r, r * .65, t * .14 + i * .7, 0, Math.PI * 2); ctx.stroke();
     }
+    ctx.save();ctx.translate(s.x,s.y);ctx.rotate(-t*.6);ctx.strokeStyle='#2187c3';ctx.lineWidth=2.2;ctx.globalAlpha=settled?.38:.18;
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(0,0,70+i*18,24+i*9,i*.8,.4,Math.PI*1.6);ctx.stroke();}ctx.restore();
     const count = settings.particles ? 40 : 12;
     for (let i = 0; i < count; i++) {
       const phase = (t * .9 + i / count) % 1, angle = i * 2.399 + t * 1.4;
@@ -726,6 +765,7 @@
     ctx.strokeStyle = '#ec5276'; ctx.lineWidth = 5 * (1 - t) + 1;
     ctx.beginPath(); ctx.arc(wave.x, wave.y, Math.max(1, r), 0, Math.PI * 2); ctx.stroke();
     glow(wave.x, wave.y, Math.max(1, r * .9), '#f34c72', (1 - t) * .6);
+    ctx.save();ctx.translate(wave.x,wave.y);ctx.rotate(t*.35);ctx.strokeStyle='#ffac78';ctx.lineWidth=8*(1-t);ctx.beginPath();ctx.ellipse(0,0,Math.max(1,r*.86),Math.max(1,r*.42),-.3,0,Math.PI*2);ctx.stroke();ctx.restore();
     for (let i = 0; i < 24; i++) {
       const a = i / 24 * Math.PI * 2, length = 20 + (1 - t) * 80;
       line(wave.x + Math.cos(a) * Math.max(0, r - length), wave.y + Math.sin(a) * Math.max(0, r - length), wave.x + Math.cos(a) * r, wave.y + Math.sin(a) * r, '#f06a85', 2);
@@ -767,47 +807,82 @@
     }
     ctx.restore();
   }
-  function stick(entity, enemy = false) {
-    const p = entity, face = p.face, moving = !enemy && Math.abs(p.vx) > 25 && p.y >= FLOOR, air = p.y < FLOOR - 2;
-    const stride = moving ? Math.sin(state.time * 13) * 13 * Math.min(Math.abs(p.vx) / 230, 1) : 0;
-    const bounce = moving ? Math.abs(Math.sin(state.time * 13)) * 2 : Math.sin(state.time * 2) * .7;
-    const y = p.y - bounce;
-    ctx.save();
-    if (!enemy && p.hurt > 0 && Math.floor(p.hurt * 20) % 2) ctx.globalAlpha = .5;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.fillStyle = '#365e3820'; ctx.beginPath(); ctx.ellipse(p.x, FLOOR + 3, 23 - Math.min((FLOOR - p.y) * .03, 8), 4, 0, 0, Math.PI * 2); ctx.fill();
-    const color = enemy ? p.flash > 0 ? '#c53d5b' : p.windup > 0 ? '#cb563e' : mixColor('#526d66', '#b7a7d1', state.storm) : mixColor('#294e57', '#eee3ff', state.storm);
-    const hurtLean = enemy && p.hit > 0 ? Math.sign(p.vx) * 8 : 0;
-    ctx.translate(p.x, y); ctx.scale(face * 1.45, 1.45); ctx.translate(hurtLean * face, 0);
-    const attack = enemy ? p.attacking > 0 : p.attack > 0;
-    const punch = attack ? Math.sin(Math.min(1, (enemy ? p.attacking / .24 : p.attack / .28)) * Math.PI) : 0;
-    const lean = attack ? 5 : p.block ? -3 : 0;
-    line(0, -47, lean, -25, color, 4);
-    line(lean, -25, -12 - stride, air ? -10 : -12, color, 4); line(-12 - stride, air ? -10 : -12, -15 - stride * 1.3, air ? -5 : -1, color, 4);
-    line(lean, -25, 12 + stride, air ? -17 : -11, color, 4); line(12 + stride, air ? -17 : -11, 19 + stride * 1.2, air ? -9 : -1, color, 4);
-    const fistX = p.block ? 19 : attack ? 32 + punch * 31 : 20;
-    const fistY = p.block ? -48 : attack ? -42 : -32 + stride * .16;
-    line(1, -44, p.block ? 8 : 13 + punch * 17, p.block ? -39 : -32 - punch * 6, color, 3.5);
-    line(p.block ? 8 : 13 + punch * 17, p.block ? -39 : -32 - punch * 6, fistX, fistY, color, 3.5);
-    line(0, -43, -12, -32, color, 3.5); line(-12, -32, p.block ? 14 : -4 - stride * .4, p.block ? -49 : -25, color, 3.5);
-    circle(0, -60, 11, '#f4f8f3'); ctx.strokeStyle = color; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, -60, 11, 0, Math.PI * 2); ctx.stroke();
-    if (!enemy) {
-      line(-7, -61, 7, -61, '#111111', 3);
-      if (state.red.active > 0) orb(fistX, fistY, 11 + Math.sin(state.time * 9) * .8, 'red', state.time);
-      if (state.blue.active > 0) orb(state.red.active > 0 ? -5 : fistX, state.red.active > 0 ? -27 : fistY, 12 + Math.sin(state.time * 8) * .8, 'blue', state.time);
-      if (p.block) { ctx.strokeStyle = '#19816bc0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(28, -39, 6, 27, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); glow(25, -39, 35, colors.mint, .5); }
-    } else {
-      line(-6, -61, 6, -61, '#cde3dc', 2);
-      if (p.windup > 0) { ctx.fillStyle = colors.red; ctx.font = 'bold 18px "Segoe UI"'; ctx.textAlign = 'center'; ctx.fillText('!', 0, -88); }
-    }
+  // Two-segment limbs keep the silhouette readable through windup, contact and recovery.
+  function limb(ax, ay, bx, by, bend, color, width, length = 24) {
+    const dx=bx-ax,dy=by-ay,d=Math.max(.01,Math.hypot(dx,dy));
+    const reach=Math.min(d,length*1.98), midX=ax+dx*.5,midY=ay+dy*.5;
+    const h=Math.sqrt(Math.max(0,length*length-reach*reach*.25))*bend;
+    const jx=midX-dy/d*h,jy=midY+dx/d*h;
+    line(ax,ay,jx,jy,color,width);line(jx,jy,bx,by,color,width);
+  }
+  function stick(p, enemy = false) {
+    const speed=enemy?0:Math.min(1,Math.abs(p.vx)/280),air=p.y<FLOOR-2;
+    const phase=state.time*14,step=Math.sin(phase),bounce=air?0:Math.abs(Math.cos(phase))*speed*2;
+    const attacking=enemy?p.attacking>0:p.attack>0,duration=enemy?.24:p.action==='cast'?.32:.28;
+    const progress=attacking?Math.max(0,Math.min(1,1-(enemy?p.attacking:p.attack)/duration)):1;
+    const punch=attacking?(progress<.2?-Math.sin(progress/.2*Math.PI/2)*.25:Math.pow(Math.sin(Math.min(1,(progress-.2)/.8)*Math.PI),.55)):0;
+    const uppercut=!enemy&&p.comboIndex===2&&p.action==='strike';
+    const guarding=p.block||enemy&&p.windup>0,held=enemy&&p.gravityHeld;
+    const recoil=enemy&&p.hit>0?Math.min(1,p.hit/.3):!enemy&&p.hurt>.4?.65:0;
+    const crouch=!air?(p.land||0)*24+(guarding?4:0)+(uppercut?Math.max(0,-punch)*14:0):0;
+    const lean=speed*5+Math.max(0,punch)*9-recoil*12-(guarding?4:0);
+    const color=enemy?(p.flash>0?'#d85043':p.windup>0?'#b45739':mixColor('#637e7e','#c3accf',state.storm)):mixColor('#223d49','#f0e8ff',state.storm);
+    ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,FLOOR+4,29-Math.min(12,(FLOOR-p.y)*.035),5,0,0,Math.PI*2);ctx.fill();
+    ctx.translate(p.x,p.y-bounce);ctx.scale(p.face*1.45,1.45);
+    if(enemy&&p.repel>0&&!held)ctx.rotate(Math.sin(p.repel*9)*Math.min(.55,p.repel*.5));
+    ctx.translate(0,crouch);ctx.lineCap='round';ctx.lineJoin='round';
+    if(!enemy&&p.hurt>0&&Math.floor(p.hurt*18)%2)ctx.globalAlpha=.55;
+    const hipX=lean*.35,hipY=-25,shoulderX=lean,shoulderY=-46;
+    let backFoot={x:-17-step*23*speed,y:Math.min(0,Math.cos(phase))*11*speed-crouch};
+    let frontFoot={x:20+step*23*speed,y:Math.min(0,-Math.cos(phase))*11*speed-crouch};
+    if(air){backFoot={x:-22,y:-13};frontFoot={x:19,y:p.vy<0?-26:-10};}
+    if(guarding){backFoot.x=-25;frontFoot.x=22;}
+    if(held){backFoot={x:-18,y:-14};frontFoot={x:20,y:-18};}
+    const kneeBend=air?.65:.28+speed*.4;
+    limb(hipX,hipY,backFoot.x,backFoot.y,kneeBend,color,4.5,19);limb(hipX,hipY,frontFoot.x,frontFoot.y,-kneeBend,color,4.5,19);
+    line(hipX,hipY,shoulderX,shoulderY,color,5.5);
+    const fist={x:guarding?22:23+Math.max(-.25,punch)*48,y:guarding?-58:uppercut?-36-Math.max(0,punch)*39:-37-Math.max(0,punch)*8};
+    const rear={x:guarding?11:-9-step*speed*9,y:guarding?-49:-31-Math.max(0,punch)*12};
+    limb(shoulderX-2,shoulderY+2,rear.x,rear.y,1,color,3.8,17);
+    limb(shoulderX+1,shoulderY+2,fist.x,fist.y,uppercut?-1:1,color,4.2,attacking?27:19);
+    circle(fist.x,fist.y,3.4,color);circle(rear.x,rear.y,2.7,color);
+    const headX=lean+recoil*2,headY=-61;
+    circle(headX,headY,11.5,enemy?'#f2f1e7':'#fffaf0');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(headX,headY,11.5,0,Math.PI*2);ctx.stroke();
+    line(headX-7,headY-1,headX+7,headY-1,enemy?'#a0b4ae':'#111111',3.1);
+    if(!enemy){
+      if(state.red.active>0)orb(fist.x,fist.y,11.5,'red',state.time);
+      if(state.blue.active>0)orb(state.red.active>0?rear.x:fist.x,state.red.active>0?rear.y:fist.y,12,'blue',state.time);
+      if(p.block){ctx.strokeStyle='#308b85';ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(31,-42,8,29,-.15,-Math.PI/2,Math.PI/2);ctx.stroke();line(32,-56,36,-48,'#fafff3',2);}
+      if(speed>.5&&!air){ctx.globalAlpha=.25;line(-36,-12,-55,-11,'#668b7e',1.5);line(-34,-7,-45,-6,'#668b7e',1.5);}
+    }else if(p.windup>0){ctx.fillStyle='#c85232';ctx.font='bold 25px "Segoe UI"';ctx.textAlign='center';ctx.fillText('!',headX,-89);}
     ctx.restore();
-    if (enemy && !p.gravityHeld) {
-      ctx.fillStyle = '#cddcd0'; ctx.fillRect(p.x - 42, p.y - 132, 84, 4);
-      ctx.fillStyle = p.hp < 40 ? colors.red : '#5e8c79'; ctx.fillRect(p.x - 42, p.y - 132, 84 * p.hp / p.maxHp, 4);
-      ctx.font = `bold ${touchMode ? 18 : 13}px "Segoe UI",sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = mixColor('#4f6b59', '#ded0f3', state.storm);
-      ctx.fillText(state.session === 'training' ? `HP ${p.hp.toLocaleString()}` : `${p.hp.toLocaleString()} / ${p.maxHp.toLocaleString()}`, p.x, p.y - 144);
-      ctx.font = `${touchMode ? 18 : 12}px "Microsoft JhengHei",sans-serif`; ctx.fillText(`假人 ${String(p.id).padStart(2, '0')}`, p.x, p.y + 30);
+    if(enemy&&!held){
+      ctx.fillStyle=state.storm>.4?'#352b41':'#c7d4c4';ctx.fillRect(p.x-42,p.y-133,84,5);
+      ctx.fillStyle=p.hp<40?'#d35b47':'#527e71';ctx.fillRect(p.x-42,p.y-133,84*p.hp/p.maxHp,5);
+      ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Segoe UI",sans-serif';
+      ctx.fillText(state.session==='training'?'HP '+p.hp.toLocaleString():p.hp.toLocaleString()+' / '+p.maxHp.toLocaleString(),p.x,p.y-145);
+      ctx.font=(touchMode?17:12)+'px "Microsoft JhengHei",sans-serif';ctx.fillText('假人 '+String(p.id).padStart(2,'0'),p.x,p.y+30);
     }
+  }
+  function drawImpacts() {
+    for(const hit of state.impacts){
+      const t=1-hit.life/hit.max,r=(hit.big?67:39)*(.45+t),n=hit.big?12:8;
+      ctx.save();ctx.translate(hit.x,hit.y);ctx.rotate(.4);ctx.globalAlpha=(1-t)*.95;
+      ctx.fillStyle=hit.color;ctx.beginPath();
+      for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2,reach=i%2?r*.24:r*(.75+(i%3)*.12);const x=Math.cos(a)*reach,y=Math.sin(a)*reach*.8;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fill();
+      circle(0,0,r*.21,'#fff8dc');ctx.strokeStyle=hit.color;ctx.lineWidth=2;
+      for(let i=0;i<5;i++){const a=i*Math.PI*.4;line(Math.cos(a)*r*1.1,Math.sin(a)*r*.8,Math.cos(a)*r*1.4,Math.sin(a)*r*1.1,hit.color,2);}
+      ctx.restore();
+    }
+  }
+  function drawDaySky(w,cam){
+    const dark=state.storm;ctx.save();ctx.globalAlpha=1-dark;
+    circle(w*.78,160,64,'#ffe2a5');circle(w*.78,160,80,'#ffe2a521');
+    ctx.fillStyle='#cbded9';ctx.beginPath();ctx.moveTo(0,420);
+    for(let x=-150;x<w+200;x+=180)ctx.lineTo(x,230+Math.sin((x+cam*.12)*.006)*75);ctx.lineTo(w,552);ctx.lineTo(0,552);ctx.fill();
+    ctx.fillStyle='#fffdf3';
+    for(let i=0;i<4;i++){const x=((i*390-cam*.1+state.time*2)%(w+350)+w+350)%(w+350)-150,y=140+i%2*60;ctx.beginPath();ctx.ellipse(x,y,65,11,0,0,Math.PI*2);ctx.ellipse(x-12,y-9,32,16,0,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
   }
   function render() {
     if (state.mode === 'home' || !state.player) return;
@@ -815,8 +890,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, viewHeight);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, dpr * viewOffsetY);
     const storm = state.storm;
-    const bg = ctx.createLinearGradient(0, 0, 0, 720); bg.addColorStop(0, mixColor('#fbfcf8', '#060710', storm)); bg.addColorStop(.6, mixColor('#eef5ee', '#151022', storm)); bg.addColorStop(1, mixColor('#e2ebdc', '#281c32', storm)); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 720);
+    const bg = ctx.createLinearGradient(0, 0, 0, 720); bg.addColorStop(0, mixColor('#eaf5f2', '#060710', storm)); bg.addColorStop(.6, mixColor('#faf8e9', '#151022', storm)); bg.addColorStop(1, mixColor('#eadfbd', '#281c32', storm)); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 720);
     glow(w * .55, 330, 400, storm > .4 ? '#7b409e' : '#afd6bc', .24);
+    drawDaySky(w,cam);
     drawStormSky(w);
     ctx.save(); ctx.globalAlpha = .23;
     for (let x = -((cam * .17) % 64); x < w; x += 64) for (let y = 150; y < FLOOR - 35; y += 45) circle(x, y, .6, '#7eaa96');
@@ -826,9 +902,11 @@
     if (state.shake > .2) ctx.translate((Math.random() - .5) * state.shake, (Math.random() - .5) * state.shake);
     ctx.translate(-cam, 0);
     drawScenery(cam, w);
-    const ground = ctx.createLinearGradient(0, FLOOR, 0, 720); ground.addColorStop(0, mixColor('#d0dfc9', '#392942', storm)); ground.addColorStop(.07, mixColor('#dfe9d8', '#251d32', storm)); ground.addColorStop(1, mixColor('#e2ebdc', '#171321', storm));
+    const ground = ctx.createLinearGradient(0, FLOOR, 0, 720); ground.addColorStop(0, mixColor('#d6c59d', '#392942', storm)); ground.addColorStop(.07, mixColor('#eadfbd', '#251d32', storm)); ground.addColorStop(1, mixColor('#f1e6c9', '#171321', storm));
     ctx.fillStyle = ground; ctx.fillRect(cam, FLOOR, w, 720 - FLOOR);
-    line(cam, FLOOR, cam + w, FLOOR, '#6f9b75b0', 1.3); line(cam, FLOOR + 4, cam + w, FLOOR + 4, '#b8cfb2', 2);
+    line(cam, FLOOR, cam + w, FLOOR, mixColor('#577b6b','#715080',storm), 2.2);
+    for(let x=Math.floor(cam/170)*170;x<cam+w+170;x+=170){line(x,FLOOR+12,x-50,720,mixColor('#c8b890','#49314e',storm),1);}
+    line(cam,FLOOR+85,cam+w,FLOOR+85,mixColor('#c8b890','#49314e',storm),1); line(cam, FLOOR + 4, cam + w, FLOOR + 4, '#b8cfb2', 2);
     for (let x = Math.floor(cam / 100) * 100; x < cam + w; x += 100) {
       line(x, FLOOR + 6, x, FLOOR + 13, '#71936c50');
       if (x % 500 === 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#75926f'; ctx.font = '12px "Segoe UI"'; ctx.fillText(String(x).padStart(4, '0'), x, FLOOR + 29); }
@@ -861,7 +939,9 @@
     stick(state.player);
     for (const s of state.slashes) {
       const t = 1 - s.life / s.max; ctx.save(); ctx.globalAlpha = s.life / s.max; ctx.strokeStyle = s.color; ctx.lineWidth = s.big ? 5 : 3; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.ellipse(s.x, s.y, s.big ? 47 : 31, 34, 0, s.face > 0 ? -1.3 + t : Math.PI - 1.3 + t, s.face > 0 ? 1.3 + t : Math.PI + 1.3 + t); ctx.stroke(); ctx.restore();
+      ctx.translate(s.x,s.y);ctx.scale(s.face,1);ctx.rotate(s.combo===2?-.8:s.combo===1?.2:-.15);
+      const radius=s.big?64:45;ctx.lineWidth=(s.big?9:5)*(1-t)+1;ctx.beginPath();ctx.ellipse(0,0,radius*(.7+t*.35),radius*.52,0,-1.2+t*.3,1.1+t*.3);ctx.stroke();
+      ctx.strokeStyle='#fffbee';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(2,-2,radius*(.7+t*.35),radius*.52,0,-.85+t*.3,.55+t*.3);ctx.stroke(); ctx.restore();
     }
     for (const s of state.projectiles) {
       ctx.save();
@@ -877,6 +957,7 @@
       }
       orb(s.x, s.y, s.r, s.type, state.time); ctx.restore();
     }
+    drawImpacts();
     if (state.ultimate) drawFusion(state.ultimate);
     for (const g of state.groundFusions) drawGroundFusion(g);
     for (const r of state.rings) { ctx.save(); const progress = 1 - r.life / r.max; ctx.globalAlpha = (1 - progress) * .8; ctx.strokeStyle = r.color; ctx.lineWidth = 2 * (1 - progress) + .5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (.15 + .85 * progress), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
@@ -918,7 +999,7 @@
     blocking: state.player?.block, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
-    session: state.session, touchMode, viewHeight, viewScale, viewOffsetY, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
+    session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
     kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead })), settings: { ...settings }, training: { ...training } }) });
   requestAnimationFrame(frame);
 })();

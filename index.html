@@ -3,21 +3,40 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f8f5">
-  <title>無限 · LIMITLESS — 2D 技能試煉</title>
-  <link rel="stylesheet" href="style.css">
+  <title>越界 · BEYOND — 2D 動作闖關</title>
+  <link rel="stylesheet" href="style.css?v=0.6">
 </head>
 <body>
 <main id="app">
-  <section id="home" class="screen title-screen">
-  <div class="menu-world" aria-hidden="true"><svg viewBox="0 0 1400 800" preserveAspectRatio="none"><path d="M0 624H1400V800H0Z" fill="#dfe9d8"/><path d="M0 624H1400" stroke="#88a68a" stroke-width="2"/><g fill="#d3dfd2" stroke="#b1c5b0" stroke-width="2"><path d="M50 624V468H177V624M31 468H195V453H31Z"/><path d="M458 624V404H610V624M444 404H625V389H444Z"/><path d="M465 389V366H514V389"/></g><g fill="#edf3e7"><path d="M72 488H92V516H72ZM117 488H137V516H117ZM72 540H92V568H72ZM117 540H137V568H117Z"/><path d="M480 429H499V455H480ZM526 429H545V455H526ZM571 429H590V455H571ZM480 481H499V507H480ZM526 481H545V507H526ZM571 481H590V507H571ZM480 533H499V559H480ZM526 533H545V559H526ZM571 533H590V559H571Z"/></g><path d="M0 630H1400" stroke="#bbcfb5"/></svg></div>
-  <div class="menu-fighter" aria-hidden="true"><svg class="hero-stick" viewBox="0 0 300 370"><defs><filter id="glow"><feGaussianBlur stdDeviation="5"/></filter></defs><ellipse cx="153" cy="340" rx="74" ry="8" fill="#73bdbb" opacity=".1"/><g fill="none" stroke="#345b63" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="72" r="26" fill="#f6f8f5"/><path d="M150 101 L150 208 M150 128 L103 162 L67 147 M150 129 L197 151 L236 125 M150 208 L121 263 L109 324 M150 208 L180 266 L203 324"/></g><path d="M130 70 H170" stroke="#111111" stroke-width="8" stroke-linecap="round"/><circle cx="67" cy="147" r="18" fill="#57d8f4" opacity=".5" filter="url(#glow)"/><circle cx="236" cy="125" r="18" fill="#ff6279" opacity=".5" filter="url(#glow)"/><circle cx="67" cy="147" r="11" fill="#a1f1ff"/><circle cx="236" cy="125" r="11" fill="#ffa3b0"/></svg></div>
-  <div class="menu-panel"><div class="menu-kicker">2D 術式闖關 <span>v0.5</span></div><h1>無限</h1><p class="menu-subtitle">初始之地 · 無限術師</p>
-    <button class="start-button" id="start">開始遊戲 <span>→</span></button>
-    <button class="training-start" id="training-start">訓練中心 <span>自訂血量 ∞</span></button>
-    <div class="menu-options"><button data-panel="levels">關卡選擇</button><button data-panel="characters">角色選擇</button><button data-panel="options">選項</button><button data-panel="help">操作說明</button></div>
-    <div class="menu-controls" id="menu-control-hint"><span>A / D 移動　SPACE 跳躍</span><span>左鍵近戰　右鍵格擋／投射</span></div>
-  </div><div class="menu-footer"><span>電腦／手機皆可遊玩</span><span>赫 · 蒼 · 芷</span></div>
-</section>
+  <section id="home" class="screen title-screen hub">
+    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 原型 0.6</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
+    <div class="hub-layout">
+      <div class="hub-copy"><p class="hub-eyebrow"><span></span> 你的招式，你的闖關方式</p><h1>越界<span>BEYOND THE LIMIT</span></h1><p class="hub-description">選擇角色，踏上試煉。<br>在每一場交鋒裡，打出自己的節奏。</p>
+        <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 初始之地</small></span><b>→</b></button>
+        <button class="training-start" id="training-start"><span>訓練中心</span><small>自由練習 / 自訂敵人</small><b>↗</b></button>
+        <div class="hub-buttons"><button data-panel="levels"><span>01</span>關卡選擇</button><button data-panel="characters"><span>02</span>角色選擇</button><button data-panel="options"><span>⚙</span>遊戲選項</button><button data-panel="help"><span>?</span>操作說明</button></div>
+        <div class="hub-controls" id="menu-control-hint"></div>
+      </div>
+      <div class="hub-showcase"><div class="hub-stage-label"><span>CHAPTER 01</span><b>初始之地</b><small>試煉開放中 <i></i></small></div>
+        <div class="hub-stage"><svg viewBox="0 0 740 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="明亮城市試煉場，兩名火柴人在平地交鋒">
+          <defs><linearGradient id="stageSky" x2="0" y2="1"><stop stop-color="#e2f2f0"/><stop offset="1" stop-color="#fcf4db"/></linearGradient><pattern id="stageDots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#254551" opacity=".15"/></pattern></defs>
+          <path fill="url(#stageSky)" d="M0 0H740V460H0Z"/><circle cx="551" cy="122" r="74" fill="#ffd781"/>
+          <path d="M-20 233L90 149 185 228 299 128 432 229 540 184 770 267V376H0Z" fill="#c9ded6"/>
+          <g fill="#f9fcf2"><path d="M68 91h103a20 20 0 0 0-29-17 28 28 0 0 0-51-5 17 17 0 0 0-23 22Z"/><path d="M356 73h83a16 16 0 0 0-23-14 23 23 0 0 0-42-4 14 14 0 0 0-18 18Z"/></g>
+          <g fill="#dce7dc" stroke="#849f99" stroke-width="2"><path d="M28 360V248H143V360M18 248H153V237H18Z"/><path d="M478 360V211H590V360M470 211H598V199H470Z"/><path d="M641 360V265H749V360M633 265H755V254H633Z"/><path d="M212 360L222 198H279L291 360M214 224L285 277 216 326M285 223L217 277 289 326" fill="none"/><path d="M207 188H291V207H207Z"/></g>
+          <g fill="#f9fbef"><path d="M47 269h18v23H47ZM85 269h18v23H85ZM47 310h18v23H47ZM85 310h18v23H85ZM497 232h16v24H497ZM538 232h16v24H538ZM497 276h16v24H497ZM538 276h16v24H538ZM497 319h16v24H497ZM538 319h16v24H538Z"/></g>
+          <path d="M0 360H740V460H0Z" fill="#e9daba"/><path d="M0 360H740" stroke="#355b59" stroke-width="3"/><path d="M0 369H740" stroke="#b7a483" stroke-width="2"/><path d="M0 391H740V460H0Z" fill="url(#stageDots)"/>
+          <g stroke="#c1ad8b" stroke-width="2"><path d="M0 417H740M102 372L47 460M309 372L286 460M510 372L531 460M701 372L759 460"/></g>
+          <ellipse cx="312" cy="363" rx="62" ry="8" fill="#314e4b" opacity=".15"/><ellipse cx="488" cy="363" rx="49" ry="7" fill="#314e4b" opacity=".12"/>
+          <g class="hub-runner" fill="none" stroke="#233e48" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="314" cy="215" r="18" fill="#fff9e9"/><path d="M315 235L335 289 294 318 270 356M335 289L363 319 380 355M321 249L349 257 394 248M322 252L294 271 266 263"/><path d="M302 212h24" stroke="#171f26" stroke-width="5"/></g>
+          <g class="hub-sparrer" fill="none" stroke="#647f7f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="478" cy="218" r="17" fill="#fff9e9"/><path d="M479 236L483 290 458 324 453 355M483 290L512 321 520 355M481 250L458 261 450 234M480 251L492 269 461 262"/></g>
+          <g stroke="#d18a31" stroke-width="3" stroke-linecap="round"><path d="M204 284h42M217 300h34M201 319h37M415 235l16-14M420 251l23-2M417 265l18 13"/></g><path d="M394 249l16-8-4 12 12 5-16 5-8-14Z" fill="#ffc64b" stroke="#af7926" stroke-width="2"/>
+          <g fill="#3e615f" font-family="Segoe UI,sans-serif" font-size="12" letter-spacing="3"><text x="26" y="38">FIELD / 001</text><text x="545" y="431">READY TO FIGHT</text></g>
+        </svg><span class="hub-stage-stamp">向前一步<br><b>突破界線。</b></span></div>
+        <div class="hub-roster"><button class="hub-character" data-panel="characters"><svg viewBox="0 0 50 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="14" r="8"/><path d="M25 22v19L14 58M25 41l12 17M25 29L12 39M25 29l13 10M19 13h12"/></g></svg><span><small>出戰角色 / 01</small><strong>無限術師</strong><em><i class="red-dot"></i><i class="blue-dot"></i><i class="purple-dot"></i> 引力與斥力</em></span><b>更換 ↗</b></button><div class="hub-future"><span>02</span><b>?</b><small>後續角色</small></div><div class="hub-future"><span>03</span><b>?</b><small>後續角色</small></div></div>
+      </div>
+    </div><footer class="hub-footer"><span><b>PLAY YOUR WAY.</b> 每個角色，都是新的可能。</span><span>原型試玩版 · 單關卡 / 多角色持續擴充</span></footer>
+  </section>
   <section id="game" class="screen hidden" aria-label="遊戲畫面">
     <canvas id="arena" aria-label="2D 橫向動作遊戲，支援手機觸控；A D 移動、空白鍵跳躍、滑鼠攻擊、E 與 Shift 附魔、Q 融合"></canvas>
     <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">術師 01 <span>THE LIMITLESS</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div></div></div><div class="level-panel"><span id="level-title">01 / 初始之地</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">向右前進，抵達終點</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
@@ -31,7 +50,18 @@
     </div><div id="cinema" class="hidden"><span>RED × BLUE</span><strong>術式融合</strong><small>兩極交會 · 歸於虛無</small></div>
   </section>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-card"><button id="close-modal" class="close" aria-label="關閉">×</button><div id="modal-content"></div></div></div>
+  <section id="rotate-screen" class="rotate-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rotate-title" aria-describedby="rotate-description">
+    <div class="rotate-card">
+      <svg class="rotate-icon" viewBox="0 0 160 110" aria-hidden="true"><rect x="39" y="27" width="84" height="48" rx="8" fill="#ffffff" stroke="currentColor" stroke-width="4"/><path d="M113 9A54 54 0 0 0 24 52M24 52V32M24 52H44M47 101A54 54 0 0 0 136 58M136 58V78M136 58H116" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="113" cy="51" r="3" fill="currentColor"/></svg>
+      <p class="rotate-kicker">越界 · 手機橫屏模式</p><h2 id="rotate-title">請將手機橫放</h2>
+      <p id="rotate-description">橫屏後即可開始戰鬥。<br>直屏期間，遊戲與技能倒數會暫停。</p>
+      <button id="rotate-fullscreen" class="rotate-primary">嘗試全螢幕橫屏 ↻</button>
+      <p class="rotate-note">若未自動旋轉，請關閉手機的方向鎖定，<br>再將手機橫放。</p>
+      <button id="rotate-home" class="rotate-back">返回主選單</button>
+    </div>
+  </section>
   <div id="toast" class="toast hidden" role="status"></div>
 </main>
-<script src="game.js"></script>
+<script src="game.js?v=0.6"></script>
 </body></html>
+
