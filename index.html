@@ -4,21 +4,21 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f8f5">
   <title>越界 · BEYOND — 2D 動作闖關</title>
-  <link rel="stylesheet" href="style.css?v=0.7.3">
-  <link rel="stylesheet" href="controls.css?v=0.7.3">
+  <link rel="stylesheet" href="style.css?v=0.8">
+  <link rel="stylesheet" href="controls.css?v=0.8">
 </head>
 <body>
 <main id="app">
   <section id="home" class="screen title-screen hub">
-    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 原型 0.7.3</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
+    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
     <div class="hub-layout">
       <div class="hub-copy"><p class="hub-eyebrow"><span></span> 你的招式，你的闖關方式</p><h1>越界<span>BEYOND THE LIMIT</span></h1><p class="hub-description">選擇角色，踏上試煉。<br>在每一場交鋒裡，打出自己的節奏。</p>
-        <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 初始之地</small></span><b>→</b></button>
+        <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 晨光城門</small></span><b>→</b></button>
         <button class="training-start" id="training-start"><span>訓練中心</span><small>自由練習 / 自訂敵人</small><b>↗</b></button>
         <div class="hub-buttons"><button data-panel="levels"><span>01</span>關卡選擇</button><button data-panel="characters"><span>02</span>角色選擇</button><button data-panel="options"><span>⚙</span>遊戲選項</button><button data-panel="help"><span>?</span>操作說明</button></div>
         <div class="hub-controls" id="menu-control-hint"></div>
       </div>
-      <div class="hub-showcase"><div class="hub-stage-label"><span>CHAPTER 01</span><b>初始之地</b><small>試煉開放中 <i></i></small></div>
+      <div class="hub-showcase"><div class="hub-stage-label"><span>CHAPTER 01</span><b>晨光城門</b><small>試煉開放中 <i></i></small></div>
         <div class="hub-stage"><svg viewBox="0 0 740 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="明亮城市試煉場，兩名火柴人在平地交鋒">
           <defs><linearGradient id="stageSky" x2="0" y2="1"><stop stop-color="#e2f2f0"/><stop offset="1" stop-color="#fcf4db"/></linearGradient><pattern id="stageDots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#254551" opacity=".15"/></pattern></defs>
           <path fill="url(#stageSky)" d="M0 0H740V460H0Z"/><circle cx="551" cy="122" r="74" fill="#ffd781"/>
@@ -36,11 +36,11 @@
         </svg><span class="hub-stage-stamp">向前一步<br><b>突破界線。</b></span></div>
         <div class="hub-roster"><button class="hub-character" data-panel="characters"><svg viewBox="0 0 50 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="14" r="8"/><path d="M25 22v19L14 58M25 41l12 17M25 29L12 39M25 29l13 10M19 13h12"/></g></svg><span><small>出戰角色 / 01</small><strong>無限術師</strong><em><i class="red-dot"></i><i class="blue-dot"></i><i class="purple-dot"></i> 引力與斥力</em></span><b>更換 ↗</b></button><div class="hub-future"><span>02</span><b>?</b><small>後續角色</small></div><div class="hub-future"><span>03</span><b>?</b><small>後續角色</small></div></div>
       </div>
-    </div><footer class="hub-footer"><span><b>PLAY YOUR WAY.</b> 每個角色，都是新的可能。</span><span>原型試玩版 · 單關卡 / 多角色持續擴充</span></footer>
+    </div><footer class="hub-footer"><span><b>PLAY YOUR WAY.</b> 每個角色，都是新的可能。</span><span>十關戰役 · 單一玩家角色</span></footer>
   </section>
   <section id="game" class="screen hidden" aria-label="遊戲畫面">
     <canvas id="arena" aria-label="2D 橫向動作遊戲，支援手機觸控；A D 移動、空白鍵跳躍、滑鼠攻擊、E 與 Shift 附魔、Q 融合"></canvas>
-    <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">術師 01 <span>THE LIMITLESS</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div></div></div><div class="level-panel"><span id="level-title">01 / 初始之地</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">關卡進度</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
+    <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">術師 01 <span>THE LIMITLESS</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div></div></div><div class="level-panel"><span id="level-title">01 / 晨光城門</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">關卡進度</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
     <div id="training-tools" class="training-tools hidden"><span>TRAINING LAB</span><button id="training-settings">T · 敵人設定</button><button id="training-reset">R · 重建訓練場</button><b id="training-stats"></b></div><div id="cataclysm-label" class="cataclysm-label hidden"><span>極式解放</span><strong>芷</strong></div>
 <svg class="ability-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="icon-attack" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 34V23a5 5 0 0 1 10 0v9-16a5 5 0 0 1 10 0v16-13a5 5 0 0 1 10 0v16-7a4 4 0 0 1 8 0v15L44 55H27L12 40a5 5 0 0 1 7-7l8 8M26 55v5M45 55v5"/><path d="M34 39h12M34 47h9"/></g></symbol>
@@ -77,7 +77,8 @@
     </div>
   </section>
 </main>
-<script src="game.js?v=0.7.3"></script>
+<script src="campaign.js?v=0.8"></script>
+<script src="game.js?v=0.8"></script>
 </body></html>
 
 
