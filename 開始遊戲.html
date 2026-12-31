@@ -4,12 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f8f5">
   <title>越界 · BEYOND — 2D 動作闖關</title>
-  <link rel="stylesheet" href="style.css?v=0.6">
+  <link rel="stylesheet" href="style.css?v=0.7">
+  <link rel="stylesheet" href="controls.css?v=0.7">
 </head>
 <body>
 <main id="app">
   <section id="home" class="screen title-screen hub">
-    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 原型 0.6</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
+    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 原型 0.7</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
     <div class="hub-layout">
       <div class="hub-copy"><p class="hub-eyebrow"><span></span> 你的招式，你的闖關方式</p><h1>越界<span>BEYOND THE LIMIT</span></h1><p class="hub-description">選擇角色，踏上試煉。<br>在每一場交鋒裡，打出自己的節奏。</p>
         <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 初始之地</small></span><b>→</b></button>
@@ -41,12 +42,31 @@
     <canvas id="arena" aria-label="2D 橫向動作遊戲，支援手機觸控；A D 移動、空白鍵跳躍、滑鼠攻擊、E 與 Shift 附魔、Q 融合"></canvas>
     <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">術師 01 <span>THE LIMITLESS</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div></div></div><div class="level-panel"><span id="level-title">01 / 初始之地</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">向右前進，抵達終點</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
     <div id="training-tools" class="training-tools hidden"><span>TRAINING LAB</span><button id="training-settings">T · 敵人設定</button><button id="training-reset">R · 重建訓練場</button><b id="training-stats"></b></div><div id="cataclysm-label" class="cataclysm-label hidden"><span>極式解放</span><strong>芷</strong><small>空間崩壞 · 沿途湮滅</small></div><div id="tip" class="game-tip"><span>試煉開始</span> A / D 移動 · SPACE 跳躍 · 朝右方前進</div>
-    <div class="game-bottom"><div class="basic-controls"><div><kbd>左鍵</kbd><span id="left-label">普通攻擊</span></div><div><kbd>右鍵</kbd><span id="right-label">按住格擋</span></div><small>方向依移動／滑鼠位置決定</small></div><div class="skill-bar"><div class="skill red" id="skill-red"><kbd>E</kbd><div><strong>赫</strong><span>斥力附魔</span></div><b class="cooldown">就緒</b><div class="skill-meter"></div></div><div class="skill blue" id="skill-blue"><kbd>SHIFT</kbd><div><strong>蒼</strong><span>引力附魔</span></div><b class="cooldown">就緒</b><div class="skill-meter"></div></div><div class="skill purple locked" id="skill-purple"><kbd>Q</kbd><div><strong>融合 · 芷</strong><span>需同時啟動赫與蒼</span></div><b class="cooldown">未共鳴</b><div class="skill-meter"></div></div></div><button class="help-button" id="help" aria-label="操作說明">? <span>操作說明</span></button></div>
+<svg class="ability-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="icon-attack" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 34V23a5 5 0 0 1 10 0v9-16a5 5 0 0 1 10 0v16-13a5 5 0 0 1 10 0v16-7a4 4 0 0 1 8 0v15L44 55H27L12 40a5 5 0 0 1 7-7l8 8M26 55v5M45 55v5"/><path d="M34 39h12M34 47h9"/></g></symbol>
+<symbol id="icon-block" viewBox="0 0 64 64"><path d="M32 7 53 15V31c0 13-12 22-21 27-9-5-21-14-21-27V15Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 17v29M21 31h22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="icon-red" viewBox="0 0 64 64"><circle cx="32" cy="32" r="11" fill="currentColor"/><circle cx="32" cy="32" r="5" fill="#fff4dd"/><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 17V4m-6 6 6-6 6 6M32 47v13m-6-6 6 6 6-6M17 32H4m6-6-6 6 6 6M47 32h13m-6-6 6 6-6 6"/></g></symbol>
+<symbol id="icon-blue" viewBox="0 0 64 64"><circle cx="32" cy="32" r="8" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4v16m-6-6 6 6 6-6M32 60V44m-6 6 6-6 6 6M4 32h16m-6-6 6 6-6 6M60 32H44m6-6-6 6 6 6"/><path d="M12 15a26 26 0 0 1 9-7M52 49a26 26 0 0 1-9 7" stroke-width="2"/></g></symbol>
+<symbol id="icon-purple" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="32" cy="32" rx="27" ry="12" transform="rotate(-35 32 32)"/><ellipse cx="32" cy="32" rx="27" ry="12" transform="rotate(35 32 32)"/></g><path d="m32 14 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#fff5e2"/></symbol>
+</defs></svg>
+    <div class="game-bottom">
+      <div class="basic-controls"><span><kbd>左鍵</kbd> <span id="left-label">普通攻擊</span></span><span><kbd>右鍵</kbd> <span id="right-label">按住格擋</span></span></div>
+      <div class="skill-bar" aria-label="普通攻擊與技能 1、2、3">
+        <button id="desktop-basic" class="skill normal" title="滑鼠左鍵攻擊；右鍵格擋，持有附魔時右鍵投射"><span class="ability-face basic-face"><svg class="ability-icon attack-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-attack"/></svg><svg class="ability-icon block-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-block"/></svg><span class="basic-divider"></span></span><div class="skill-copy"><strong>普通</strong><span>左鍵攻擊 / 右鍵格擋</span></div><b class="cooldown">左鍵 / 右鍵</b></button>
+        <button class="skill red" id="skill-red" title="1 / E · 赫"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-red"/></svg><kbd>1</kbd></span><div class="skill-copy"><strong>赫</strong><span>斥力附魔</span></div><b class="cooldown">就緒</b><div class="skill-meter"></div></button><button class="skill blue" id="skill-blue" title="2 / Shift · 蒼"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-blue"/></svg><kbd>2</kbd></span><div class="skill-copy"><strong>蒼</strong><span>引力附魔</span></div><b class="cooldown">就緒</b><div class="skill-meter"></div></button><button class="skill purple" id="skill-purple" title="3 / Q · 芷"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-purple"/></svg><kbd>3</kbd></span><div class="skill-copy"><strong>芷</strong><span>融合大招</span></div><b class="cooldown">需雙附魔</b><div class="skill-meter"></div></button>
+      </div><button class="help-button" id="help" aria-label="操作說明">?</button>
+    </div>
     <div id="touch-controls" class="touch-controls hidden" aria-label="手機觸控操作">
-      <div class="touch-move"><button id="touch-left" aria-label="向左移動">◀</button><button id="touch-right" aria-label="向右移動">▶</button></div>
-      <div class="touch-skills"><button id="touch-red" class="red"><strong>赫</strong><small>就緒</small></button><button id="touch-blue" class="blue"><strong>蒼</strong><small>就緒</small></button><button id="touch-purple" class="purple"><strong>芷</strong><small>手持雙附魔</small></button></div>
-      <div class="touch-actions"><button id="touch-jump">跳躍</button><button id="touch-attack">近戰</button><button id="touch-block">格擋</button></div>
-      <div class="touch-hint">附魔後點場景投射 · 紅藍同點自動引爆芷</div>
+      <div class="touch-move" aria-label="四向方向鍵"><span class="dpad-center" aria-hidden="true">✦</span><button id="touch-jump" aria-label="向上／跳躍">▲</button><button id="touch-left" aria-label="向左移動">◀</button><button id="touch-right" aria-label="向右移動">▶</button><button id="touch-down" aria-label="向下／蹲下">▼</button><span class="dpad-caption">移動 · 跳躍 · 蹲下</span></div>
+      <div class="touch-combat" aria-label="普通攻擊、格擋與三個技能">
+        <div class="touch-skills"><button id="touch-red" class="moba-skill red" title="技能 1 · 赫"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-red"/></svg><b class="ability-number">1</b></span><strong>赫</strong><small>就緒</small></button><button id="touch-blue" class="moba-skill blue" title="技能 2 · 蒼"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-blue"/></svg><b class="ability-number">2</b></span><strong>蒼</strong><small>就緒</small></button><button id="touch-purple" class="moba-skill purple" title="技能 3 · 芷"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-purple"/></svg><b class="ability-number">3</b></span><strong>芷</strong><small>需雙附魔</small></button></div>
+        <div class="split-primary" aria-label="左下普攻，右上格擋">
+          <button id="touch-attack" class="split-attack" aria-label="普通攻擊（按住連續攻擊）"><span><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-attack"/></svg><strong>普攻</strong></span></button>
+          <button id="touch-block" class="split-block" aria-label="格擋（按住防禦）"><span><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-block"/></svg><strong>格擋</strong></span></button>
+          <svg class="split-divider" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0 100 100"/></svg>
+        </div>
+      </div>
+      <div class="touch-hint">點 1／2 附魔，再點場景投射 · 3 手持融合</div>
     </div><div id="cinema" class="hidden"><span>RED × BLUE</span><strong>術式融合</strong><small>兩極交會 · 歸於虛無</small></div>
   </section>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-card"><button id="close-modal" class="close" aria-label="關閉">×</button><div id="modal-content"></div></div></div>
@@ -62,6 +82,7 @@
   </section>
   <div id="toast" class="toast hidden" role="status"></div>
 </main>
-<script src="game.js?v=0.6"></script>
+<script src="game.js?v=0.7"></script>
 </body></html>
+
 

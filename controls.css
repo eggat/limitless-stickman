@@ -1,0 +1,67 @@
+/* Shared ability artwork; desktop uses a row, mobile uses a thumb-friendly arc. */
+.ability-symbols{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.ability-icon{display:block;width:44px;height:44px;flex-shrink:0;pointer-events:none}
+.ability-face{position:relative;display:grid;place-items:center;width:68px;height:68px;border:2px solid color-mix(in srgb,var(--accent) 65%,#526158);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fffef7,color-mix(in srgb,var(--accent) 12%,#f8f9ee));color:var(--accent);box-shadow:0 5px 12px #27443618;isolation:isolate}
+.ability-face:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--accent) var(--charge-angle,360deg),#bec9bf 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);pointer-events:none}
+.ability-face .ability-icon{position:relative;z-index:1}
+.game-bottom{left:auto;right:max(26px,env(safe-area-inset-right));bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:17px;width:438px;filter:none;pointer-events:none}
+.game-bottom .skill-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:100%;align-items:end}
+.game-bottom .skill,.game-bottom .skill.purple{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;width:auto;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;opacity:1;pointer-events:auto}
+.game-bottom .skill:hover .ability-face{box-shadow:0 0 0 3px #fff7db,0 5px 18px #28473e35}
+.game-bottom .skill:active{transform:translateY(2px)}
+.game-bottom .skill>div.skill-copy{display:flex;flex-direction:column;gap:0;align-items:center}
+.game-bottom .skill-copy strong{font-size:17px;font-weight:750;line-height:1.2;letter-spacing:1px;color:#29463e}
+.game-bottom .skill-copy>span,.game-bottom .skill-meter{display:none}
+.game-bottom .skill .cooldown{position:static;font-size:12px;color:#4e6b5a;line-height:1.2;font-weight:650;min-height:15px;white-space:nowrap}
+.game-bottom .skill .ability-face kbd{position:absolute;z-index:2;top:-5px;right:-6px;min-width:22px;height:22px;display:grid;place-items:center;border:2px solid #fff9eb;border-radius:7px;background:#2c4846;color:#fff9eb;font-size:12px;font-weight:750;line-height:1;letter-spacing:0}
+.game-bottom .basic-controls{display:flex;justify-content:flex-end;gap:20px;min-width:0;color:#38584c;font-size:12px;background:#fffdf1dc;padding:7px 12px;border:1px solid #a2b6a35c;border-radius:7px;line-height:1.4;pointer-events:none}
+.game-bottom .basic-controls>span{white-space:nowrap}.game-bottom .basic-controls kbd{font-size:11px;border:0;padding:0;margin-right:4px;background:none;color:#365746;font-weight:750}
+.game-bottom .help-button{position:absolute;right:calc(100% + 18px);bottom:8px;pointer-events:auto}
+.skill.normal{--accent:#bf8b28}.basic-face{background:linear-gradient(45deg,#ffd476 50%,#dcece5 50%);overflow:hidden;border:2px solid #3d5b51;color:#375348}
+.basic-face:before{display:none}.basic-face .attack-icon{position:absolute;width:31px;height:31px;left:10%;top:45%}.basic-face .block-icon{position:absolute;width:25px;height:25px;left:53%;top:9%}.basic-divider{position:absolute;z-index:2;left:-21%;top:49%;width:142%;height:1.5px;background:#527565;transform:rotate(45deg)}
+.skill.active .ability-face,.skill.ready .ability-face{box-shadow:0 0 0 3px #fffdf1,0 0 23px color-mix(in srgb,var(--accent) 35%,transparent)}
+.skill.locked .ability-face{--charge-angle:0deg;background:#f0f0e8;color:#8c82a2;border-color:#b1acbd}
+
+/* The overlay passes unused space through to the scene for precise casting. */
+.touch-controls{--pad-cell:clamp(42px,12dvh,52px);--ability-size:clamp(58px,17dvh,74px);--primary-size:clamp(90px,27dvh,108px);position:absolute;inset:0;display:block;pointer-events:none;gap:0;touch-action:auto;background:none;z-index:5}
+.touch-controls button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch-controls .touch-move{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,var(--pad-cell));grid-template-rows:repeat(3,var(--pad-cell));gap:3px;border-radius:50%;background:radial-gradient(circle,#e5eddfd9 20%,#eff3e9a0 65%,transparent 70%);pointer-events:none}
+.touch-move button{width:var(--pad-cell);height:var(--pad-cell);min-height:0;padding:0;display:grid;place-items:center;border:1.5px solid #7b99897d;border-radius:12px!important;background:#fffff0ec;color:#375b4d;font-size:24px;font-weight:750;box-shadow:0 3px 0 #5c80662e;line-height:1}
+.touch-move #touch-jump{grid-column:2;grid-row:1}.touch-move #touch-left{grid-column:1;grid-row:2}.touch-move #touch-right{grid-column:3;grid-row:2}.touch-move #touch-down{grid-column:2;grid-row:3}
+.dpad-center{grid-column:2;grid-row:2;display:grid;place-items:center;font-size:22px;color:#799681;pointer-events:none}.dpad-caption{position:absolute;bottom:-20px;left:-7px;right:-7px;text-align:center;font-size:10px;letter-spacing:1px;color:#55755f;white-space:nowrap}
+.touch-move button.pressed{background:#c9dfc3;border-color:#3b7958;box-shadow:0 1px 0 #44664d40;transform:translateY(2px)}
+.touch-combat{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:calc(19px + env(safe-area-inset-bottom));width:calc(var(--ability-size)*2 + var(--primary-size) + 28px);height:calc(var(--ability-size) + var(--primary-size) + 18px);pointer-events:none}
+.touch-controls .touch-skills{position:absolute;inset:0;display:block;pointer-events:none}
+.touch-controls .moba-skill{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:var(--ability-size);min-height:0;padding:0;border:0;background:none;color:var(--accent);box-shadow:none;overflow:visible;border-radius:50%!important;opacity:1}
+.touch-controls .moba-skill .ability-face{width:var(--ability-size);height:var(--ability-size);flex-shrink:0}
+.touch-controls .moba-skill .ability-icon{width:calc(var(--ability-size)*.61);height:calc(var(--ability-size)*.61)}
+.touch-controls #touch-red{left:calc(var(--ability-size)*.8);bottom:0}.touch-controls #touch-blue{left:0;top:4px}.touch-controls #touch-purple{left:calc(var(--ability-size) + 19px);top:0}
+.ability-number{position:absolute;right:-4px;top:-5px;z-index:3;display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff8e8;border-radius:7px;background:#314d48;color:#fff8e8;font-size:12px;line-height:1;font-weight:800}
+.touch-controls .moba-skill>strong{position:absolute;left:0;right:0;top:calc(var(--ability-size) - 18px);z-index:2;text-align:center;font-size:13px;color:#36564a;line-height:1.1;font-weight:750;letter-spacing:1px;text-shadow:0 1px 3px #fff8e9;pointer-events:none}
+.touch-controls .moba-skill .ability-icon{transform:translateY(-5px)}
+.touch-controls .moba-skill>small{display:block;font-size:10px;line-height:1.15;color:#496856;font-weight:650;white-space:nowrap;background:#fffdf0dd;padding:2px 4px;border-radius:4px}
+.touch-controls .moba-skill.pressed,.touch-controls .moba-skill:active{background:none;box-shadow:none;transform:scale(.96)}
+.touch-controls .moba-skill.enchanted{background:none;box-shadow:none;border:0}.moba-skill.enchanted .ability-face{box-shadow:0 0 0 2px #fffbed,0 0 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.moba-skill.cooling .ability-icon{opacity:.5}.moba-skill.cooling .ability-face{background:#eef1e7}
+.split-primary{position:absolute;right:0;bottom:0;width:var(--primary-size);height:var(--primary-size);border:2px solid #486656;border-radius:50%;overflow:hidden;box-shadow:0 5px 0 #526d5429,0 8px 24px #2d4e3420;pointer-events:auto;background:#f7df9e;isolation:isolate}
+.split-primary button{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:0!important;box-shadow:none;transform:none!important;line-height:1}
+.split-primary .split-attack{background:#ffd271;color:#574421;clip-path:polygon(0 0,100% 100%,0 100%)}
+.split-primary .split-block{background:#dcece1;color:#335b4d;clip-path:polygon(0 0,100% 0,100% 100%)}
+.split-primary button>span{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-50%);pointer-events:none}
+.split-primary .split-attack>span{left:30%;top:69%}.split-primary .split-block>span{left:70%;top:30%}
+.split-primary .ability-icon{width:26px;height:26px}.split-primary strong{font-size:13px;font-weight:800;white-space:nowrap;letter-spacing:0}
+.split-primary .split-attack.pressed{background:#efb84f;color:#4b3514}.split-primary .split-block.pressed{background:#9fc9b7;color:#204c3b}
+.split-divider{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.split-divider path{fill:none;stroke:#658775;stroke-width:1.2}
+.touch-controls .touch-hint{position:absolute;left:185px;right:calc(var(--ability-size)*2 + var(--primary-size) + 65px);bottom:calc(13px + env(safe-area-inset-bottom));font-size:10px;line-height:1.6;text-align:center;letter-spacing:.2px;color:#4a6a55;pointer-events:none}
+.touch-mode .game-bottom{display:none}
+#game.touch-mode{background:#f1e6c9}#game.touch-mode.apocalypse{background:#21192e}
+.apocalypse .ability-face{background:radial-gradient(circle at 35% 25%,#47325c,#191323);border-color:color-mix(in srgb,var(--accent) 65%,#d6b4df);color:color-mix(in srgb,var(--accent) 55%,#ffe4ff)}
+.apocalypse .game-bottom .skill{background:none;box-shadow:none;border:0}.apocalypse .game-bottom .skill-copy strong,.apocalypse .game-bottom .skill .cooldown{color:#f0dfff}.apocalypse .game-bottom .basic-controls{background:#251b30df;color:#e5cbe8;border-color:#9478a3}
+.apocalypse .touch-move button{background:#271d33ed;color:#e3d9eb;border-color:#9f88b8}.apocalypse .touch-move button.pressed{background:#655174}.apocalypse .dpad-center,.apocalypse .dpad-caption,.apocalypse .touch-controls .touch-hint{color:#d8c4e4}
+.apocalypse .touch-controls .moba-skill,.apocalypse .touch-controls .moba-skill.enchanted,.apocalypse .touch-controls .moba-skill:active{background:none;box-shadow:none;border:0}.apocalypse .touch-controls .moba-skill>strong{color:#edd9fb;text-shadow:none}.apocalypse .touch-controls .moba-skill>small{background:#261b35e8;color:#dfc9ee}
+.apocalypse .split-primary{border-color:#a087ae}.apocalypse .split-primary .split-attack{background:#80632f;color:#fff0bb}.apocalypse .split-primary .split-block{background:#394d51;color:#c8f3ea}.apocalypse .split-primary .split-attack.pressed{background:#b98e3b}.apocalypse .split-primary .split-block.pressed{background:#4e7770}
+@media(max-width:1100px){.game-bottom{width:390px;right:22px;bottom:22px}.game-bottom .skill-bar{gap:16px}.game-bottom .ability-face{width:61px;height:61px}.game-bottom .ability-icon{width:39px;height:39px}.game-bottom .basic-controls{font-size:11px;gap:14px}.game-bottom .skill-copy strong{font-size:16px}}
+@media(max-height:350px) and (orientation:landscape){.touch-controls{--pad-cell:42px;--ability-size:58px;--primary-size:90px}.touch-controls .touch-move{left:max(12px,env(safe-area-inset-left));bottom:calc(21px + env(safe-area-inset-bottom))}.touch-combat{right:max(12px,env(safe-area-inset-right));bottom:calc(15px + env(safe-area-inset-bottom))}.touch-controls .touch-hint{display:none}.dpad-caption{font-size:9px}.touch-controls .moba-skill>strong{font-size:13px}.touch-controls .moba-skill>small{font-size:9px}}
+@media(max-width:700px) and (orientation:landscape){.touch-controls .touch-hint{display:none}.touch-mode .game-tip{font-size:11px;top:82px}}
+.setting select{font:inherit;font-size:14px;max-width:185px;padding:9px 10px;border:1px solid #8da898;border-radius:6px;background:#fffdf1;color:#365749}
+@media(max-width:1100px){#game:not(.touch-mode) .game-bottom{width:min(390px,calc(100vw - 85px))}}

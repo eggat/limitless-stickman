@@ -3,9 +3,10 @@
   const $ = s => document.querySelector(s);
   const canvas = $('#arena'), ctx = canvas.getContext('2d');
   const colors = { red: '#df4968', blue: '#168dbb', purple: '#8850d5', mint: '#19816b' };
-  const defaults = { shake: true, particles: true, dummies: true, enemyAttack: true, sound: false, volume: 40 };
+  const defaults = { shake: true, particles: true, dummies: true, enemyAttack: true, sound: false, volume: 40, controlMode: 'auto' };
   let settings = { ...defaults };
   try { settings = { ...defaults, ...JSON.parse(localStorage.getItem('limitless-settings') || '{}') }; } catch (_) {}
+  if (!['auto', 'mobile', 'desktop'].includes(settings.controlMode)) settings.controlMode = 'auto';
   let training = { hp: 1000, count: 6, enemyAttack: false, freeCooldown: false };
   try { training = { ...training, ...JSON.parse(localStorage.getItem('limitless-training') || '{}') }; } catch (_) {}
   training.hp = Math.max(1, Math.min(1000000000, Math.floor(Number(training.hp) || 1000)));
@@ -50,16 +51,18 @@
 
   function resize() {
     const previousMode = touchMode;
-    touchMode = !!(window.matchMedia?.('(pointer: coarse)')?.matches || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || innerWidth <= 900);
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches;
+    const detectedTouch = typeof coarsePointer === 'boolean' ? coarsePointer : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || innerWidth <= 900;
+    touchMode = settings.controlMode === 'mobile' || (settings.controlMode === 'auto' && !!detectedTouch);
     const portrait = innerHeight > innerWidth;
-    const reserve = touchMode ? (portrait ? 190 : 104) : 0;
+    const reserve = touchMode ? (portrait ? 190 : Math.min(150, Math.max(126, innerHeight * .36))) : 0;
     viewHeight = Math.max(180, innerHeight - reserve);
     viewScale = Math.max(viewHeight / 720, touchMode ? .6 : 0);
     viewOffsetY = touchMode && viewScale > viewHeight / 720 ? viewHeight * .77 - FLOOR * viewScale : 0;
     if (previousMode !== touchMode) clearInput();
     $('#game').classList.toggle('touch-mode', touchMode);
     $('#touch-controls').classList.toggle('hidden', !touchMode);
-    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏遊玩 · 支援多指操作</span><span>左側移動，右側近戰、跳躍與技能</span>' : '<span>A / D 移動　SPACE 跳躍</span><span>左鍵近戰　右鍵格擋／投射</span>';
+    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏 · 左下四向鍵，上跳、下蹲</span><span>右下普攻／格擋 · 1、2、3 技能</span>' : '<span>W A S D 移動／跳躍／蹲下 · 1 / 2 / 3 技能</span><span>左鍵普攻 · 右鍵格擋／投射</span>';
     canvas.style.height = `${viewHeight}px`;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(viewHeight * dpr);
@@ -128,17 +131,17 @@
       };
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER SELECT', '角色選擇', '術師 01 · 引力與斥力的操縱者。') +
-        `<div class="select-card"><span class="big-num">∞</span><div><strong>角色 1 · 無限術師</strong><p>火柴人 / 近戰與遠程<br><span style="color:var(--red)">赫</span> · 斥力　<span style="color:var(--blue)">蒼</span> · 引力　<span style="color:var(--purple)">芷</span> · 融合</p></div><span class="badge">使用中 ✓</span></div><div class="control-list"><div class="control-row"><kbd>E / SHIFT</kbd><span>持有上限 6 秒；發射或到期後冷卻 8 秒</span></div><div class="control-row"><kbd>附魔 + 左鍵 / 右鍵</kbd><span>近戰保留附魔 / 發射後消耗並進入冷卻</span></div><div class="control-row"><kbd>Q · 發射芷</kbd><span>手持雙附魔 · 向前發射 · 冷卻 20 秒</span></div><div class="control-row"><kbd>紅藍球同點 · 定點芷</kbd><span>落點接近自動融合 · 爆炸會波及自身</span></div></div><button class="primary" id="character-confirm">確認角色</button><p class="fine">目前提供角色 1；其他角色將於後續版本加入。</p>`, origin);
+        `<div class="select-card"><span class="big-num">∞</span><div><strong>角色 1 · 無限術師</strong><p>火柴人 / 近戰與遠程<br><span style="color:var(--red)">赫</span> · 斥力　<span style="color:var(--blue)">蒼</span> · 引力　<span style="color:var(--purple)">芷</span> · 融合</p></div><span class="badge">使用中 ✓</span></div><div class="control-list"><div class="control-row"><kbd>1 / 2（E / SHIFT）</kbd><span>持有上限 6 秒；發射或到期後冷卻 8 秒</span></div><div class="control-row"><kbd>附魔 + 左鍵 / 右鍵</kbd><span>近戰保留附魔 / 發射後消耗並進入冷卻</span></div><div class="control-row"><kbd>3 / Q · 發射芷</kbd><span>手持雙附魔 · 向前發射 · 冷卻 20 秒</span></div><div class="control-row"><kbd>紅藍球同點 · 定點芷</kbd><span>落點接近自動融合 · 爆炸會波及自身</span></div></div><button class="primary" id="character-confirm">確認角色</button><p class="fine">目前提供角色 1；其他角色將於後續版本加入。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
     } else if (panel === 'options') {
       const check = k => settings[k] ? 'checked' : '';
       openModal(heading('PREFERENCES', '選項', '調整屬於你的試煉體驗。設定會自動儲存。') +
-        `<div class="setting"><label for="set-shake">畫面震動<small>強力命中與大招的衝擊感</small></label><input id="set-shake" type="checkbox" ${check('shake')}></div><div class="setting"><label for="set-particles">粒子特效<small>關閉可減少畫面粒子數量</small></label><input id="set-particles" type="checkbox" ${check('particles')}></div><div class="setting"><label for="set-dummies">測試假人<small>移除關卡假人；下次開始生效，訓練中心不受影響</small></label><input id="set-dummies" type="checkbox" ${check('dummies')}></div><div class="setting"><label for="set-enemyAttack">假人反擊<small>靠近時會揮拳，可用格擋練習防禦</small></label><input id="set-enemyAttack" type="checkbox" ${check('enemyAttack')}></div><div class="setting"><label for="set-sound">戰鬥音效<small>短促撞擊與能量音效</small></label><input id="set-sound" type="checkbox" ${check('sound')}></div><div class="setting"><label for="set-volume">音效音量</label><input id="set-volume" type="range" min="0" max="100" value="${settings.volume}" aria-label="音效音量"></div><button class="primary" id="options-back">完成設定</button>`, origin);
-      Object.keys(defaults).forEach(k => { const input = $(`#set-${k}`); input.oninput = () => { settings[k] = k === 'volume' ? +input.value : input.checked; saveSettings(); }; });
+        `<div class="setting"><label for="set-controlMode">操作介面<small>自動依主要輸入裝置選擇，也可手動指定</small></label><select id="set-controlMode"><option value="auto" ${settings.controlMode === 'auto' ? 'selected' : ''}>自動偵測</option><option value="mobile" ${settings.controlMode === 'mobile' ? 'selected' : ''}>手機：觸控按鍵</option><option value="desktop" ${settings.controlMode === 'desktop' ? 'selected' : ''}>電腦：鍵盤滑鼠</option></select></div><div class="setting"><label for="set-shake">畫面震動<small>強力命中與大招的衝擊感</small></label><input id="set-shake" type="checkbox" ${check('shake')}></div><div class="setting"><label for="set-particles">粒子特效<small>關閉可減少畫面粒子數量</small></label><input id="set-particles" type="checkbox" ${check('particles')}></div><div class="setting"><label for="set-dummies">測試假人<small>移除關卡假人；下次開始生效，訓練中心不受影響</small></label><input id="set-dummies" type="checkbox" ${check('dummies')}></div><div class="setting"><label for="set-enemyAttack">假人反擊<small>靠近時會揮拳，可用格擋練習防禦</small></label><input id="set-enemyAttack" type="checkbox" ${check('enemyAttack')}></div><div class="setting"><label for="set-sound">戰鬥音效<small>短促撞擊與能量音效</small></label><input id="set-sound" type="checkbox" ${check('sound')}></div><div class="setting"><label for="set-volume">音效音量</label><input id="set-volume" type="range" min="0" max="100" value="${settings.volume}" aria-label="音效音量"></div><button class="primary" id="options-back">完成設定</button>`, origin);
+      Object.keys(defaults).forEach(k => { const input = $(`#set-${k}`); input.oninput = () => { settings[k] = k === 'controlMode' ? input.value : k === 'volume' ? +input.value : input.checked; saveSettings(); if (k === 'controlMode') { resize(); updateHUD(); } }; });
       $('#options-back').onclick = closeModal;
     } else if (panel === 'help') {
-      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機請橫放：左側左右移動；右側近戰、跳躍與格擋。點赫／蒼附魔，再點場景投射；點芷按鈕可手持融合發射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
-        `<div class="control-list"><div class="control-row"><kbd>A / D 或 ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>SPACE / W / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>滑鼠左鍵</kbd><span>普通近戰；附魔時變為強化近戰</span></div><div class="control-row"><kbd>按住滑鼠右鍵</kbd><span>正常狀態格擋；附魔時向點擊位置發射</span></div><div class="control-row"><kbd>E · 赫</kbd><span>紅色拳頭 · 近戰高傷擊退 / 斥力球</span></div><div class="control-row"><kbd>SHIFT · 蒼</kbd><span>青藍拳頭 · 必中近戰 / 定點強引力場</span></div><div class="control-row"><kbd>Q · 融合</kbd><span>赫 + 蒼同時附魔時可用；融合後向前發射芷球，摧毀沿途敵人與佈景</span></div><div class="control-row"><kbd>紅藍球落點接近</kbd><span>自動融合定點芷，1.5 秒後原地引爆</span></div><div class="control-row"><kbd>ESC</kbd><span>暫停 / 繼續</span></div></div><p class="fine">附魔最多持有 6 秒，近戰不消耗；右鍵投射或持有到期後冷卻 8 秒。赫在點擊位置爆炸，將半徑 480 內敵人向外彈飛；蒼會在落點停留 7 秒並強力吸附。<br><br>紅藍落點相距 190 內即可自動融合成定點芷，順序不限；赫爆炸後有 4 秒能量殘留可供融合。融合 1.5 秒後，半徑 700 內敵人與佈景遭到毀滅性爆炸。自身也會被波及，但同源減傷 80%，實際扣 20 HP。融合期間可自由移動離開範圍。<br><br>手持雙附魔按 Q 仍是向前發射芷，冷卻 20 秒。T 調整訓練設定，訓練時 R 重建場景。</p><button class="primary" id="help-back">了解，繼續試煉</button>`, origin);
+      openModal(heading('HOW TO PLAY', '操作說明', touchMode ? '手機請橫放：左下四向鍵，上跳、下蹲、左右移動。右下大圓左下半普攻、右上半格擋，均可按住。技能 1 赫、2 蒼、3 芷；附魔後點場景投射。' : '移動決定面向，攻擊時也能用滑鼠選擇左右方向。') +
+        `<div class="control-list"><div class="control-row"><kbd>A / D 或 ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>SPACE / W / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>S / ↓</kbd><span>蹲下／慢速移動</span></div><div class="control-row"><kbd>滑鼠左鍵</kbd><span>普通近戰；附魔時變為強化近戰</span></div><div class="control-row"><kbd>按住滑鼠右鍵</kbd><span>正常狀態格擋；附魔時向點擊位置發射</span></div><div class="control-row"><kbd>1 / E · 赫</kbd><span>紅色拳頭 · 近戰高傷擊退 / 斥力球</span></div><div class="control-row"><kbd>2 / SHIFT · 蒼</kbd><span>青藍拳頭 · 必中近戰 / 定點強引力場</span></div><div class="control-row"><kbd>3 / Q · 融合</kbd><span>赫 + 蒼同時附魔時可用；融合後向前發射芷球，摧毀沿途敵人與佈景</span></div><div class="control-row"><kbd>紅藍球落點接近</kbd><span>自動融合定點芷，1.5 秒後原地引爆</span></div><div class="control-row"><kbd>ESC</kbd><span>暫停 / 繼續</span></div></div><p class="fine">附魔最多持有 6 秒，近戰不消耗；右鍵投射或持有到期後冷卻 8 秒。赫在點擊位置爆炸，將半徑 480 內敵人向外彈飛；蒼會在落點停留 7 秒並強力吸附。<br><br>紅藍落點相距 190 內即可自動融合成定點芷，順序不限；赫爆炸後有 4 秒能量殘留可供融合。融合 1.5 秒後，半徑 700 內敵人與佈景遭到毀滅性爆炸。自身也會被波及，但同源減傷 80%，實際扣 20 HP。融合期間可自由移動離開範圍。<br><br>手持雙附魔按 Q 仍是向前發射芷，冷卻 20 秒。T 調整訓練設定，訓練時 R 重建場景。</p><button class="primary" id="help-back">了解，繼續試煉</button>`, origin);
       $('#help-back').onclick = closeModal;
     }
   }
@@ -166,19 +169,19 @@
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
       impacts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, attack: 0, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, attack: 0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, hintTime: 0, mouseRight: false });
     clearInput(); $('#home').classList.add('hidden'); $('#modal').classList.add('hidden'); $('#cinema').classList.add('hidden'); $('#game').classList.remove('hidden');
-    $('#tip').style.opacity = 1; $('#tip').innerHTML = '<span>試煉開始</span>A / D 移動 · SPACE 跳躍 · 朝右方前進';
+    $('#tip').style.opacity = 1; $('#tip').innerHTML = '<span>試煉開始</span>A / D 移動 · W 跳躍 / S 蹲下 · 1 / 2 / 3 技能';
     $('#game').classList.remove('apocalypse'); $('#cataclysm-label').classList.add('hidden');
     $('#training-tools').classList.toggle('hidden', session !== 'training');
     $('#level-title').textContent = session === 'training' ? '∞ / 訓練中心' : '01 / 初始之地';
     $('#objective').textContent = session === 'training' ? '自由測試 · T 設定 · R 重建' : '向右前進，抵達終點';
     if (session === 'training') $('#tip').innerHTML = '<span>訓練中心</span>右鍵點選任意位置投射 · R 重建訓練場 · T 自訂血量';
     document.activeElement?.blur(); resize(); updateHUD();
-    if (touchMode) $('#tip').innerHTML = session === 'training' ? '<span>訓練中心</span>點技能附魔，再點場景投射 · 上方可設定與重建' : '<span>開始遊戲</span>左側移動，右側跳躍與近戰 · 附魔後點場景投射';
+    if (touchMode) $('#tip').innerHTML = session === 'training' ? '<span>訓練中心</span>點技能附魔，再點場景投射 · 上方可設定與重建' : '<span>開始遊戲</span>左下方向鍵：上跳下蹲 · 右下普攻／格擋與技能 1、2、3';
     void requestLandscape();
   }
   $('#rotate-fullscreen').onclick = requestLandscape;
@@ -193,7 +196,7 @@
   function clearInput() {
     keys.clear(); state.mouseRight = false; state.touchAttacking = false; state.touchBlocking = false;
     for (const hold of touchHolds.values()) hold.button.classList.remove('pressed');
-    touchHolds.clear(); if (state.player) state.player.block = false;
+    touchHolds.clear(); if (state.player) { state.player.block = false; state.player.crouch = false; }
   }
   addEventListener('blur', () => { clearInput(); if (state.mode === 'play') pauseGame(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'play') pauseGame(); });
@@ -210,12 +213,12 @@
     if (state.mode !== 'play') return;
     if (e.code === 'KeyT' && !e.repeat) { e.preventDefault(); showPanel('training'); return; }
     if (e.code === 'KeyR' && state.session === 'training' && !e.repeat) { e.preventDefault(); startGame('training'); return; }
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyA', 'KeyD', 'KeyE', 'KeyQ'].includes(e.code)) e.preventDefault();
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyQ', 'Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'].includes(e.code)) e.preventDefault();
     keys.add(e.code); if (e.repeat || state.ultimate) return;
     if (['Space', 'KeyW', 'ArrowUp'].includes(e.code)) jump();
-    if (e.code === 'KeyE') activate('red');
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') activate('blue');
-    if (e.code === 'KeyQ') ultimate();
+    if (['KeyE', 'Digit1', 'Numpad1'].includes(e.code)) activate('red');
+    if (['ShiftLeft', 'ShiftRight', 'Digit2', 'Numpad2'].includes(e.code)) activate('blue');
+    if (['KeyQ', 'Digit3', 'Numpad3'].includes(e.code)) ultimate();
   });
   addEventListener('keyup', e => keys.delete(e.code));
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -246,26 +249,42 @@
       touchHolds.set(e.pointerId, { button, kind }); button.classList.add('pressed');
       if (kind === 'left') keys.add('KeyA');
       if (kind === 'right') keys.add('KeyD');
-      if (kind === 'attack') { state.touchAttacking = true; attack(); }
-      if (kind === 'block') state.touchBlocking = true;
+      if (kind === 'down') keys.add('KeyS');
+      if (kind === 'attack') { state.touchAttacking = true; if (!state.touchBlocking) attack(); }
+      if (kind === 'block') { state.touchBlocking = true; if (state.player) state.player.block = true; }
     });
     const release = e => {
       touchHolds.delete(e.pointerId);
       if (![...touchHolds.values()].some(hold => hold.button === button)) button.classList.remove('pressed');
       if (![...touchHolds.values()].some(hold => hold.kind === kind)) {
-        if (kind === 'left') keys.delete('KeyA'); if (kind === 'right') keys.delete('KeyD');
+        if (kind === 'left') keys.delete('KeyA'); if (kind === 'right') keys.delete('KeyD'); if (kind === 'down') keys.delete('KeyS');
         if (kind === 'attack') state.touchAttacking = false; if (kind === 'block') { state.touchBlocking = false; if (state.player) state.player.block = false; }
       }
     };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, release));
     button.addEventListener('contextmenu', e => e.preventDefault());
   }
-  bindTouchHold('#touch-left', 'left'); bindTouchHold('#touch-right', 'right');
+  bindTouchHold('#touch-left', 'left'); bindTouchHold('#touch-right', 'right'); bindTouchHold('#touch-down', 'down');
   bindTouchHold('#touch-attack', 'attack'); bindTouchHold('#touch-block', 'block');
   [['#touch-jump', jump], ['#touch-red', () => activate('red')], ['#touch-blue', () => activate('blue')], ['#touch-purple', ultimate]].forEach(([selector, action]) => {
     $(selector).addEventListener('pointerdown', e => { e.preventDefault(); if (!orientationBlocked && state.mode === 'play' && !state.ultimate) action(); });
     $(selector).addEventListener('contextmenu', e => e.preventDefault());
   });
+
+  // Desktop uses the same numbered abilities without the on-screen direction pad.
+  [['red',()=>activate('red')],['blue',()=>activate('blue')],['purple',ultimate]].forEach(([name,action])=>{
+    $('#skill-'+name).onclick=()=>{if(!orientationBlocked&&state.mode==='play'&&!state.ultimate)action();};
+  });
+  const desktopBasic=$('#desktop-basic');
+  desktopBasic.addEventListener('contextmenu',e=>e.preventDefault());
+  desktopBasic.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(orientationBlocked||state.mode!=='play'||state.ultimate)return;
+    desktopBasic.setPointerCapture?.(e.pointerId);
+    if(e.button===2){state.mouseRight=true;secondary();}else if(e.button===0)attack();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>desktopBasic.addEventListener(type,()=>{
+    state.mouseRight=false;if(state.player)state.player.block=false;
+  }));
 
   function jump() { const p = state.player; if (p.y >= FLOOR - .1) { p.vy = -590; p.block = false; burst(p.x, FLOOR - 2, '#82a59f', 8, 90); } }
   function activate(type) {
@@ -318,7 +337,7 @@
   }
   function ultimate() {
     if (state.ultimateCd > 0) { toast(`融合冷卻中 · ${Math.ceil(state.ultimateCd)} 秒`); return; }
-    if (state.red.active <= 0 || state.blue.active <= 0) { toast('先啟動 E「赫」與 Shift「蒼」，再按 Q 融合'); return; }
+    if (state.red.active <= 0 || state.blue.active <= 0) { toast('先啟動 1「赫」與 2「蒼」，再按 3 融合'); return; }
     const p = state.player;
     state.ultimate = { t: 0, x: p.x + p.face * 100, y: p.y - 78, face: p.face };
     state.red.active = 0; state.blue.active = 0; state.red.cd = skillCooldown(); state.blue.cd = skillCooldown();
@@ -573,10 +592,11 @@
     }
     state.ultimateCd = Math.max(0, state.ultimateCd - dt); state.attackCd = Math.max(0, state.attackCd - dt); state.shootCd = Math.max(0, state.shootCd - dt);
     p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
-    if (state.mouseRight) secondary(); else p.block = state.touchBlocking && state.red.active <= 0 && state.blue.active <= 0;
+    if (state.mouseRight) secondary(); else p.block = state.touchBlocking;
     if (state.touchAttacking && !p.block) attack();
     const move = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
-    const targetSpeed = move * (p.block ? 105 : 310);
+    p.crouch = p.y >= FLOOR - .1 && (keys.has('KeyS') || keys.has('ArrowDown'));
+    const targetSpeed = move * (p.crouch ? 105 : p.block ? 105 : 310);
     p.vx += (targetSpeed - p.vx) * Math.min(1, dt * (p.hurt > .5 ? 3 : 15));
     if (move && p.attack <= 0 && !p.block) p.face = move;
     p.x = Math.max(35, Math.min(WORLD - 40, p.x + p.vx * dt));
@@ -643,8 +663,11 @@
       el.querySelector('.cooldown').textContent = skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `冷卻 ${skill.cd.toFixed(1)}s` : '就緒';
       el.querySelector('.skill-meter').style.width = `${(skill.active > 0 ? skill.active / 6 : skill.cd > 0 ? 1 - skill.cd / 8 : 1) * 100}%`;
       el.querySelector('.skill-meter').style.opacity = skill.active > 0 ? 1 : .35;
+      el.style.setProperty('--charge-angle', ((skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/8 : 1)*360)+'deg');
     });
     const q = $('#skill-purple'), ready = red && blue && state.ultimateCd <= 0;
+    const ultimateAngle=(state.ultimateCd>0?1-state.ultimateCd/20:ready?1:0)*360+'deg';
+    q.style.setProperty('--charge-angle',ultimateAngle);$('#touch-purple').style.setProperty('--charge-angle',ultimateAngle);
     q.classList.toggle('ready', ready); q.classList.toggle('locked', !ready && state.ultimateCd <= 0 && !state.ultimate);
     q.querySelector('.cooldown').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '共鳴 · 可釋放' : '未共鳴';
     q.querySelector('div>span').textContent = state.groundFusions.some(g => !g.exploded) ? '定點芷融合中' : ready ? '按 Q 發射芷' : 'Q 發射／同點引爆';
@@ -652,10 +675,11 @@
     ['red', 'blue'].forEach(k => {
       const button = $(`#touch-${k}`), skill = state[k];
       button.classList.toggle('enchanted', skill.active > 0); button.classList.toggle('cooling', skill.cd > 0 && skill.active <= 0);
+      button.style.setProperty('--charge-angle', ((skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/8 : 1)*360)+'deg');
       button.querySelector('small').textContent = skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `${skill.cd.toFixed(1)}s` : '就緒';
     });
     $('#touch-purple').classList.toggle('enchanted', ready);
-    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '點擊發射芷' : '需手持雙附魔';
+    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '點擊發射芷' : '需雙附魔';
   }
 
   function line(x1, y1, x2, y2, color, width = 1) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
@@ -824,7 +848,7 @@
     const uppercut=!enemy&&p.comboIndex===2&&p.action==='strike';
     const guarding=p.block||enemy&&p.windup>0,held=enemy&&p.gravityHeld;
     const recoil=enemy&&p.hit>0?Math.min(1,p.hit/.3):!enemy&&p.hurt>.4?.65:0;
-    const crouch=!air?(p.land||0)*24+(guarding?4:0)+(uppercut?Math.max(0,-punch)*14:0):0;
+    const crouch=!air?(p.land||0)*24+(p.crouch?12:0)+(guarding?4:0)+(uppercut?Math.max(0,-punch)*14:0):0;
     const lean=speed*5+Math.max(0,punch)*9-recoil*12-(guarding?4:0);
     const color=enemy?(p.flash>0?'#d85043':p.windup>0?'#b45739':mixColor('#637e7e','#c3accf',state.storm)):mixColor('#223d49','#f0e8ff',state.storm);
     ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,FLOOR+4,29-Math.min(12,(FLOOR-p.y)*.035),5,0,0,Math.PI*2);ctx.fill();
@@ -996,11 +1020,13 @@
   }
   // Read-only inspection for smoke testing; game state is never modified through this API.
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
-    blocking: state.player?.block, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
+    blocking: state.player?.block, crouching: state.player?.crouch, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
     kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead })), settings: { ...settings }, training: { ...training } }) });
   requestAnimationFrame(frame);
 })();
+
+
 
