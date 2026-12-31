@@ -1,10 +1,10 @@
-# 越界 · BEYOND / 0.8.1 詠唱與百分比芷
+# 越界 · BEYOND / 0.8.2 詠唱與百分比芷
 
 明亮風格的 2D 橫向動作遊戲。使用原生 Canvas，無須安裝套件。可用角色仍只有角色 01「無限術師」，遊戲架構與主選單保留後續擴充空間。
 
 直接遊玩：https://eggat.github.io/limitless-stickman/
 
-下載後可直接開啟 index.html 或「開始遊戲.html」。所有檔案須放在同一資料夾，包含 campaign.js、type.css 與兩個 woff2 字體檔案。
+下載後可直接開啟 index.html 或「開始遊戲.html」。所有檔案須放在同一資料夾，包含 campaign.js、type.css 與三個 woff2 字體檔案。
 
 ## 十關戰役
 
@@ -53,9 +53,9 @@
 
 ## 字體與詠唱演出
 
-主選單、關卡標題及技能標題使用有筆鋒對比的明體，介面與數字使用較清楚的黑體。字體子集隨網站提供，離線開啟也可載入；字體失敗時有系統字型作為後備。來源為 [Noto Sans TC](https://github.com/google/fonts/tree/main/ofl/notosanstc) 與 [Noto Serif TC](https://github.com/google/fonts/tree/main/ofl/notoseriftc)，授權隨附於 FONT-LICENSES.txt。
+主選單標題與詠唱字使用繁體手寫楷體，詠唱搭配金墨漸層、逐字錯落與斜向筆墨襯底；關卡及技能標題使用明體，介面與數字使用黑體。字體子集隨網站提供，離線開啟也可載入；字體失敗時有系統字型作為後備。來源為 [Noto Sans TC](https://github.com/google/fonts/tree/main/ofl/notosanstc) 與 [Noto Serif TC](https://github.com/google/fonts/tree/main/ofl/notoseriftc)，另加入 [LXGW WenKai TC](https://github.com/google/fonts/tree/main/ofl/lxgwwenkaitc) 的粗體子集；三款字體授權均隨附於 FONT-LICENSES.txt。
 
-兩種芷都會依序顯示「九綱」「偏光」「烏與聲明」「表裡之間」，最後以大字「芷」收束。文字配合紅藍融合、暗色天空與震動，手機橫屏會自動縮放，且不攔截觸控。這是逐句文字演出，沒有新增配音。系統偏好減少動畫時，字卡保留換句並關閉進場位移與模糊。
+兩種芷都只依序顯示「九綱」「偏光」「烏與聲明」「表裡之間」，台詞結束後字卡退場，直接接特效，不再出現「芷」字卡或額外的大招名稱橫幅。文字配合紅藍螺旋光絲、逆向能量環、融合牽引線、暗色天空與震動；釋放時增加彩色尾流、擴散環、光芒與能量碎片，手機橫屏會自動縮放，且不攔截觸控。這是逐句文字演出，沒有新增配音。系統偏好減少動畫時，字卡保留換句並關閉進場位移與模糊。
 
 定點融合期間仍可移動；撕裂傷害按固定時間排程，避免不同幀率改變傷害次數。暫停及手機直屏會同時停止融合、撕裂和換句，返回選單或重開會清除字卡。
 
@@ -71,4 +71,6 @@
 
 ## 部署與驗證
 
-純靜態 GitHub Pages，main 更新後由 GitHub Actions 部署。campaign.js 管理關卡資料與平衡數值，game.js 處理遊戲邏輯與呈現。0.8.1 通過 94 項自動遊戲檢查，另以瀏覽器檢查桌面與手機橫屏介面；手機實機觸控手感仍可持續微調。
+純靜態 GitHub Pages，main 更新後由 GitHub Actions 部署。campaign.js 管理關卡資料與平衡數值，game.js 處理遊戲邏輯與呈現。0.8.2 通過 97 項自動遊戲檢查，另以瀏覽器檢查桌面與手機橫屏介面；手機實機觸控手感仍可持續微調。
+
+特效幾何與光線使用固定數量，手機及關閉粒子時會降低細節；爆發特效有生命週期與數量上限，重開會清除。傷害、冷卻與拉扯規則維持 0.8.1 的百分比設定。

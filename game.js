@@ -23,20 +23,21 @@
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-    touchAttacking: false, touchBlocking: false, impacts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
+    touchAttacking: false, touchBlocking: false, impacts: [], ultimateBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
   const SAME_ORIGIN_REDUCTION = .8;
-  const CHANT_WORDS=['九綱','偏光','烏與聲明','表裡之間','芷'];
+  const CHANT_WORDS=['九綱','偏光','烏與聲明','表裡之間'];
   function percentDamage(target,ratio){return Math.max(1,Math.ceil(target.maxHp*ratio));}
   function updateIncantation(){
-    const ground=[...state.groundFusions].reverse().find(g=>g.t<B.purpleFusionDuration+.65);
+    const ground=[...state.groundFusions].reverse().find(g=>!g.exploded);
     const source=state.ultimate||ground,overlay=$('#incantation');
-    if(!source||!['play','pause'].includes(state.mode)){overlay.classList.add('hidden');state.chantKey='';return;}
+    if(!source||!['play','pause'].includes(state.mode)){overlay.classList.add('hidden');$('#incantation-word').textContent='';state.chantKey='';return;}
     const duration=state.ultimate?2.8:B.purpleFusionDuration,progress=Math.min(1,source.t/duration);
-    const beat=Math.min(4,Math.floor(progress/.21)),key=(state.ultimate?'hand':'ground'+source.id)+':'+beat;
-    if(state.chantKey!==key){state.chantKey=key;overlay.className='incantation '+(beat%2?'chant-b':'chant-a')+(beat===4?' chant-release':'');$('#incantation-word').textContent=CHANT_WORDS[beat];$('#incantation-count').textContent=beat===4?'極式 · 解放':String(beat+1).padStart(2,'0')+' / 04';}
+    if(progress>=.96){overlay.classList.add('hidden');$('#incantation-word').textContent='';state.chantKey='';return;}
+    const beat=Math.min(3,Math.floor(progress/.24)),key=(state.ultimate?'hand':'ground'+source.id)+':'+beat;
+    if(state.chantKey!==key){state.chantKey=key;overlay.className='incantation '+(beat%2?'chant-b':'chant-a');const word=$('#incantation-word');word.textContent=CHANT_WORDS[beat];word.innerHTML=[...CHANT_WORDS[beat]].map((glyph,i)=>`<span style="--glyph:${i}">${glyph}</span>`).join('');$('#incantation-count').textContent=String(beat+1).padStart(2,'0')+' / 04';}
     overlay.classList.remove('hidden');overlay.style.setProperty('--chant-progress',progress);
     $('#incantation-mode').textContent=state.ultimate?'虛式 · 詠唱':'共鳴 · 融合';
   }
@@ -181,14 +182,14 @@
     session = session === 'training' ? 'training' : 'stage';
     state.session=session;state.stageId=selectedStage;state.enemyId=0;state.map=window.BeyondCampaign.build(selectedStage,session==='training');END=state.map.end;WORLD=state.map.world;
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
-      hostiles: [], impacts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
+      hostiles: [], impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
       player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
     state.chantKey='';$('#incantation').classList.add('hidden');clearInput(); $('#home').classList.add('hidden'); $('#modal').classList.add('hidden'); $('#cinema').classList.add('hidden'); $('#game').classList.remove('hidden');
-    $('#game').classList.remove('apocalypse'); $('#cataclysm-label').classList.add('hidden');
+    $('#game').classList.remove('apocalypse');
     $('#training-tools').classList.toggle('hidden', session !== 'training');
     $('#level-title').textContent = session === 'training' ? '∞ / 訓練中心' : String(selectedStage+1).padStart(2,'0')+' / '+state.map.level.name;
     $('#objective').textContent = session === 'training' ? '訓練紀錄' : '關卡進度';
@@ -446,7 +447,7 @@
       const x = (field.x + residue.x) / 2, y = (field.y + residue.y) / 2;
       state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, nextPulse: B.purplePullInterval, pullPulses: 0, exploded: false, life: 1.6, hit: new Set(), fusion: true });
       state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
-      floatText(x, y - 130, '芷', '#8850d5'); sfx('charge');
+      sfx('charge');
       // The consumed blue sphere transfers its capture to the merging core.
       for (const e of state.enemies) if (e.gravityHeld) { e.vx = 0; e.vy = 0; }
     }
@@ -454,7 +455,7 @@
     state.projectiles = state.projectiles.filter(s => s.life > 0);
   }
   function explodeGroundFusion(g) {
-    g.exploded = true; g.life = 1.6;
+    g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:1.3,kind:'ground'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
     let count = 0;
     for (const e of state.enemies) if (!e.dead && Math.hypot(e.x - g.x, e.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
       damage(e, percentDamage(e,B.purpleBlastRatio), 0, colors.purple, '100% · 湮滅'); count++;
@@ -604,8 +605,7 @@
     state.flash = Math.max(0, state.flash - dt * .9);
     if (state.ultimate || purple || ground) shake(state.ultimate ? 3 + state.storm * 6 : ground ? 12 : 11);
     $('#game').classList.toggle('apocalypse', state.storm > .4);
-    $('#cataclysm-label').classList.toggle('hidden', !purple && !ground && state.flash <= .05);
-    $('#cataclysm-label').querySelector('span').textContent = ground ? '定點融合' : '極式解放';
+
     const quake = settings.shake ? Math.min(6, state.shake * .25) : 0;
     $('#game').style.setProperty('--quake-x', `${(Math.random() - .5) * quake}px`);
     $('#game').style.setProperty('--quake-y', `${(Math.random() - .5) * quake}px`);
@@ -622,6 +622,7 @@
       if (u.t > 1.2 && Math.random() < .55) burst(u.x, u.y, u.t > 1.8 ? colors.purple : (Math.random() < .5 ? colors.red : colors.blue), 1, 80);
       if (u.t >= 2.8) {
         state.projectiles.push({ type: 'purple', x: u.x, y: u.y, vx: u.face * 900, vy: 0, life: 5.5, r: 88, hit: new Set(), pulse: 0, trailX: u.x });
+        state.ultimateBursts.push({x:u.x,y:u.y,t:0,life:1,kind:'launch'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
         burst(u.x, u.y, colors.purple, 75, 600); ring(u.x, u.y, colors.purple, 180, .65);
         shake(26); state.flash = .3; state.aftermath = 5; state.ultimate = null; $('#cinema').classList.add('hidden'); sfx('ultimate');
       }
@@ -663,6 +664,7 @@
     checkStage(dt);
   }
   function updateFX(dt) {
+    for(const fx of state.ultimateBursts)fx.t+=dt;state.ultimateBursts=state.ultimateBursts.filter(fx=>fx.t<fx.life);
     state.shake *= Math.exp(-9 * dt);
     for (const hit of state.impacts) hit.life -= dt; state.impacts = state.impacts.filter(hit=>hit.life>0);
     for (const p of state.particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-2 * dt); p.vy += 85 * dt; }
@@ -827,11 +829,83 @@
     }
     ctx.restore();
   }
+  // Bounded, procedural layers keep the cinematic readable on mobile.
+  function drawEnergyCrown(x,y,r,t,power=1) {
+    const count=settings.particles?(touchMode?12:18):6;
+    ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
+    glow(0,0,r*2.1,'#7941e6',.35*power);
+    for(let k=0;k<3;k++){
+      const rr=r*(.68+k*.23),angle=t*(k%2?-.5:.38)+k*.8;
+      ctx.save();ctx.rotate(angle);ctx.globalAlpha=(.25+k*.07)*power;
+      ctx.strokeStyle=k===1?'#ffbcda':k===2?'#f8dfa6':'#84dcff';ctx.lineWidth=k===1?2.3:1.2;
+      ctx.beginPath();ctx.ellipse(0,0,rr,rr*(k===1?.34:.76),k*.7,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<count;i++){
+        const a=i/count*Math.PI*2,span=.035+((i+k)%3)*.025;
+        ctx.beginPath();ctx.arc(0,0,rr,a,a+span);ctx.stroke();
+        const inner=rr+5,outer=rr+(i%3===0?18:9);
+        line(Math.cos(a)*inner,Math.sin(a)*inner,Math.cos(a)*outer,Math.sin(a)*outer,k===2?'#ffe3b0':'#d2a8ff',1.5);
+      }
+      ctx.restore();
+    }
+    for(let i=0;i<count;i++){
+      const phase=(t*.46+i/count)%1,a=i*2.399+t*.25,outer=r*(.4+(1-phase)*1.15),inner=outer-25-phase*35;
+      ctx.globalAlpha=Math.sin(phase*Math.PI)*power*.6;
+      line(Math.cos(a)*outer,Math.sin(a)*outer,Math.cos(a+.035)*inner,Math.sin(a+.035)*inner,i%3===0?'#ffe6bb':i%2?'#91deff':'#f3a3d6',1.3);
+      circle(Math.cos(a)*inner,Math.sin(a)*inner,1.5,'#fff7e2');
+    }
+    ctx.restore();
+  }
+  function drawFusionThreads(x,y,t,progress,radius) {
+    const count=settings.particles?(touchMode?8:12):4;
+    ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<count;i++){
+      const a=i/count*Math.PI*2+t*.3,reach=radius*(.8+Math.sin(i*3.1)*.15),end=a+1.1+progress;
+      ctx.globalAlpha=(.18+progress*.2)*(i%2?.8:1);ctx.strokeStyle=i%2?'#72cfff':'#ff9ebc';ctx.lineWidth=i%3===0?3:1.2;
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*reach,Math.sin(a)*reach*.65);
+      ctx.bezierCurveTo(Math.cos(a+.6)*reach*.8,Math.sin(a+.6)*reach*.9,Math.cos(end)*reach*.25,Math.sin(end)*reach*.25,0,0);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawPurpleWake(s) {
+    const face=Math.sign(s.vx)||1,t=state.time;
+    ctx.save();ctx.translate(s.x,s.y);ctx.scale(face,1);ctx.globalCompositeOperation='lighter';
+    const tail=ctx.createLinearGradient(-620,0,60,0);tail.addColorStop(0,'#8c51ff00');tail.addColorStop(.65,'#a75fff38');tail.addColorStop(1,'#e8b6ffbb');
+    ctx.fillStyle=tail;ctx.beginPath();ctx.moveTo(-620,0);ctx.bezierCurveTo(-340,-28,-170,-s.r,20,-s.r*.8);ctx.lineTo(20,s.r*.8);ctx.bezierCurveTo(-170,s.r,-340,28,-620,0);ctx.fill();
+    for(let i=0;i<(settings.particles?7:3);i++){
+      const offset=Math.sin(t*2+i*.9)*s.r*.65;
+      ctx.globalAlpha=.25+(i%3)*.12;ctx.strokeStyle=i%3===0?'#ffe8bd':i%2?'#88dfff':'#ffafd7';ctx.lineWidth=i%3===0?3:1.3;
+      ctx.beginPath();ctx.moveTo(-510-i*9,offset*.3);ctx.bezierCurveTo(-330,offset*1.8,-120,-offset*1.7,35,offset*.4);ctx.stroke();
+    }
+    ctx.restore();drawEnergyCrown(s.x,s.y,s.r*1.8,t,1);
+    ctx.save();ctx.globalAlpha=.8;line(s.x-face*s.r*.65,s.y,s.x+face*s.r*1.3,s.y,'#fff4dc',2);ctx.restore();
+  }
+  function drawUltimateBurst(fx) {
+    const p=Math.min(1,fx.t/fx.life),fade=Math.pow(1-p,1.5),reach=(fx.kind==='ground'?760:420)*Math.sqrt(p),count=settings.particles?(touchMode?18:28):8;
+    ctx.save();ctx.translate(fx.x,fx.y);ctx.globalCompositeOperation='lighter';
+    glow(0,0,Math.max(10,reach*.9),'#b767fa',fade*.75);
+    ctx.globalAlpha=fade*.48;
+    for(let i=0;i<4;i++){
+      const r=Math.max(1,reach*(1-i*.1));ctx.strokeStyle=i%2?'#ffc6df':'#b4ddff';ctx.lineWidth=(1-p)*7+1;
+      ctx.beginPath();ctx.ellipse(0,0,r,r*(.24+i*.19),i*.5,0,Math.PI*2);ctx.stroke();
+    }
+    for(let i=0;i<count;i++){
+      const a=i/count*Math.PI*2+Math.sin(i*7)*.1,inner=reach*(.45+(i%4)*.07),outer=reach*(.85+(i%3)*.1);
+      ctx.globalAlpha=fade*(i%3===0?.7:.35);ctx.strokeStyle=i%3===0?'#ffe9b9':i%2?'#ffafd7':'#b1b6ff';ctx.lineWidth=i%3===0?3:1;
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a+.025)*outer*.8,Math.sin(a+.025)*outer*.8);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();
+      if(settings.particles){ctx.save();ctx.translate(Math.cos(a)*outer,Math.sin(a)*outer);ctx.rotate(a+p);ctx.fillStyle='#cf91fa';ctx.fillRect(-3,-5,6,10);ctx.restore();}
+    }
+    const flash=Math.max(0,1-fx.t/.24);ctx.globalAlpha=flash*.65;
+    line(-reach,0,reach,0,'#fff2cf',4);line(0,-reach*.8,0,reach*.8,'#f7ddff',2);
+    ctx.restore();
+  }
+
   function drawGroundFusion(g) {
     ctx.save();
     if (!g.exploded) {
       const progress = Math.min(1, g.t / B.purpleFusionDuration), r = 85 * (1 - progress), a = g.t * (4+progress*4);
       glow(g.x, g.y, 330, '#9052cc', .7);
+      drawEnergyCrown(g.x,g.y,175+progress*110,state.time,.65+progress*.35);drawFusionThreads(g.x,g.y,state.time,progress,370);
+      for(const e of state.enemies)if(!e.dead&&e.gravityHeld&&Math.hypot(e.x-g.x,e.y-50-g.y)<750){ctx.save();ctx.globalAlpha=.32;ctx.strokeStyle='#e5b1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(e.x,e.y-50);ctx.quadraticCurveTo((e.x+g.x)/2,g.y-90,g.x,g.y);ctx.stroke();ctx.restore();}
       ctx.globalAlpha = .2 + progress * .2; ctx.strokeStyle = '#d9a2ff'; ctx.lineWidth = 1.3;
       ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.arc(g.x, g.y, GROUND_BLAST_RADIUS, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       ctx.globalAlpha = 1;
@@ -913,7 +987,7 @@
     if(enemy&&!held){
       ctx.fillStyle=state.storm>.4?'#352b41':'#c7d4c4';ctx.fillRect(p.x-42,p.y-133,84,5);
       ctx.fillStyle=p.hp<40?'#d35b47':'#527e71';ctx.fillRect(p.x-42,p.y-133,84*p.hp/p.maxHp,5);
-      ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Beyond Sans", "Microsoft JhengHei", sans-serif,sans-serif';
+      ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Beyond Sans", "Microsoft JhengHei", sans-serif';
       ctx.fillText(state.session==='training'?'HP '+p.hp.toLocaleString():p.hp.toLocaleString()+' / '+p.maxHp.toLocaleString(),p.x,p.y-145);
       ctx.font=(touchMode?17:12)+'px "Beyond Sans", "Microsoft JhengHei",sans-serif';ctx.fillText((state.session==='training'?'假人 ':'守衛 ')+String(p.id).padStart(2,'0'),p.x,p.y+30);
     }
@@ -993,6 +1067,7 @@
     for (const s of state.projectiles) {
       ctx.save();
       if (s.type === 'purple') {
+        drawPurpleWake(s);
         const trail = ctx.createLinearGradient(s.x - Math.sign(s.vx) * 450, 0, s.x, 0); trail.addColorStop(0, '#be83ff00'); trail.addColorStop(1, '#be83ff80'); ctx.fillStyle = trail; ctx.beginPath(); ctx.moveTo(s.x - Math.sign(s.vx) * 450, s.y); ctx.lineTo(s.x, s.y - s.r * .85); ctx.lineTo(s.x, s.y + s.r * .85); ctx.fill();
         glow(s.x, s.y, 380, '#b45cf6', .9);
         ctx.strokeStyle = '#dfb1ff80'; ctx.lineWidth = 2;
@@ -1007,6 +1082,7 @@
     drawImpacts();
     if (state.ultimate) drawFusion(state.ultimate);
     for (const g of state.groundFusions) drawGroundFusion(g);
+    for(const fx of state.ultimateBursts)drawUltimateBurst(fx);
     for (const r of state.rings) { ctx.save(); const progress = 1 - r.life / r.max; ctx.globalAlpha = (1 - progress) * .8; ctx.strokeStyle = r.color; ctx.lineWidth = 2 * (1 - progress) + .5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (.15 + .85 * progress), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     for (const p of state.particles) { ctx.globalAlpha = p.life / p.max; circle(p.x, p.y, p.r, p.color); } ctx.globalAlpha = 1;
     for (const d of state.debris) { ctx.save(); ctx.globalAlpha = Math.min(1, d.life); ctx.translate(d.x, d.y); ctx.rotate(d.angle); ctx.fillStyle = d.color; ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h); ctx.restore(); }
@@ -1029,6 +1105,7 @@
     const dist = 75 * (1 - merge), angle = t * (3 + merge * 6), bx = u.x + Math.cos(angle) * dist, by = u.y + Math.sin(angle) * dist * .65;
     const rx = u.x - Math.cos(angle) * dist, ry = u.y - Math.sin(angle) * dist * .65;
     glow(u.x, u.y, 180, colors.purple, merge);
+    drawEnergyCrown(u.x,u.y,125+merge*120,state.time,.35+merge*.65);drawFusionThreads(u.x,u.y,state.time,merge,250+merge*80);
     if (merge < .95) {
       line(bx, by, rx, ry, '#9974cfa0', 1 + merge * 2);
       orb(bx, by, 20 + merge * 10, 'blue', state.time * 2); orb(rx, ry, 20 + merge * 10, 'red', -state.time * 2);
