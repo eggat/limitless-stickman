@@ -145,7 +145,7 @@
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害。投射可指定任意落點，造成 42 傷害；引力場停留 4.5 秒，強力吸引並牢牢鎖住敵人。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔；紅藍球牽引融合後向前貫穿，造成敵人最大生命值 50% 的傷害並摧毀沿途背景，冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合拉扯持續 3.2 秒，每 0.2 秒造成最大生命值 1% 的撕裂傷害，共 15 次；最後爆炸造成最大生命值 60% 傷害，融合本身全程命中共 75%，赫與蒼先前命中傷害另計。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；拉扯不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。拉扯與直接發射不會傷害自己。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔；紅藍球牽引融合後向前貫穿，造成敵人最大生命值 50% 的傷害並摧毀沿途背景，冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合演出持續 3.2 秒，期間不造成持續傷害，也不吸引或定住敵人；最後一次爆炸造成敵人最大生命值 75% 的傷害，赫與蒼先前命中傷害另計。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。融合演出與直接發射不會傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
@@ -475,20 +475,23 @@
     floatText(s.x, s.y - 90, '赫', colors.red);
   }
   function checkGroundFusion() {
+    let fused=false;
     for (const residue of state.redResidues) {
       if (residue.life <= 0) continue;
       const field = state.projectiles.find(s => s.type === 'blue' && s.phase === 'field' && s.life > 0 && Math.hypot(s.x - residue.x, s.y - residue.y) <= GROUND_FUSION_TOLERANCE);
       if (!field) continue;
-      residue.life = 0; field.life = 0;
+      residue.life = 0; field.life = 0;fused=true;
       const x = (field.x + residue.x) / 2, y = (field.y + residue.y) / 2;
-      state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, nextPulse: B.purplePullInterval, pullPulses: 0, exploded: false, life: 1.6, hit: new Set(), fusion: true });
+      state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, exploded: false, life: 1.6 });
       state.player.fusionGesture=.65;state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
       sfx('charge');
-      // The consumed blue sphere transfers its capture to the merging core.
-      for (const e of state.enemies) if (e.gravityHeld) { e.vx = 0; e.vy = 0; }
     }
     state.redResidues = state.redResidues.filter(r => r.life > 0);
     state.projectiles = state.projectiles.filter(s => s.life > 0);
+    if(fused){
+      const fields=state.projectiles.filter(s=>s.type==='blue'&&s.life>0);
+      for(const e of state.enemies)if(e.gravityHeld&&!fields.some(field=>Math.hypot(e.x-field.x,e.y-50-field.y)<GRAVITY_RADIUS))e.gravityHeld=false;
+    }
   }
   function explodeGroundFusion(g) {
     g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:1.3,kind:'ground'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
@@ -522,12 +525,7 @@
     state.redResidues = state.redResidues.filter(r => r.life > 0);
     for (const g of state.groundFusions) {
       g.t += dt;
-      // Fixed scheduled pulses make damage independent of frame rate. No tick occurs at detonation.
-      while(!g.exploded&&g.nextPulse<B.purpleFusionDuration-1e-6&&g.t+1e-8>=g.nextPulse){
-        for(const e of state.enemies)if(!e.dead&&Math.hypot(e.x-g.x,e.y-50-g.y)<=GROUND_BLAST_RADIUS)damage(e,percentDamage(e,B.purplePullRatio),0,colors.purple,`${B.purplePullRatio*100}% · 撕裂`);
-        for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,percentDamage(target,B.purplePullRatio),'purple');
-        g.pullPulses++;g.nextPulse+=B.purplePullInterval;ring(g.x,g.y,'#d399ff',140+g.pullPulses*15,.25);shake(6);
-      }
+      // Fusion is visual buildup only; all damage happens at detonation.
       if (!g.exploded && g.t >= B.purpleFusionDuration) explodeGroundFusion(g);
       else if (g.exploded) g.life -= dt;
     }
@@ -612,14 +610,14 @@
   }
   function applyGravity(dt) {
     for(const s of state.projectiles)if(s.type==='blue'&&s.phase==='field')for(const target of state.map.targets)if(!s.hit.has(target)&&Math.hypot(target.x-s.x,target.y-s.y)<90){s.hit.add(target);damageTarget(target,B.blueBall,'blue');}
-    const fields = [...state.projectiles.filter(s => s.type === 'blue' && s.life > 0), ...state.groundFusions.filter(g => !g.exploded)];
+    const fields = state.projectiles.filter(s => s.type === 'blue' && s.life > 0);
     for (const e of state.enemies) {
       e.gravityHeld = false;
       if (e.dead) continue;
       let nearest, nearestDistance = Infinity;
       for (const field of fields) {
         const distance = Math.hypot(e.x - field.x, e.y - 50 - field.y);
-        if (distance < (field.fusion ? 860 : GRAVITY_RADIUS) && distance < nearestDistance) { nearest = field; nearestDistance = distance; }
+        if (distance < GRAVITY_RADIUS && distance < nearestDistance) { nearest = field; nearestDistance = distance; }
       }
       if (!nearest) continue;
       const s = nearest, pull = 1 - Math.exp(-22 * dt), targetY = s.y + 50;
@@ -627,7 +625,7 @@
       if (Math.hypot(e.x - s.x, e.y - targetY) < 12) { e.x = s.x; e.y = targetY; }
       e.vx = 0; e.vy = 0; e.repel = 0; e.trail = []; e.gravityHeld = true; e.grounded=false;e.support=-1;e.windup = 0; e.attacking = 0;
       if (Math.random() < .14) burst(e.x, e.y - 50, '#4eb9e0', 2, 45);
-      if (!s.fusion && Math.hypot(e.x - s.x, e.y - targetY) < 42 && !s.hit.has(e)) {
+      if (Math.hypot(e.x - s.x, e.y - targetY) < 42 && !s.hit.has(e)) {
         s.hit.add(e); damage(e, B.blueBall, 0, colors.blue); e.vx = 0; e.vy = 0;
       }
     }
@@ -871,7 +869,7 @@
     ctx.restore();
   }
   // Bounded, procedural layers keep the cinematic readable on mobile.
-  function drawEnergyCrown(x,y,r,t,power=1) {
+  function drawEnergyCrown(x,y,r,t,power=1,inward=true) {
     const count=settings.particles?(touchMode?12:18):6;
     ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
     glow(0,0,r*2.1,'#7941e6',.35*power);
@@ -888,7 +886,7 @@
       }
       ctx.restore();
     }
-    for(let i=0;i<count;i++){
+    if(inward)for(let i=0;i<count;i++){
       const phase=(t*.46+i/count)%1,a=i*2.399+t*.25,outer=r*(.4+(1-phase)*1.15),inner=outer-25-phase*35;
       ctx.globalAlpha=Math.sin(phase*Math.PI)*power*.6;
       line(Math.cos(a)*outer,Math.sin(a)*outer,Math.cos(a+.035)*inner,Math.sin(a+.035)*inner,i%3===0?'#ffe6bb':i%2?'#91deff':'#f3a3d6',1.3);
@@ -945,8 +943,7 @@
     if (!g.exploded) {
       const progress = Math.min(1, g.t / B.purpleFusionDuration), r = 85 * (1 - progress), a = g.t * (4+progress*4);
       glow(g.x, g.y, 330, '#9052cc', .7);
-      drawEnergyCrown(g.x,g.y,175+progress*110,state.time,.65+progress*.35);drawFusionThreads(g.x,g.y,state.time,progress,370);
-      for(const e of state.enemies)if(!e.dead&&e.gravityHeld&&Math.hypot(e.x-g.x,e.y-50-g.y)<750){ctx.save();ctx.globalAlpha=.32;ctx.strokeStyle='#e5b1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(e.x,e.y-50);ctx.quadraticCurveTo((e.x+g.x)/2,g.y-90,g.x,g.y);ctx.stroke();ctx.restore();}
+      drawEnergyCrown(g.x,g.y,175+progress*110,state.time,.65+progress*.35,false);
       ctx.globalAlpha = .2 + progress * .2; ctx.strokeStyle = '#d9a2ff'; ctx.lineWidth = 1.3;
       ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.arc(g.x, g.y, GROUND_BLAST_RADIUS, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       ctx.globalAlpha = 1;
@@ -1559,7 +1556,7 @@
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
     meleeAnimation:{combo:state.player?.comboIndex,sequence:state.meleeSerial,pullTrails:state.pullTrails.length,settle:state.player?.meleeSettle||0},castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
-    groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded, pullPulses:g.pullPulses })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
+    groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
     kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead, grounded:e.grounded, blinkCharges:e.blinkCharges,blinkCount:e.blinkCount,blinkTime:e.blinkTime,windup:e.windup,castKind:e.castKind })), settings: { ...settings }, training: { ...training } }) });
   refreshHome();
