@@ -23,7 +23,7 @@
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-    touchAttacking: false, touchBlocking: false, pullTrails: [], meleeSerial:0, impacts: [], ultimateBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
+    touchAttacking: false, touchBlocking: false, pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
@@ -144,8 +144,8 @@
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">使用中 ✓</span></div>
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
-          <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害。投射可指定任意落點，造成 42 傷害；引力場停留 4.5 秒，強力吸引並牢牢鎖住敵人。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔；紅藍球牽引融合後向前貫穿，造成敵人最大生命值 50% 的傷害並摧毀沿途背景，冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合演出持續 3.2 秒，期間不造成持續傷害，也不吸引或定住敵人；最後一次爆炸造成敵人最大生命值 75% 的傷害，赫與蒼先前命中傷害另計。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。融合演出與直接發射不會傷害自己。</p></article>
+          <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。每顆蒼可用一次，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
@@ -182,9 +182,9 @@
     session = session === 'training' ? 'training' : 'stage';
     state.session=session;state.stageId=selectedStage;state.enemyId=0;state.map=window.BeyondCampaign.build(selectedStage,session==='training');END=state.map.end;WORLD=state.map.world;
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
-      hostiles: [], pullTrails: [], meleeSerial:0, impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
+      hostiles: [], pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, blueDash:null,dashCamera:0,motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
@@ -207,7 +207,7 @@
   document.querySelectorAll('[data-home],.brand').forEach(b => b.onclick = e => { e.preventDefault(); home(); });
   $('#modal').addEventListener('mousedown', e => { if (e.target === $('#modal') && !['dead', 'win'].includes(state.mode)) closeModal(); });
   function clearInput() {
-    resetJoystick();
+    releaseUltimateCharge();resetJoystick();
     keys.clear(); state.mouseRight = false; state.touchAttacking = false; state.touchBlocking = false;
     for (const hold of touchHolds.values()) hold.button.classList.remove('pressed');
     touchHolds.clear(); if (state.player) { state.player.block = false; state.player.crouch = false; }
@@ -232,9 +232,9 @@
     if (['Space', 'KeyW', 'ArrowUp'].includes(e.code)) jump();
     if (['KeyE', 'Digit1', 'Numpad1'].includes(e.code)) activate('red');
     if (['ShiftLeft', 'ShiftRight', 'Digit2', 'Numpad2'].includes(e.code)) activate('blue');
-    if (['KeyQ', 'Digit3', 'Numpad3'].includes(e.code)) ultimate();
+    if (['KeyQ', 'Digit3', 'Numpad3'].includes(e.code)) ultimate({kind:'key',code:e.code});
   });
-  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('keyup', e => {keys.delete(e.code);if(state.ultimate?.input?.kind==='key'&&state.ultimate.input.code===e.code)releaseUltimateCharge();});
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   function aimAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect(), mx = (clientX - rect.left) * innerWidth / rect.width / viewScale + state.camera;
@@ -265,7 +265,7 @@
       if (kind === 'right') keys.add('KeyD');
       if (kind === 'down') keys.add('KeyS');
       if (kind === 'attack') { state.touchAttacking = true; if (!state.touchBlocking) attack(); }
-      if (kind === 'block') { state.touchBlocking = true; if (state.player) state.player.block = true; }
+      if (kind === 'block') { state.touchBlocking = true; beginGuard(); }
     });
     const release = e => {
       touchHolds.delete(e.pointerId);
@@ -279,10 +279,16 @@
     button.addEventListener('contextmenu', e => e.preventDefault());
   }
   bindTouchHold('#touch-attack', 'attack'); bindTouchHold('#touch-block', 'block');
-  [['#touch-red', () => activate('red')], ['#touch-blue', () => activate('blue')], ['#touch-purple', ultimate]].forEach(([selector, action]) => {
+  [['#touch-red', () => activate('red')], ['#touch-blue', () => activate('blue')]].forEach(([selector, action]) => {
     $(selector).addEventListener('pointerdown', e => { e.preventDefault(); if (!orientationBlocked && state.mode === 'play' && !state.ultimate) action(); });
     $(selector).addEventListener('contextmenu', e => e.preventDefault());
   });
+
+  const ultimateButton=$('#touch-purple');
+  ultimateButton.addEventListener('pointerdown',e=>{e.preventDefault();if(orientationBlocked||state.mode!=='play')return;if(ultimate({kind:'pointer',pointerId:e.pointerId}))ultimateButton.setPointerCapture?.(e.pointerId);});
+  ultimateButton.addEventListener('pointerup',e=>{if(state.ultimate?.input?.kind==='pointer'&&state.ultimate.input.pointerId===e.pointerId)releaseUltimateCharge();});
+  for(const type of ['pointercancel','lostpointercapture'])ultimateButton.addEventListener(type,e=>cancelPointerUltimate(e.pointerId));
+  ultimateButton.addEventListener('contextmenu',e=>e.preventDefault());
 
   function resetJoystick() {
     const pointerId = joystick.pointerId;
@@ -327,8 +333,67 @@
   function minimumCamera() { return touchMode ? -Math.max(0, 205 / viewScale - 190) : 0; }
 
   // Desktop abilities are keyboard-only readouts; mobile retains touch controls.
+  function guarding(){return !!(state.player?.block||state.touchBlocking||state.mouseRight);}
+  function beginGuard(){const p=state.player;if(!p)return;p.block=true;p.attack=0;p.meleeSettle=0;p.castRecovery=0;p.fusionGesture=0;}
+  function recallableBlue(){return [...state.projectiles].reverse().find(s=>s.type==='blue'&&s.life>0&&!s.recalled);}
+  function blueDestination(orb){
+    const x=Math.max(35,Math.min(WORLD-40,orb.x));let y=Math.min(FLOOR,orb.y+50);
+    for(const surface of state.map.surfaces)if(surface.active&&x>=surface.x&&x<=surface.x+surface.w&&surface.y>=orb.y-20&&surface.y<y)y=surface.y;
+    return {x,y};
+  }
+  function recallBlue(orb){
+    const p=state.player;if(!orb||guarding()||state.ultimate||p.blueDash)return false;
+    orb.recalled=true;const target=blueDestination(orb),fx={fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,pose:p.motion?.pose,face:p.face,life:.55,max:.55};
+    state.dashTrails.push(fx);if(state.dashTrails.length>4)state.dashTrails.shift();
+    p.blueDash={orbId:orb.id,fromX:p.x,fromY:p.y,targetX:target.x,targetY:target.y,t:0,duration:.24,fx};p.dashCamera=.3;
+    p.attack=0;p.meleeSettle=0;p.castRecovery=0;p.fusionGesture=0;p.vx=0;p.vy=0;p.grounded=false;p.support=-1;
+    ring(p.x,p.y-70,colors.blue,65,.3);sfx('charge');return true;
+  }
+  function updateBlueDash(dt){
+    const p=state.player,dash=p.blueDash;if(!dash)return;
+    const orb=state.projectiles.find(s=>s.id===dash.orbId&&s.type==='blue'&&s.life>0);
+    if(!orb){p.blueDash=null;return;}
+    dash.t=Math.min(dash.duration,dash.t+dt);const target=blueDestination(orb),q=dash.t/dash.duration,ease=1-Math.pow(1-q,3);
+    dash.targetX=target.x;dash.targetY=target.y;p.x=dash.fromX+(target.x-dash.fromX)*ease;p.y=dash.fromY+(target.y-dash.fromY)*ease;p.vx=0;p.vy=0;p.grounded=false;p.support=-1;
+    dash.fx.toX=p.x;dash.fx.toY=p.y;dash.finishing=q>=1;
+  }
+  function settleBlueDash(){
+    const p=state.player,dash=p.blueDash;if(!dash)return;
+    const orb=state.projectiles.find(s=>s.id===dash.orbId&&s.type==='blue'&&s.life>0);
+    if(!orb){p.blueDash=null;return;}
+    if(!dash.finishing)return;
+    const target=blueDestination(orb);p.x=target.x;p.y=target.y;p.vx=0;p.vy=0;dash.fx.toX=p.x;dash.fx.toY=p.y;p.blueDash=null;p.dashCamera=.18;
+    const support=supportAt(p.x,p.y-1,p.y+1);p.grounded=!!support;p.support=support?support.id:-1;if(support)p.y=support.y;
+    ring(p.x,p.y-65,colors.blue,85,.4);burst(p.x,p.y-65,'#7cd9ed',settings.particles?14:4,170);
+  }
+  function ultimatePower(time){return 1+Math.max(0,Math.min(1,(time-B.purpleChargeGrace)/(B.purpleChargeDuration-B.purpleChargeGrace)));}
+  function releaseUltimateCharge(){if(state.ultimate)state.ultimate.charging=false;}
+  function cancelPointerUltimate(pointerId){const u=state.ultimate;if(!u||!u.charging||u.input?.kind!=='pointer'||u.input.pointerId!==pointerId)return;state.ultimate=null;state.player.castRecovery=.2;$('#cinema').classList.add('hidden');$('#incantation').classList.add('hidden');}
+  function drawBlueDashTrails(){
+    for(const fx of state.dashTrails){
+      const fade=fx.life/fx.max,dx=fx.toX-fx.fromX,dy=fx.toY-fx.fromY;
+      ctx.save();ctx.globalAlpha=fade*.32;line(fx.fromX,fx.fromY-65,fx.toX,fx.toY-65,'#43b7df',9);line(fx.fromX,fx.fromY-68,fx.toX,fx.toY-68,'#b7f3fa',2);
+      if(fx.pose)for(let i=1;i<=(settings.particles?3:1);i++){
+        const q=i/4,x=fx.fromX+dx*q,y=fx.fromY+dy*q,pose=fx.pose;ctx.save();ctx.translate(x,y);ctx.scale(fx.face*PLAYER_SCALE,PLAYER_SCALE);ctx.globalAlpha=fade*.2;
+        const segment=(a,b,w)=>line(...a,...b,'#8ce3f2',w);
+        for(const [a,b]of [['hip','backKnee'],['backKnee','backFoot'],['hip','frontKnee'],['frontKnee','frontFoot'],['hip','shoulder'],['shoulder','neck'],['shoulder','elbow'],['elbow','hand'],['shoulder','otherElbow'],['otherElbow','otherHand']])segment(pose[a],pose[b],4);
+        circle(...pose.head,10.5,'#b3eff4');ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+  function drawUltimateCharge(u){
+    if(!u.charging&&u.chargeTime<B.purpleChargeGrace)return;
+    const p=state.player,power=u.power||1,x=p.x,y=p.y-163,width=128;
+    ctx.save();ctx.globalAlpha=.95;ctx.fillStyle='#211a32';ctx.fillRect(x-width/2-3,y-4,width+6,13);ctx.fillStyle='#cf91ff';ctx.fillRect(x-width/2,y-1,width*(power-1),7);
+    ctx.fillStyle='#fff2d8';ctx.font='bold 18px "Beyond Sans",sans-serif';ctx.textAlign='center';ctx.fillText('蓄力 '+Math.round(power*100)+'%',x,y-11);
+    ctx.strokeStyle='#cda1f0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(u.x,u.y,45+(power-1)*24,state.time*.6,state.time*.6+Math.PI*1.5);ctx.stroke();ctx.restore();
+  }
+
   function jump() { const p = state.player; if (p.grounded || p.coyote > 0) { p.grounded=false;p.support=-1;p.coyote=0;p.vy = -B.jumpSpeed; p.block = false; burst(p.x, FLOOR - 2, '#82a59f', 8, 90); } }
   function activate(type) {
+    if(state.player?.blueDash)return;
+    if(type==='blue'){const orb=recallableBlue();if(orb){recallBlue(orb);return;}}
     if (state[type].cd > 0) return;
     if (state[type].active > 0) return;
     state[type].active = 6; state[type].cd = 0;
@@ -337,7 +402,7 @@
     floatText(state.player.x, state.player.y - 145, type === 'red' ? '赫' : '蒼', colors[type]); sfx('charge');
   }
   function attack(carry=0) {
-    if (state.attackCd > 1e-7) return;
+    if (state.attackCd > 1e-7 || guarding() || state.ultimate || state.player?.blueDash) return;
     const p = state.player, red = state.red.active > 0, blue = state.blue.active > 0;
     p.strikeStart=p.attack<=0&&p.motion?.pose?blendPose(p.motion.pose,p.motion.pose,0):null;
     p.comboIndex = p.comboTimer > 0 ? (p.comboIndex + 1) % 3 : 0; p.comboTimer = 1.15; p.action = 'strike';
@@ -365,8 +430,9 @@
     if (hits) { shake(red ? (p.comboIndex===2?8:4) : 3); sfx('hit'); }
   }
   function secondary() {
-    const p = state.player, types = ['red', 'blue'].filter(k => state[k].active > 0);
-    if (!types.length) { p.block = true; return; }
+    const p = state.player;if(p.block||state.touchBlocking||state.ultimate||p.blueDash)return;
+    const types = ['red', 'blue'].filter(k => state[k].active > 0);
+    if (!types.length) { beginGuard(); return; }
     p.block = false; if (state.shootCd > 0) return;
     state.shootCd = .65; p.action = 'cast'; p.attack = .32;
     types.forEach((type, i) => {
@@ -425,13 +491,13 @@
   function castPose(time,recovering=false){const pose=humanActionPose(blendCast(recovering?RECOVER_FRAMES:CAST_FRAMES,time));return fitPlayerArms(pose,!recovering);}
   function castAnchor(player,time,face=player.face){const pose=castPose(time);return {x:player.x+face*(pose.finger[0]*CAST_SCALE+67),y:player.y+pose.finger[1]*CAST_SCALE-4};}
 
-  function ultimate() {
-    if (state.ultimateCd > 0 || state.ultimate) return;
+  function ultimate(input=null) {
+    if (state.mode!=='play'||state.ultimateCd > 0 || state.ultimate || guarding() || state.player?.blueDash) return false;
     const p = state.player;
-    const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.meleeSettle=0;p.crouch=false;
+    const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face,charging:!!input,chargeTime:0,power:1,input };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.meleeSettle=0;p.crouch=false;
     state.ultimateCd = state.session === 'training' && training.freeCooldown ? 0 : B.ultimateCooldown; p.vx = 0; p.block = false; state.mouseRight = false;
     state.aftermath = 5;
-    $('#cinema').classList.remove('hidden'); sfx('ultimate');
+    $('#cinema').classList.remove('hidden'); sfx('ultimate');return true;
   }
   function ultimateEnemyHit(e,ratio,force,label){
     if(e.dead||!state.enemies.includes(e))return;
@@ -475,23 +541,18 @@
     floatText(s.x, s.y - 90, '赫', colors.red);
   }
   function checkGroundFusion() {
-    let fused=false;
     for (const residue of state.redResidues) {
       if (residue.life <= 0) continue;
       const field = state.projectiles.find(s => s.type === 'blue' && s.phase === 'field' && s.life > 0 && Math.hypot(s.x - residue.x, s.y - residue.y) <= GROUND_FUSION_TOLERANCE);
       if (!field) continue;
-      residue.life = 0; field.life = 0;fused=true;
+      residue.life = 0; field.life = 0;
       const x = (field.x + residue.x) / 2, y = (field.y + residue.y) / 2;
-      state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, exploded: false, life: 1.6 });
+      state.groundFusions.push({ id: ++state.projectileId, x, y, t: 0, exploded: false, life: 1.6, fusion:true });
       state.player.fusionGesture=.65;state.aftermath = 5; ring(x, y, '#a279dc', 260, .6); shake(10);
       sfx('charge');
     }
     state.redResidues = state.redResidues.filter(r => r.life > 0);
     state.projectiles = state.projectiles.filter(s => s.life > 0);
-    if(fused){
-      const fields=state.projectiles.filter(s=>s.type==='blue'&&s.life>0);
-      for(const e of state.enemies)if(e.gravityHeld&&!fields.some(field=>Math.hypot(e.x-field.x,e.y-50-field.y)<GRAVITY_RADIUS))e.gravityHeld=false;
-    }
   }
   function explodeGroundFusion(g) {
     g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:2.25,kind:'ground',radius:GROUND_BLAST_RADIUS,seed:g.id});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
@@ -587,11 +648,11 @@
         if (!contact) continue;
         s.hit.add(e);
         const direction = s.type === 'purple' ? Math.sign(s.vx) : Math.sign(e.x - s.x) || state.player.face;
-        ultimateEnemyHit(e,B.purpleShotRatio,direction*1200,`${B.purpleShotRatio*100}% · 貫穿`);
+        const ratio=s.damageRatio??B.purpleShotRatio;ultimateEnemyHit(e,ratio,direction*1200,`${Math.round(ratio*10000)/100}% · 貫穿`);
         shake(s.type === 'purple' ? 16 : 6); sfx('hit');
       }
       if (s.type === 'purple') {
-        for(const target of state.map.targets)if(!s.hit.has(target)&&segmentDistance(target.x,target.y,oldX,oldY,s.x,s.y)<s.r+35){s.hit.add(target);damageTarget(target,percentDamage(target,B.purpleShotRatio),'purple');}
+        for(const target of state.map.targets)if(!s.hit.has(target)&&segmentDistance(target.x,target.y,oldX,oldY,s.x,s.y)<s.r+35){s.hit.add(target);damageTarget(target,percentDamage(target,s.damageRatio??B.purpleShotRatio),'purple');}
         const minX = Math.min(oldX, s.x) - s.r, maxX = Math.max(oldX, s.x) + s.r;
         for (const object of state.scenery) if (!object.destroyed && object.x + object.w / 2 > minX && object.x - object.w / 2 < maxX &&
           s.y + s.r > object.y - object.h && s.y - s.r < object.y + 20) destroyScenery(object, Math.sign(s.vx));
@@ -612,22 +673,22 @@
   }
   function applyGravity(dt) {
     for(const s of state.projectiles)if(s.type==='blue'&&s.phase==='field')for(const target of state.map.targets)if(!s.hit.has(target)&&Math.hypot(target.x-s.x,target.y-s.y)<90){s.hit.add(target);damageTarget(target,B.blueBall,'blue');}
-    const fields = state.projectiles.filter(s => s.type === 'blue' && s.life > 0);
+    const fields = [...state.projectiles.filter(s => s.type === 'blue' && s.life > 0),...state.groundFusions.filter(g=>!g.exploded).map(g=>({...g,fusion:true}))];
     for (const e of state.enemies) {
-      e.gravityHeld = false;
+      e.gravityHeld = false;e.gravitySource=null;
       if (e.dead) continue;
       let nearest, nearestDistance = Infinity;
       for (const field of fields) {
         const distance = Math.hypot(e.x - field.x, e.y - 50 - field.y);
-        if (distance < GRAVITY_RADIUS && distance < nearestDistance) { nearest = field; nearestDistance = distance; }
+        if (distance < (field.fusion?860:GRAVITY_RADIUS) && distance < nearestDistance) { nearest = field; nearestDistance = distance; }
       }
       if (!nearest) continue;
       const s = nearest, pull = 1 - Math.exp(-22 * dt), targetY = s.y + 50;
       e.x += (s.x - e.x) * pull; e.y += (targetY - e.y) * pull;
       if (Math.hypot(e.x - s.x, e.y - targetY) < 12) { e.x = s.x; e.y = targetY; }
-      e.vx = 0; e.vy = 0; e.repel = 0; e.trail = []; e.gravityHeld = true; e.grounded=false;e.support=-1;e.windup = 0; e.attacking = 0;
+      e.vx = 0; e.vy = 0; e.repel = 0; e.trail = []; e.gravityHeld = true;e.gravitySource=(s.fusion?'fusion:':'blue:')+s.id; e.grounded=false;e.support=-1;e.windup = 0; e.attacking = 0;
       if (Math.random() < .14) burst(e.x, e.y - 50, '#4eb9e0', 2, 45);
-      if (Math.hypot(e.x - s.x, e.y - targetY) < 42 && !s.hit.has(e)) {
+      if (!s.fusion && Math.hypot(e.x - s.x, e.y - targetY) < 42 && !s.hit.has(e)) {
         s.hit.add(e); damage(e, B.blueBall, 0, colors.blue); e.vx = 0; e.vy = 0;
       }
     }
@@ -654,10 +715,12 @@
     updateAtmosphere(dt);
     const p = state.player;
     if (state.ultimate) {
-      const u = state.ultimate; u.t += dt;p.face=u.face;Object.assign(u,castAnchor(p,Math.min(2.8,u.t),u.face));
+      const u = state.ultimate;
+      if(u.charging){u.chargeTime=Math.min(B.purpleChargeDuration,u.chargeTime+dt);u.power=ultimatePower(u.chargeTime);if(u.chargeTime>=B.purpleChargeDuration)u.charging=false;}
+      u.t += dt*(u.charging?.45:1);p.face=u.face;Object.assign(u,castAnchor(p,Math.min(2.8,u.t),u.face));
       if (u.t > 1.2 && Math.random() < .55) burst(u.x, u.y, u.t > 1.8 ? colors.purple : (Math.random() < .5 ? colors.red : colors.blue), 1, 80);
       if (u.t >= 2.8) {
-        state.projectiles.push({ type: 'purple', x: u.x, y: u.y, vx: u.face * 900, vy: 0, life: 5.5, r: 88, hit: new Set(), pulse: 0, trailX: u.x });
+        state.projectiles.push({ type: 'purple',damageRatio:B.purpleShotRatio*(u.power||1),power:u.power||1, x: u.x, y: u.y, vx: u.face * 900, vy: 0, life: 5.5, r: 88, hit: new Set(), pulse: 0, trailX: u.x });
         state.ultimateBursts.push({x:u.x,y:u.y,t:0,life:1,kind:'launch'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
         burst(u.x, u.y, colors.purple, 75, 600); ring(u.x, u.y, colors.purple, 180, .65);
         shake(26); state.flash = .3; state.aftermath = 5; p.castRecovery=CAST_RECOVERY;p.castFace=u.face;state.ultimate = null; $('#cinema').classList.add('hidden'); sfx('ultimate');
@@ -689,14 +752,14 @@
     const targetSpeed = move * (p.crouch ? B.crouchSpeed : p.block ? B.guardSpeed : B.moveSpeed)+wind;
     p.vx += (targetSpeed - p.vx) * Math.min(1, dt * (p.hurt > .5 ? 3 : 20));
     if (move && p.attack <= 0 && !p.block) p.face = Math.sign(move);
-    advanceBody(p,dt);updatePlayerMotion(dt);
+    p.dashCamera=Math.max(0,p.dashCamera-dt);if(p.blueDash)updateBlueDash(dt);else advanceBody(p,dt);updatePlayerMotion(dt);
     const cinematicShot = state.projectiles.find(s => s.type === 'purple');
     const focusX = cinematicShot ? cinematicShot.x - state.width * .45 : p.x - state.width * .3;
-    state.camera += (Math.max(minimumCamera(), Math.min(WORLD - state.width, focusX)) - state.camera) * Math.min(1, dt * (cinematicShot ? 9 : 5));
+    state.camera += (Math.max(minimumCamera(), Math.min(WORLD - state.width, focusX)) - state.camera) * Math.min(1, dt * (p.blueDash||p.dashCamera>0?22:cinematicShot ? 9 : 5));
     state.camera = Math.max(minimumCamera(), state.camera);
     updateEnemies(dt);
     if(state.mode!=='play'){updateHUD();return;}
-    updateProjectiles(dt);
+    updateProjectiles(dt);settleBlueDash();
     updateGroundFusions(dt);
     if(state.mode!=='play'){updateHUD();return;}
     applyGravity(dt);
@@ -705,6 +768,7 @@
   }
   function updateFX(dt) {
     for(const object of state.scenery)if(object.collapse){object.collapse.t+=dt;if(object.collapse.t>=object.collapse.life+object.collapse.delay)delete object.collapse;}
+    for(const fx of state.dashTrails)fx.life-=dt;state.dashTrails=state.dashTrails.filter(fx=>fx.life>0);
     for(const fx of state.pullTrails)fx.life-=dt;state.pullTrails=state.pullTrails.filter(fx=>fx.life>0);
     for(const fx of state.ultimateBursts)fx.t+=dt;state.ultimateBursts=state.ultimateBursts.filter(fx=>fx.t<fx.life);
     state.shake *= Math.exp(-9 * dt);
@@ -727,34 +791,34 @@
     const p = state.player; if (!p) return;
     $('#objective').textContent=objectiveText();
     $('#health').style.width = `${p.hp}%`; $('#hp-label').textContent = `${p.hp} / 100`;
-    const red = state.red.active > 0, blue = state.blue.active > 0;
-    $('#stance').textContent = state.ultimate ? '術式融合中' : red && blue ? '雙重附魔 · 共鳴' : red ? '赫' : blue ? '蒼' : p.block ? '格擋中' : '通常狀態';
+    const red = state.red.active > 0, blue = state.blue.active > 0,recall=recallableBlue();
+    $('#stance').textContent = state.ultimate ? (state.ultimate.charging?'蓄力 '+Math.round(state.ultimate.power*100)+'%':'術式融合中') : p.blueDash?'蒼 · 位移':red && blue ? '雙重附魔 · 共鳴' : red ? '赫' : blue ? '蒼' : p.block ? '格擋中' : '通常狀態';
     const pendingGround = state.groundFusions.find(g => !g.exploded && Math.hypot(p.x - g.x, p.y - 50 - g.y) <= GROUND_BLAST_RADIUS);
     if (pendingGround) $('#stance').textContent = `芷 ${Math.max(0, B.purpleFusionDuration - pendingGround.t).toFixed(1)}s`;
     const progress = state.session === 'training' ? state.kills / Math.max(1, state.enemies.length) * 100 : Math.max(0, Math.min(100, (p.x - 190) / (END - 190) * 100));
     $('#progress').style.width = `${progress}%`; $('#distance').textContent = state.session === 'training' ? `${state.enemies.length - state.kills}/${state.enemies.length} 存活` : `${Math.round(progress)}%`;
     $('#training-stats').textContent = `HP ${training.hp.toLocaleString()} · 佈景摧毀 ${state.destroyed}/${state.scenery.length}`;
     ['red', 'blue'].forEach(k => {
-      const el = $(`#skill-${k}`), skill = state[k]; el.classList.toggle('active', skill.active > 0);
-      el.querySelector('.cooldown').textContent = skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `冷卻 ${skill.cd.toFixed(1)}s` : '就緒';
+      const el = $(`#skill-${k}`), skill = state[k]; el.classList.toggle('active', skill.active > 0||k==='blue'&&!!recall);
+      el.querySelector('.cooldown').textContent = k==='blue'&&recall?'位移就緒':skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `冷卻 ${skill.cd.toFixed(1)}s` : '就緒';
       el.querySelector('.skill-meter').style.width = `${(skill.active > 0 ? skill.active / 6 : skill.cd > 0 ? 1 - skill.cd / B.skillCooldown : 1) * 100}%`;
       el.querySelector('.skill-meter').style.opacity = skill.active > 0 ? 1 : .35;
-      el.style.setProperty('--charge-angle', ((skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/B.skillCooldown : 1)*360)+'deg');
+      el.style.setProperty('--charge-angle', ((k==='blue'&&recall?1:skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/B.skillCooldown : 1)*360)+'deg');
     });
     const q = $('#skill-purple'), ready = state.ultimateCd <= 0 && !state.ultimate;
     const ultimateAngle=(state.ultimateCd>0?1-state.ultimateCd/B.ultimateCooldown:ready?1:0)*360+'deg';
     q.style.setProperty('--charge-angle',ultimateAngle);$('#touch-purple').style.setProperty('--charge-angle',ultimateAngle);
     q.classList.toggle('ready', ready); q.classList.toggle('locked', !ready && state.ultimateCd <= 0 && !state.ultimate);
-    q.querySelector('.cooldown').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '可釋放' : '就緒';
+    q.querySelector('.cooldown').textContent = state.ultimate ? (state.ultimate.charging?'蓄力 '+Math.round(state.ultimate.power*100)+'%':'融合中') : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '可釋放' : '就緒';
     q.querySelector('.skill-meter').style.width = `${(state.ultimateCd > 0 ? 1 - state.ultimateCd / B.ultimateCooldown : ready ? 1 : 0) * 100}%`;
     ['red', 'blue'].forEach(k => {
       const button = $(`#touch-${k}`), skill = state[k];
-      button.classList.toggle('enchanted', skill.active > 0); button.classList.toggle('cooling', skill.cd > 0 && skill.active <= 0);
-      button.style.setProperty('--charge-angle', ((skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/B.skillCooldown : 1)*360)+'deg');
-      button.querySelector('small').textContent = skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `${skill.cd.toFixed(1)}s` : '就緒';
+      button.classList.toggle('enchanted', skill.active > 0||k==='blue'&&!!recall); button.classList.toggle('cooling', skill.cd > 0 && skill.active <= 0&&!(k==='blue'&&recall));
+      button.style.setProperty('--charge-angle', ((k==='blue'&&recall?1:skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/B.skillCooldown : 1)*360)+'deg');
+      button.querySelector('small').textContent = k==='blue'&&recall?'位移就緒':skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `${skill.cd.toFixed(1)}s` : '就緒';
     });
     $('#touch-purple').classList.toggle('enchanted', ready);
-    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : '就緒';
+    $('#touch-purple').querySelector('small').textContent = state.ultimate ? (state.ultimate.charging?'蓄力 '+Math.round(state.ultimate.power*100)+'%':'融合中') : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : '就緒';
   }
 
   function line(x1, y1, x2, y2, color, width = 1) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
@@ -1032,6 +1096,7 @@
       const progress = Math.min(1, g.t / B.purpleFusionDuration), r = 85 * (1 - progress), a = g.t * (4+progress*4);
       glow(g.x, g.y, 330, '#9052cc', .7);
       drawEnergyCrown(g.x,g.y,175+progress*110,state.time,.65+progress*.35,false);
+      for(const e of state.enemies)if(!e.dead&&e.gravitySource==='fusion:'+g.id){ctx.save();ctx.globalAlpha=.23;ctx.strokeStyle='#b994eb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(e.x,e.y-85);ctx.quadraticCurveTo((e.x+g.x)/2,g.y-70,g.x,g.y);ctx.stroke();ctx.restore();}
       ctx.globalAlpha = .2 + progress * .2; ctx.strokeStyle = '#d9a2ff'; ctx.lineWidth = 1.3;
       ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.arc(g.x, g.y, GROUND_BLAST_RADIUS, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       ctx.globalAlpha = 1;
@@ -1353,7 +1418,7 @@
       for (let i = 1; i < e.trail.length; i++) { ctx.globalAlpha = i / e.trail.length * .5; line(e.trail[i - 1].x, e.trail[i - 1].y, e.trail[i].x, e.trail[i].y, '#ec5679', 4); }
       ctx.restore();
     }
-    drawMeleePulls();
+    drawBlueDashTrails();drawMeleePulls();
     for (const e of state.enemies) if (!e.dead && e.x > cam - 80 && e.x < cam + w + 80) stick(e, true);
     stick(state.player);
     drawEnemyEffects();
@@ -1380,7 +1445,7 @@
       orb(s.x, s.y, s.r, s.type, state.time); ctx.restore();
     }
     drawImpacts();
-    if (state.ultimate) drawFusion(state.ultimate);
+    if (state.ultimate){drawFusion(state.ultimate);drawUltimateCharge(state.ultimate);}
     for (const g of state.groundFusions) drawGroundFusion(g);
     for(const fx of state.ultimateBursts)drawUltimateBurst(fx);
     for (const r of state.rings) { ctx.save(); const progress = 1 - r.life / r.max; ctx.globalAlpha = (1 - progress) * .8; ctx.strokeStyle = r.color; ctx.lineWidth = 2 * (1 - progress) + .5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (.15 + .85 * progress), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
@@ -1626,6 +1691,7 @@
   // Read-only inspection for smoke testing; game state is never modified through this API.
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
     meleeAnimation:{combo:state.player?.comboIndex,sequence:state.meleeSerial,pullTrails:state.pullTrails.length,settle:state.player?.meleeSettle||0},castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
+    charge:state.ultimate?{holding:state.ultimate.charging,time:state.ultimate.chargeTime,multiplier:state.ultimate.power}:null,blueDash:state.player?.blueDash?{time:state.player.blueDash.t,orbId:state.player.blueDash.orbId}:null,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
