@@ -445,7 +445,7 @@
   }
   function damage(e, amount, force, color, label, melee=null) {
     if (e.dead) return;
-    state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65,melee});e.meleeReaction=melee?melee.combo:null;
+    state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65,melee});if(melee)beginEnemyHit(e,melee);else e.hitReaction=null;
     e.hp = Math.max(0, Math.round((e.hp - amount)*100)/100); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
     burst(e.x, e.y - 52, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
@@ -458,7 +458,7 @@
     const direction = fixedDirection || (Math.abs(dx) < 12 ? (e.id % 2 ? -1 : 1) : Math.sign(dx));
     e.vx = direction * strength;
     e.vy = -600 - Math.max(0, -dy / Math.max(1, Math.hypot(dx, dy))) * 280;
-    e.repel = 1.25; e.hit = .7; e.gravityHeld = false; e.windup = 0; e.attacking = 0;
+    e.hitReaction=null;e.repel = 1.25; e.hit = .7; e.gravityHeld = false; e.windup = 0; e.attacking = 0;
     e.trail = [{ x: e.x, y: e.y - 50 }];
   }
   function repulsionWave(x, y, radius) {
@@ -1056,9 +1056,59 @@
     ctx.restore();
   }
 
+  const ENEMY_HIT_REST={head:[0,-61],neck:[0,-50],shoulder:[0,-46],hip:[0,-25],elbow:[12,-40],hand:[23,-37],otherElbow:[-9,-40],otherHand:[-9,-31],backKnee:[-12,-13],backFoot:[-17,0],frontKnee:[13,-13],frontFoot:[20,0]};
+  const ENEMY_HIT_CONTACTS=[
+    {...ENEMY_HIT_REST,head:[-13,-58],neck:[-9,-48],shoulder:[-9,-43],hip:[-2,-23],elbow:[7,-45],hand:[12,-58],otherElbow:[-15,-35],otherHand:[-23,-42],backKnee:[-16,-10],frontKnee:[11,-12]},
+    {...ENEMY_HIT_REST,head:[-9,-65],neck:[-6,-53],shoulder:[-7,-49],hip:[2,-25],elbow:[10,-39],hand:[22,-47],otherElbow:[-22,-43],otherHand:[-28,-57],backKnee:[-13,-12],frontKnee:[17,-10]},
+    {...ENEMY_HIT_REST,head:[-16,-62],neck:[-11,-50],shoulder:[-11,-44],hip:[-3,-21],elbow:[6,-35],hand:[19,-45],otherElbow:[-23,-33],otherHand:[-29,-43],backKnee:[-20,-8],frontKnee:[16,-8]}
+  ];
+  function enemyHitPose(reaction,time=reaction?.time||0){
+    if(!reaction)return {...ENEMY_HIT_REST};
+    const contact=ENEMY_HIT_CONTACTS[reaction.combo],rebound={},strength=reaction.dual?1.12:1;
+    const pressed={};
+    for(const key of Object.keys(ENEMY_HIT_REST)){
+      const rest=ENEMY_HIT_REST[key],hit=contact[key];
+      pressed[key]=key.endsWith('Foot')?[...rest]:[rest[0]+(hit[0]-rest[0])*strength,rest[1]+(hit[1]-rest[1])*strength];
+      rebound[key]=key.endsWith('Foot')?[...rest]:[rest[0]-(hit[0]-rest[0])*.17,rest[1]-(hit[1]-rest[1])*.12];
+    }
+    return blendCast([{...reaction.from,t:0},{...pressed,t:.035},{...pressed,t:.065},{...rebound,t:.17},{...ENEMY_HIT_REST,t:reaction.duration}],time);
+  }
+  function beginEnemyHit(e,melee){
+    const old=e.hitReaction,face=-melee.face;
+    let from=old?enemyHitPose(old):{...ENEMY_HIT_REST};
+    if(old&&old.face!==face){from=Object.fromEntries(Object.entries(from).map(([key,point])=>[key,[-point[0],point[1]]]));}
+    e.hitReaction={combo:melee.combo,dual:melee.dual,face,time:0,duration:.4,chain:old?Math.min(3,old.chain+1):1,from};
+  }
+  function drawEnemyHitActor(p){
+    const reaction=p.hitReaction,pose=enemyHitPose(reaction),held=p.gravityHeld;
+    const color=p.flash>0?mixColor('#a35c59','#bd87af',reaction.dual?.45:0):mixColor('#637e7e','#c3accf',state.storm);
+    ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,(p.grounded?p.y:FLOOR)+4,29,5,0,0,Math.PI*2);ctx.fill();
+    ctx.translate(p.x,p.y);ctx.scale(reaction.face*1.45,1.45);ctx.lineCap='round';ctx.lineJoin='round';
+    const segment=(a,b,width,shade=color)=>line(a[0],a[1],b[0],b[1],shade,width);
+    const air=!p.grounded,backFoot=air?[pose.backFoot[0],held?-14:-13]:pose.backFoot,frontFoot=air?[pose.frontFoot[0],held?-18:p.vy<0?-26:-10]:pose.frontFoot;
+    segment(pose.hip,pose.backKnee,4.4);segment(pose.backKnee,backFoot,4.4);segment(pose.hip,pose.frontKnee,4.7);segment(pose.frontKnee,frontFoot,4.7);
+    segment(pose.hip,pose.shoulder,5.5);segment(pose.shoulder,pose.neck,4.2);
+    segment(pose.shoulder,pose.otherElbow,3.8);segment(pose.otherElbow,pose.otherHand,3.8);segment(pose.shoulder,pose.elbow,4.2);segment(pose.elbow,pose.hand,4.2);
+    circle(...pose.hand,3.2,color);circle(...pose.otherHand,2.8,color);
+    circle(...pose.head,11.5,'#f2f1e7');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(...pose.head,11.5,0,Math.PI*2);ctx.stroke();
+    line(pose.head[0]-7,pose.head[1]-1,pose.head[0]+7,pose.head[1]-1,'#8a9e99',3.1);
+    // Local recoil lines follow the head and shoulder; feet and collision body stay planted.
+    const fade=Math.max(0,1-reaction.time/.16);
+    if(fade>0){ctx.save();ctx.globalAlpha=fade*.65;const n=settings.particles?3:1;for(let i=0;i<n;i++)line(pose.head[0]-19-i*5,pose.head[1]-5+i*9,pose.head[0]-27-i*5,pose.head[1]-7+i*9,reaction.dual?(reaction.combo===1?colors.red:colors.blue):'#748c87',1.4);ctx.restore();}
+    ctx.restore();
+  }
+  function drawEnemyVitals(p){
+    ctx.fillStyle=state.storm>.4?'#352b41':'#c7d4c4';ctx.fillRect(p.x-42,p.y-133,84,5);
+    ctx.fillStyle=p.hp<40?'#d35b47':'#527e71';ctx.fillRect(p.x-42,p.y-133,84*p.hp/p.maxHp,5);
+    ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Beyond Sans", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(state.session==='training'?'HP '+p.hp.toLocaleString():p.hp.toLocaleString()+' / '+p.maxHp.toLocaleString(),p.x,p.y-145);
+    ctx.font=(touchMode?17:12)+'px "Beyond Sans", "Microsoft JhengHei",sans-serif';ctx.fillText((state.session==='training'?'假人 ':'守衛 ')+String(p.id).padStart(2,'0'),p.x,p.y+30);
+  }
+
   function stick(p, enemy = false) {
     if(!enemy&&(state.ultimate||p.castRecovery>0)){drawCastActor(p);return;}
     if(!enemy&&p.action==='strike'&&!p.block&&(p.attack>0||p.meleeSettle>0)){drawMeleeActor(p);return;}
+    if(enemy&&p.hitReaction&&p.repel<=0){drawEnemyHitActor(p);if(!p.gravityHeld)drawEnemyVitals(p);return;}
     const speed=enemy?Math.min(1,Math.abs(p.vx)/235):Math.min(1,Math.abs(p.vx)/B.moveSpeed),air=!p.grounded;
     const phase=state.time*14,step=Math.sin(phase),bounce=air?0:Math.abs(Math.cos(phase))*speed*2;
     const attacking=enemy?p.attacking>0:p.attack>0,duration=enemy?.24:p.action==='cast'?.32:.28;
@@ -1073,7 +1123,6 @@
     const color=enemy?(p.flash>0?'#d85043':p.windup>0?'#b45739':mixColor('#637e7e','#c3accf',state.storm)):mixColor('#223d49','#f0e8ff',state.storm);
     ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,(p.grounded?p.y:FLOOR)+4,29-Math.min(12,Math.abs(FLOOR-p.y)*.035),5,0,0,Math.PI*2);ctx.fill();
     ctx.translate(p.x,p.y-bounce);ctx.scale(p.face*1.45,1.45);
-    if(enemy&&p.hit>0&&p.meleeReaction!==null&&p.meleeReaction!==undefined&&!held)ctx.scale(1.025,1-.035*Math.min(1,p.hit/.3));
     if(enemy&&p.repel>0&&!held)ctx.rotate(Math.sin(p.repel*9)*Math.min(.55,p.repel*.5));
     ctx.translate(0,crouch);ctx.lineCap='round';ctx.lineJoin='round';
     if(!enemy&&p.hurt>0&&Math.floor(p.hurt*18)%2)ctx.globalAlpha=.55;
@@ -1108,13 +1157,7 @@
       if(speed>.5&&!air){ctx.globalAlpha=.25;line(-36,-12,-55,-11,'#668b7e',1.5);line(-34,-7,-45,-6,'#668b7e',1.5);}
     }else if(p.windup>0){ctx.fillStyle='#c85232';ctx.font='bold 25px "Beyond Sans", "Microsoft JhengHei", sans-serif';ctx.textAlign='center';ctx.fillText('!',headX,-89);}
     ctx.restore();
-    if(enemy&&!held){
-      ctx.fillStyle=state.storm>.4?'#352b41':'#c7d4c4';ctx.fillRect(p.x-42,p.y-133,84,5);
-      ctx.fillStyle=p.hp<40?'#d35b47':'#527e71';ctx.fillRect(p.x-42,p.y-133,84*p.hp/p.maxHp,5);
-      ctx.textAlign='center';ctx.fillStyle=mixColor('#456054','#eddaff',state.storm);ctx.font='bold '+(touchMode?18:14)+'px "Beyond Sans", "Microsoft JhengHei", sans-serif';
-      ctx.fillText(state.session==='training'?'HP '+p.hp.toLocaleString():p.hp.toLocaleString()+' / '+p.maxHp.toLocaleString(),p.x,p.y-145);
-      ctx.font=(touchMode?17:12)+'px "Beyond Sans", "Microsoft JhengHei",sans-serif';ctx.fillText((state.session==='training'?'假人 ':'守衛 ')+String(p.id).padStart(2,'0'),p.x,p.y+30);
-    }
+    if(enemy&&!held)drawEnemyVitals(p);
   }
   function drawImpacts() {
     for(const hit of state.impacts){
@@ -1241,7 +1284,7 @@
     if (t > 2.25) { ctx.save(); ctx.globalAlpha = (t - 2.25) * .7; ctx.strokeStyle = colors.purple; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; line(u.x + Math.cos(a) * 55, u.y + Math.sin(a) * 55, u.x + Math.cos(a) * 130, u.y + Math.sin(a) * 130, colors.purple); } ctx.restore(); }
   }
   function makeEnemy(x,y,hp,id) {
-    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
+    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
   }
   function createEnemies(session) {
     const list=session==='training'?Array.from({length:training.count},(_,i)=>[540+i*Math.min(210,2530/Math.max(1,training.count-1)),FLOOR]):settings.dummies?state.map.level.enemies:[];
@@ -1361,6 +1404,7 @@
     const p=state.player;
     for(const e of state.enemies){
       if(e.dead)continue;
+      if(e.hitReaction){e.hitReaction.time+=dt;if(e.hitReaction.time>=e.hitReaction.duration)e.hitReaction=null;}
       e.flash=Math.max(0,e.flash-dt);e.hit=Math.max(0,e.hit-dt);e.attacking=Math.max(0,e.attacking-dt);e.repel=Math.max(0,e.repel-dt);e.portalCd=Math.max(0,e.portalCd-dt);e.pulseHurt=Math.max(0,(e.pulseHurt||0)-dt);
       if(e.gravityHeld){e.windup=0;e.attacking=0;e.blinkTime=0;continue;}
       const active=(state.session==='training'?training.enemyAttack:settings.enemyAttack),dx=p.x-e.x,dy=p.y-e.y,distance=Math.abs(dx);
