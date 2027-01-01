@@ -494,7 +494,7 @@
     }
   }
   function explodeGroundFusion(g) {
-    g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:1.3,kind:'ground'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
+    g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:2.25,kind:'ground',radius:GROUND_BLAST_RADIUS,seed:g.id});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
     let count = 0;
     for (const e of state.enemies) if (!e.dead && Math.hypot(e.x - g.x, e.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
       ultimateEnemyHit(e,B.purpleBlastRatio,0,`${B.purpleBlastRatio*100}% · 爆裂`); count++;
@@ -503,7 +503,7 @@
     for (const object of state.scenery) {
       const closestX = Math.max(object.x - object.w / 2, Math.min(g.x, object.x + object.w / 2));
       const closestY = Math.max(object.y - object.h, Math.min(g.y, object.y));
-      if (Math.hypot(closestX - g.x, closestY - g.y) <= GROUND_BLAST_RADIUS) destroyScenery(object, Math.sign(object.x - g.x) || 1);
+      if (Math.hypot(closestX - g.x, closestY - g.y) <= GROUND_BLAST_RADIUS) destroyScenery(object, Math.sign(object.x - g.x) || 1,g.x);
     }
     const p = state.player;
     let selfDamage = 0;
@@ -514,7 +514,8 @@
     }
     state.lastGroundBlast = { x: g.x, y: g.y, radius: GROUND_BLAST_RADIUS, selfDamage, kills: count };
     const groundReach = Math.sqrt(Math.max(0, GROUND_BLAST_RADIUS ** 2 - (FLOOR - g.y) ** 2));
-    for (let x = Math.max(0, g.x - groundReach); x <= Math.min(WORLD, g.x + groundReach); x += 40) state.scars.push({ x, w: 38 + Math.random() * 25, seed: state.scars.length });
+    if(groundReach>0)for (let x = Math.max(0, g.x - groundReach); x <= Math.min(WORLD, g.x + groundReach); x += 40) state.scars.push({ x, w: 38 + Math.random() * 25, seed: state.scars.length });
+    if(groundReach>0)state.scars.push({kind:'blast',x:g.x,w:groundReach*2,seed:g.id});
     if (state.scars.length > 240) state.scars.splice(0, state.scars.length - 240);
     burst(g.x, g.y, '#ca8bff', 110, 1050); ring(g.x, g.y, '#d4a5ff', GROUND_BLAST_RADIUS, 1.25);
     ring(g.x, g.y, '#ffbadf', GROUND_BLAST_RADIUS * .78, .9); shake(36); state.flash = .28; state.aftermath = 5; sfx('ultimate');
@@ -551,17 +552,18 @@
     const t = length ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length)) : 0;
     return Math.hypot(px - ax - dx * t, py - ay - dy * t);
   }
-  function destroyScenery(object, direction) {
+  function destroyScenery(object, direction,blastX=null) {
     if (object.destroyed) return;
     object.destroyed = true; state.destroyed++;
+    const violent=Number.isFinite(blastX);if(violent)object.collapse={t:0,life:.9,delay:Math.min(.18,Math.abs(object.x-blastX)/GROUND_BLAST_RADIUS*.18),direction};
     ring(object.x, object.y - object.h * .45, '#b583f2', object.w + 75, .65);
     burst(object.x, object.y - object.h * .4, '#a67bcd', 30, 320);
-    const amount = settings.particles ? 16 : 5;
+    const amount = settings.particles ? (violent?(touchMode?18:22):16) : (violent?6:5);
     for (let i = 0; i < amount; i++) {
-      if (state.debris.length > 220) break;
+      if (state.debris.length >= 220) break;
       state.debris.push({ x: object.x + (Math.random() - .5) * object.w, y: object.y - Math.random() * object.h,
-        vx: direction * (100 + Math.random() * 400), vy: -80 - Math.random() * 340,
-        w: 5 + Math.random() * 19, h: 5 + Math.random() * 24, angle: Math.random() * 6,
+        vx: direction * ((violent?240:100) + Math.random() * (violent?580:400)), vy: -(violent?180:80) - Math.random() * (violent?450:340),
+        w: 5 + Math.random() * (violent&&i<4?34:19), h: 5 + Math.random() * (violent&&i<4?48:24), angle: Math.random() * 6,
         spin: (Math.random() - .5) * 10, life: 4, color: i % 3 === 0 ? '#b18ada' : '#8d809f' });
     }
   }
@@ -702,6 +704,7 @@
     checkStage(dt);
   }
   function updateFX(dt) {
+    for(const object of state.scenery)if(object.collapse){object.collapse.t+=dt;if(object.collapse.t>=object.collapse.life+object.collapse.delay)delete object.collapse;}
     for(const fx of state.pullTrails)fx.life-=dt;state.pullTrails=state.pullTrails.filter(fx=>fx.life>0);
     for(const fx of state.ultimateBursts)fx.t+=dt;state.ultimateBursts=state.ultimateBursts.filter(fx=>fx.t<fx.life);
     state.shake *= Math.exp(-9 * dt);
@@ -801,6 +804,7 @@
       if (settings.shake && storm > .15 && (state.ultimate || state.projectiles.some(s => s.type === 'purple'))) ctx.translate(Math.sin(state.time * 39 + o.seed) * storm * 2, Math.cos(state.time * 35 + o.seed) * storm);
       ctx.fillStyle = body; ctx.strokeStyle = edge; ctx.lineWidth = 1.2;
       if (o.destroyed) {
+        drawSceneryCollapse(o,body,edge);
         for (let j = 0; j < 6; j++) {
           const x = -o.w / 2 + j * o.w / 6, h = 9 + (Math.sin(j * 8 + o.seed) + 1) * 12;
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 5, -h); ctx.lineTo(x + o.w / 8, -h * .6); ctx.lineTo(x + o.w / 6, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -918,7 +922,91 @@
     ctx.restore();drawEnergyCrown(s.x,s.y,s.r*1.8,t,1);
     ctx.save();ctx.globalAlpha=.8;line(s.x-face*s.r*.65,s.y,s.x+face*s.r*1.3,s.y,'#fff4dc',2);ctx.restore();
   }
+  function groundBlastEnvelope(time,radius=GROUND_BLAST_RADIUS){
+    const t=Math.max(0,time);
+    return {front:radius*(1-Math.exp(-7.5*t)),light:Math.max(0,1-t/.24),volume:(1-Math.exp(-22*t))*Math.exp(-3.5*t),plume:(1-Math.exp(-14*t))*Math.exp(-2.5*t),dust:(1-Math.exp(-9*Math.max(0,t-.1)))*Math.max(0,1-t/2.25),fade:Math.max(0,1-t/2.25)};
+  }
+  function drawGroundBlast(fx){
+    const t=fx.t,radius=fx.radius||GROUND_BLAST_RADIUS,env=groundBlastEnvelope(t,radius),seed=fx.seed||0;
+    const footprint=Math.sqrt(Math.max(0,radius*radius-(FLOOR-fx.y)**2));
+    ctx.save();ctx.translate(fx.x,fx.y);ctx.lineCap='round';ctx.lineJoin='round';
+    // All fronts and fragments travel outward. This layer has no game-state effects.
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    glow(0,0,70+env.front*.6,'#9143ef',env.fade*.7);
+    const columnHeight=130+(1-Math.exp(-10*t))*radius*.95,columnWidth=12+env.plume*150;
+    if(env.plume>.01){
+      const beam=ctx.createLinearGradient(0,-columnHeight,0,90);beam.addColorStop(0,'#b66bff00');beam.addColorStop(.58,'#a861ff38');beam.addColorStop(.88,'#e6caffbd');beam.addColorStop(1,'#fff5e400');
+      ctx.globalAlpha=env.plume*.85;ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(-columnWidth*.2,-columnHeight);ctx.lineTo(columnWidth*.25,-columnHeight*.92);ctx.lineTo(columnWidth,30);ctx.lineTo(-columnWidth,35);ctx.closePath();ctx.fill();
+    }
+    if(env.volume>.01){
+      const size=45+radius*.46*(1-Math.exp(-9*t)),rise=-size*.18,cloud=ctx.createRadialGradient(0,rise,5,0,rise,size);
+      cloud.addColorStop(0,'#fff8eb');cloud.addColorStop(.22,'#f4dbff');cloud.addColorStop(.65,'#b16affad');cloud.addColorStop(1,'#7e42bf00');
+      ctx.globalAlpha=env.volume*.95;ctx.fillStyle=cloud;ctx.beginPath();
+      const lobes=settings.particles?24:14,point=i=>{const a=i/lobes*Math.PI*2,r=size*(.93+Math.sin(i*2.4+seed)*.07);return [Math.cos(a)*r,rise+Math.sin(a)*r*.82];};
+      const first=point(0),last=point(lobes-1);ctx.moveTo((first[0]+last[0])/2,(first[1]+last[1])/2);
+      for(let i=0;i<lobes;i++){const p=point(i),next=point((i+1)%lobes);ctx.quadraticCurveTo(p[0],p[1],(p[0]+next[0])/2,(p[1]+next[1])/2);}ctx.closePath();ctx.fill();
+    }
+    const waves=settings.particles?(touchMode?4:6):3;
+    for(let i=0;i<waves;i++){
+      const age=t-i*.055;if(age<0)continue;const q=Math.min(1,age/.62),r=Math.max(1,radius*(1-Math.exp(-7.5*age))*(1-i*.027)),fade=(1-q)*.78;
+      ctx.globalAlpha=fade;ctx.strokeStyle=i%2?'#dfb3ff':'#ffeddd';ctx.lineWidth=(1-q)*(i===0?18:9)+1;
+      ctx.beginPath();ctx.ellipse(0,0,r,r*(.75+i*.035),i*.12,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=fade*.42;ctx.strokeStyle='#a657ff';ctx.lineWidth=(1-q)*27+1;ctx.stroke();
+    }
+    const rays=settings.particles?(touchMode?20:32):9;
+    for(let i=0;i<rays;i++){
+      const angle=i/rays*Math.PI*2+Math.sin(seed+i*5)*.055,travel=env.front*(.65+(i%4)*.085),length=(70+i%3*28)*Math.max(0,1-t/.85);
+      ctx.globalAlpha=Math.max(0,1-t/.95)*(i%4===0?.9:.45);
+      line(Math.cos(angle)*travel,Math.sin(angle)*travel*.8,Math.cos(angle)*(travel+length),Math.sin(angle)*(travel+length)*.8,i%4===0?'#fff0c9':i%2?'#dd9fff':'#9d96ff',i%4===0?3.5:1.7);
+    }
+    if(env.light>0){
+      glow(0,0,100+(1-env.light)*260,'#fff2df',env.light*.95);ctx.globalAlpha=env.light*.9;
+      circle(0,0,28+(1-env.light)*105,'#fff9ee');
+      line(-env.front*.8,0,env.front*.8,0,'#fff6db',7*env.light+.5);
+    }
+    ctx.restore();
+    // Ash rolls away along the ground rather than converging on the sphere.
+    if(footprint>0&&env.dust>.001){
+      const lobes=settings.particles?(touchMode?10:16):6,groundY=FLOOR-fx.y;
+      for(let i=0;i<lobes;i++){
+        const side=i%2?1:-1,q=(Math.floor(i/2)+1)/(lobes/2),x=side*footprint*(.12+q*.78)*(1-Math.exp(-4*t));
+        const puff=12+(1-Math.exp(-3*t))*(24+q*38),y=groundY-puff*.2-Math.sin(i*3+seed)*7;
+        ctx.globalAlpha=env.dust*(.52-q*.14);ctx.fillStyle=i%3===0?'#cba4d9':i%2?'#746071':'#b49aaf';ctx.beginPath();ctx.ellipse(x,y,puff*(1.3+q*.5),puff*.7,-side*.12,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=env.dust*.6;ctx.strokeStyle='#e6baff';ctx.lineWidth=4*(1-t/2.25)+1;ctx.beginPath();ctx.ellipse(0,groundY,Math.max(1,footprint*(1-Math.exp(-6*t))),18+env.front*.025,0,0,Math.PI*2);ctx.stroke();
+    }
+    const fragments=settings.particles?(touchMode?14:22):5;
+    for(let i=0;i<fragments;i++){
+      const angle=i/fragments*Math.PI*2+seed*.7,speed=130+(i%5)*67,distance=35+speed*t;
+      const x=Math.cos(angle)*distance,y=Math.sin(angle)*distance*.55-140*t+170*t*t,size=3+i%4*2;
+      ctx.save();ctx.globalAlpha=env.fade*.85;ctx.translate(x,y);ctx.rotate(angle+t*(i%2?2:-2));ctx.fillStyle=i%4===0?'#f2dcc5':i%2?'#8b6e9b':'#b397c5';ctx.beginPath();ctx.moveTo(-size,-size);ctx.lineTo(size*.8,-size*.55);ctx.lineTo(size,size*.6);ctx.lineTo(-size*.45,size);ctx.closePath();ctx.fill();ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawBlastScar(scar){
+    const half=scar.w/2;
+    ctx.save();ctx.globalAlpha=.68;ctx.fillStyle='#302234';ctx.beginPath();ctx.ellipse(scar.x,FLOOR+8,half,19,0,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.5;ctx.strokeStyle='#8b5a9d';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(scar.x,FLOOR+8,half*.94,17,0,0,Math.PI*2);ctx.stroke();
+    const n=settings.particles?14:8;
+    for(let i=0;i<n;i++){
+      const x=scar.x-half*.9+i/(n-1)*half*1.8,lean=Math.sin(i*5+scar.seed)*22,depth=14+(i%4)*8;
+      ctx.globalAlpha=.8;ctx.strokeStyle='#352139';ctx.lineWidth=i%3===0?4:2;ctx.beginPath();ctx.moveTo(x,FLOOR+2);ctx.lineTo(x+lean*.4,FLOOR+depth*.4);ctx.lineTo(x-lean*.3,FLOOR+depth*.7);ctx.lineTo(x+lean,FLOOR+depth);ctx.stroke();
+      line(x+lean*.4,FLOOR+depth*.4,x+lean+13,FLOOR+depth*.55,'#674078',1.5);
+    }
+    ctx.restore();
+  }
+  function drawSceneryCollapse(object,body,edge){
+    const fx=object.collapse;if(!fx)return;
+    const q=Math.max(0,Math.min(1,(fx.t-fx.delay)/fx.life));if(q>=1)return;
+    ctx.save();ctx.globalAlpha=.9*(1-q);ctx.transform(1,0,fx.direction*q*.19,1,fx.direction*q*26,q*object.h*.45);
+    const h=object.h*(1-q*.28);ctx.fillStyle=body;ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.fillRect(-object.w/2,-h,object.w,h);ctx.strokeRect(-object.w/2,-h,object.w,h);
+    ctx.strokeStyle='#e7b5ed';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-object.w*.35,-h*.75);ctx.lineTo(object.w*.1,-h*.55);ctx.lineTo(-object.w*.12,-h*.35);ctx.lineTo(object.w*.4,-h*.13);ctx.stroke();
+    ctx.fillStyle='#decae3';for(let row=0;row<3;row++)for(let col=0;col<3;col++){ctx.globalAlpha=.3*(1-q);ctx.fillRect(-object.w*.35+col*object.w*.28,-h*.85+row*h*.25,8,11);}
+    ctx.restore();
+  }
+
   function drawUltimateBurst(fx) {
+    if(fx.kind==='ground'){drawGroundBlast(fx);return;}
     const p=Math.min(1,fx.t/fx.life),fade=Math.pow(1-p,1.5),reach=(fx.kind==='ground'?760:420)*Math.sqrt(p),count=settings.particles?(touchMode?18:28):8;
     ctx.save();ctx.translate(fx.x,fx.y);ctx.globalCompositeOperation='lighter';
     glow(0,0,Math.max(10,reach*.9),'#b767fa',fade*.75);
@@ -952,24 +1040,6 @@
       if (progress > .35) orb(g.x, g.y, 15 + progress * 38, 'purple', state.time * 2);
       ctx.textAlign = 'center'; ctx.fillStyle = '#f0dcff'; ctx.font = 'bold 18px "Beyond Sans", "Microsoft JhengHei",sans-serif';
       ctx.fillText(`芷 · 融合 ${(Math.max(0,B.purpleFusionDuration - g.t)).toFixed(1)}s`, g.x, g.y - 145);
-    } else {
-      const progress = Math.min(1, 1 - g.life / 1.6);
-      glow(g.x, g.y, 620, '#b16cf5', (1 - progress) * .95);
-      ctx.globalAlpha = (1 - progress) * .12;
-      circle(g.x, g.y, GROUND_BLAST_RADIUS * Math.min(1, progress * 4 + .15), '#ca8bff');
-      for (let i = 0; i < 6; i++) {
-        const phase = Math.max(0, Math.min(1, progress * 1.5 - i * .065));
-        ctx.globalAlpha = (1 - phase) * .65 * (1 - progress);
-        ctx.strokeStyle = i % 2 ? '#efa9df' : '#cfa4ff'; ctx.lineWidth = 2 + (1 - progress) * 3;
-        ctx.beginPath(); ctx.ellipse(g.x, g.y, Math.max(1, GROUND_BLAST_RADIUS * Math.sqrt(phase)), Math.max(1, GROUND_BLAST_RADIUS * Math.sqrt(phase) * (.8 + i * .05)), i * .5, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.globalAlpha = (1 - progress) * .8;
-      for (let i = 0; i < 32; i++) {
-        const a = i / 32 * Math.PI * 2 + g.id;
-        line(g.x + Math.cos(a) * 40, g.y + Math.sin(a) * 40, g.x + Math.cos(a) * GROUND_BLAST_RADIUS * Math.min(1, progress * 3 + .25), g.y + Math.sin(a) * GROUND_BLAST_RADIUS * Math.min(1, progress * 3 + .25), '#dfb1ff', 1.5);
-      }
-      ctx.globalAlpha = 1 - progress;
-      orb(g.x, g.y, Math.max(4, 105 * (1 - progress)), 'purple', state.time * 2);
     }
     ctx.restore();
   }
@@ -1259,7 +1329,8 @@
     drawScenery(cam, w);
     drawTerrain(cam,w);
     for (const scar of state.scars) {
-      if (scar.x < cam - 100 || scar.x > cam + w + 100) continue;
+      if (scar.x+scar.w/2 < cam - 100 || scar.x-scar.w/2 > cam + w + 100) continue;
+      if(scar.kind==='blast'){drawBlastScar(scar);continue;}
       const color = mixColor('#9b7baf', '#b47ee4', storm);
       line(scar.x - scar.w * .5, FLOOR, scar.x + scar.w * .5, FLOOR + 2, color, 3);
       line(scar.x, FLOOR + 1, scar.x + Math.sin(scar.seed * 4) * 18, FLOOR + 15 + scar.seed % 4 * 7, color, 1.5);
