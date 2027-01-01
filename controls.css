@@ -4,16 +4,14 @@
 .ability-face{position:relative;display:grid;place-items:center;width:68px;height:68px;border:2px solid color-mix(in srgb,var(--accent) 65%,#526158);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fffef7,color-mix(in srgb,var(--accent) 12%,#f8f9ee));color:var(--accent);box-shadow:0 5px 12px #27443618;isolation:isolate}
 .ability-face:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--accent) var(--charge-angle,360deg),#bec9bf 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);pointer-events:none}
 .ability-face .ability-icon{position:relative;z-index:1}
-.game-bottom{left:auto;right:max(26px,env(safe-area-inset-right));bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:17px;width:438px;filter:none;pointer-events:none}
-.game-bottom .skill-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:100%;align-items:end}
-.game-bottom .skill,.game-bottom .skill.purple{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;width:auto;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;opacity:1;pointer-events:auto}
-.game-bottom .skill:hover .ability-face{box-shadow:0 0 0 3px #fff7db,0 5px 18px #28473e35}
-.game-bottom .skill:active{transform:translateY(2px)}
+.game-bottom{left:auto;right:max(26px,env(safe-area-inset-right));bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:17px;width:320px;filter:none;pointer-events:none}
+.game-bottom .skill-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;width:100%;align-items:end;pointer-events:auto}
+.game-bottom .skill,.game-bottom .skill.purple{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;width:auto;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;opacity:1;pointer-events:none;cursor:default;user-select:none}
 .game-bottom .skill>div.skill-copy{display:flex;flex-direction:column;gap:0;align-items:center}
 .game-bottom .skill-copy strong{font-size:17px;font-weight:750;line-height:1.2;letter-spacing:1px;color:#29463e}
 .game-bottom .skill-copy>span,.game-bottom .skill-meter{display:none}
 .game-bottom .skill .cooldown{position:static;font-size:12px;color:#4e6b5a;line-height:1.2;font-weight:650;min-height:15px;white-space:nowrap}
-.game-bottom .skill .ability-face kbd{position:absolute;z-index:2;top:-5px;right:-6px;min-width:22px;height:22px;display:grid;place-items:center;border:2px solid #fff9eb;border-radius:7px;background:#2c4846;color:#fff9eb;font-size:12px;font-weight:750;line-height:1;letter-spacing:0}
+.game-bottom .skill .ability-face kbd{position:absolute;z-index:2;top:-5px;right:-6px;min-width:26px;padding:0 5px;height:24px;display:grid;place-items:center;border:2px solid #fff9eb;border-radius:7px;background:#2c4846;color:#fff9eb;font-size:12px;font-weight:750;line-height:1;letter-spacing:0}
 .game-bottom .basic-controls{display:flex;justify-content:flex-end;gap:20px;min-width:0;color:#38584c;font-size:12px;background:#fffdf1dc;padding:7px 12px;border:1px solid #a2b6a35c;border-radius:7px;line-height:1.4;pointer-events:none}
 .game-bottom .basic-controls>span{white-space:nowrap}.game-bottom .basic-controls kbd{font-size:11px;border:0;padding:0;margin-right:4px;background:none;color:#365746;font-weight:750}
 .game-bottom .help-button{position:absolute;right:calc(100% + 18px);bottom:8px;pointer-events:auto}

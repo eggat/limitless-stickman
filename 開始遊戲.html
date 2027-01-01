@@ -7,14 +7,14 @@
   <link rel="preload" href="beyond-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="beyond-brush.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="beyond-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0.8.8">
-  <link rel="stylesheet" href="controls.css?v=0.8.8">
-  <link rel="stylesheet" href="type.css?v=0.8.8">
+  <link rel="stylesheet" href="style.css?v=0.8.9">
+  <link rel="stylesheet" href="controls.css?v=0.8.9">
+  <link rel="stylesheet" href="type.css?v=0.8.9">
 </head>
 <body>
 <main id="app">
   <section id="home" class="screen title-screen hub">
-    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8.8</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
+    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8.9</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
     <div class="hub-layout">
       <div class="hub-copy"><p class="hub-eyebrow"><span></span> 你的招式，你的闖關方式</p><h1>越界<span>BEYOND THE LIMIT</span></h1><p class="hub-description">選擇角色，踏上試煉。<br>在每一場交鋒裡，打出自己的節奏。</p>
         <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 晨光城門</small></span><b>→</b></button>
@@ -54,9 +54,10 @@
 <symbol id="icon-purple" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="32" cy="32" rx="27" ry="12" transform="rotate(-35 32 32)"/><ellipse cx="32" cy="32" rx="27" ry="12" transform="rotate(35 32 32)"/></g><path d="m32 14 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#fff5e2"/></symbol>
 </defs></svg>
     <div class="game-bottom">
-      <div class="skill-bar" aria-label="普通攻擊與技能 1、2、3">
-        <button id="desktop-basic" class="skill normal"><span class="ability-face basic-face"><svg class="ability-icon attack-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-attack"/></svg><svg class="ability-icon block-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-block"/></svg><span class="basic-divider"></span></span><div class="skill-copy"><strong>普通</strong></div><b class="cooldown">普攻／格擋</b></button>
-        <button class="skill red" id="skill-red"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-red"/></svg><kbd>1</kbd></span><div class="skill-copy"><strong>赫</strong></div><b class="cooldown">就緒</b><div class="skill-meter"></div></button><button class="skill blue" id="skill-blue"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-blue"/></svg><kbd>2</kbd></span><div class="skill-copy"><strong>蒼</strong></div><b class="cooldown">就緒</b><div class="skill-meter"></div></button><button class="skill purple" id="skill-purple"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-purple"/></svg><kbd>3</kbd></span><div class="skill-copy"><strong>芷</strong></div><b class="cooldown">未共鳴</b><div class="skill-meter"></div></button>
+      <div class="skill-bar" aria-label="電腦技能狀態：E 赫、Shift 蒼、Q 芷">
+        <div class="skill red" id="skill-red"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-red"/></svg><kbd>E</kbd></span><div class="skill-copy"><strong>赫</strong></div><b class="cooldown">就緒</b><div class="skill-meter"></div></div>
+        <div class="skill blue" id="skill-blue"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-blue"/></svg><kbd>Shift</kbd></span><div class="skill-copy"><strong>蒼</strong></div><b class="cooldown">就緒</b><div class="skill-meter"></div></div>
+        <div class="skill purple" id="skill-purple"><span class="ability-face"><svg class="ability-icon" aria-hidden="true" viewBox="0 0 64 64"><use href="#icon-purple"/></svg><kbd>Q</kbd></span><div class="skill-copy"><strong>芷</strong></div><b class="cooldown">未共鳴</b><div class="skill-meter"></div></div>
       </div>
     </div>
     <div id="touch-controls" class="touch-controls hidden" aria-label="手機觸控操作">
@@ -82,8 +83,8 @@
     </div>
   </section>
 </main>
-<script src="campaign.js?v=0.8.8"></script>
-<script src="game.js?v=0.8.8"></script>
+<script src="campaign.js?v=0.8.9"></script>
+<script src="game.js?v=0.8.9"></script>
 </body></html>
 
 
