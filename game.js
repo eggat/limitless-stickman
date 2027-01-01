@@ -23,7 +23,7 @@
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-    touchAttacking: false, touchBlocking: false, impacts: [], ultimateBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
+    touchAttacking: false, touchBlocking: false, pullTrails: [], meleeSerial:0, impacts: [], ultimateBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
@@ -182,9 +182,9 @@
     session = session === 'training' ? 'training' : 'stage';
     state.session=session;state.stageId=selectedStage;state.enemyId=0;state.map=window.BeyondCampaign.build(selectedStage,session==='training');END=state.map.end;WORLD=state.map.world;
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
-      hostiles: [], impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
+      hostiles: [], pullTrails: [], meleeSerial:0, impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
@@ -350,31 +350,32 @@
     burst(state.player.x, state.player.y - 66, colors[type], 20, 180);
     floatText(state.player.x, state.player.y - 145, type === 'red' ? '赫' : '蒼', colors[type]); sfx('charge');
   }
-  function attack() {
-    if (state.attackCd > 0) return;
+  function attack(carry=0) {
+    if (state.attackCd > 1e-7) return;
     const p = state.player, red = state.red.active > 0, blue = state.blue.active > 0;
     p.comboIndex = p.comboTimer > 0 ? (p.comboIndex + 1) % 3 : 0; p.comboTimer = 1.15; p.action = 'strike';
-    state.attackCd = B.attackCooldown; p.attack = .28; p.block = false; sfx('punch');
-    state.slashes.push({ x: p.x + p.face * 43, y: p.y - 58, face: p.face, life: .22, max: .22, color: red && blue ? colors.purple : red ? colors.red : blue ? colors.blue : '#557b70', combo:p.comboIndex, big: red || blue });
+    const carried=Math.max(0,Math.min(.035,carry));state.attackCd = B.attackCooldown-carried;p.attack=.28-carried;p.meleeSettle=.12;p.strikeRed=red;p.strikeBlue=blue;state.meleeSerial++;p.block=false;sfx('punch');
+    state.slashes.push({ x: p.x + p.face * 43, y: p.y - 58, face: p.face, life: .22, max: .22, color: red && blue ? colors.purple : red ? colors.red : blue ? colors.blue : '#557b70', combo:p.comboIndex, dual:red&&blue, blue, red, big: red || blue });
     let hits = 0;
     const attackDamage=red?(blue?B.dualMelee:B.redMelee):blue?B.blueMelee:p.comboIndex===2?B.finisherDamage:B.normalDamage;
     for (const e of state.enemies) {
       if (e.dead) continue;
       const dx = (e.x - p.x) * p.face, dy = Math.abs(e.y - p.y);
       if (dx > -22 && dx < (blue ? 520 : 102) && dy < (blue ? 150 : 83)) {
+        const fromX=e.x,fromY=e.y-50;
         if (blue && dx > 95) {
           const old = e.x; e.x = p.x + p.face * 66; e.y = p.y;e.support=-1;e.grounded=p.grounded;
-          for (let i = 0; i < 12; i++) burst(old + (e.x - old) * i / 12, e.y - 50, colors.blue, 2, 35);
+          for (let i = 0; i < (settings.particles?8:3); i++) burst(old + (e.x - old) * i / 8, e.y - 50, colors.blue, 1, 30);
           ring(p.x + p.face * 66, p.y - 38, colors.blue, 50, .3);
         }
         // Attraction cancels old launch momentum so the next close strike can connect.
-        if(blue){e.vx=0;e.vy=0;e.repel=0;e.trail=[];}
-        damage(e, attackDamage, red ? 0 : p.face * 95, red ? colors.red : blue ? colors.blue : colors.mint);
+        if(blue){e.vx=0;e.vy=0;e.repel=0;e.trail=[];state.pullTrails.push({fromX,fromY,toX:e.x,toY:e.y-50,dual:red,life:.24,max:.24});if(state.pullTrails.length>24)state.pullTrails.shift();}
+        damage(e, attackDamage, red ? 0 : p.face * 95, red&&blue?(p.comboIndex===0?colors.blue:p.comboIndex===1?colors.red:colors.purple):red?colors.red:blue?colors.blue:colors.mint,undefined,{combo:p.comboIndex,dual:red&&blue,blue,red,face:p.face});
         hits++;
       }
     }
     meleeTargets(red,blue,attackDamage);
-    if (hits) { shake(red ? 8 : 3); sfx('hit'); }
+    if (hits) { shake(red ? (p.comboIndex===2?8:4) : 3); sfx('hit'); }
   }
   function secondary() {
     const p = state.player, types = ['red', 'blue'].filter(k => state[k].active > 0);
@@ -436,15 +437,15 @@
     if (state.ultimateCd > 0) return;
     if (state.red.active <= 0 || state.blue.active <= 0) return;
     const p = state.player;
-    const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.crouch=false;
+    const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.meleeSettle=0;p.crouch=false;
     state.red.active = 0; state.blue.active = 0; state.red.cd = skillCooldown(); state.blue.cd = skillCooldown();
     state.ultimateCd = state.session === 'training' && training.freeCooldown ? 0 : B.ultimateCooldown; p.vx = 0; p.block = false; state.mouseRight = false;
     state.aftermath = 5;
     $('#cinema').classList.remove('hidden'); sfx('ultimate');
   }
-  function damage(e, amount, force, color, label) {
+  function damage(e, amount, force, color, label, melee=null) {
     if (e.dead) return;
-    state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65});
+    state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65,melee});e.meleeReaction=melee?melee.combo:null;
     e.hp = Math.max(0, Math.round((e.hp - amount)*100)/100); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
     burst(e.x, e.y - 52, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
@@ -676,13 +677,15 @@
         if (remaining <= 0) skill.cd = Math.max(0, skillCooldown() + remaining);
       } else skill.cd = Math.max(0, skill.cd - dt);
     }
+    const attackCarry=Math.max(0,dt-state.attackCd);
     state.ultimateCd = Math.max(0, state.ultimateCd - dt); state.attackCd = Math.max(0, state.attackCd - dt); state.shootCd = Math.max(0, state.shootCd - dt);
     updateStage(dt);
     if(state.mode!=='play')return;
     p.castRecovery=Math.max(0,(p.castRecovery||0)-dt);p.fusionGesture=Math.max(0,(p.fusionGesture||0)-dt);
     p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
+    if(p.attack<=0)p.meleeSettle=Math.max(0,(p.meleeSettle||0)-dt);
     if (state.mouseRight) secondary(); else p.block = state.touchBlocking;
-    if (state.touchAttacking && !p.block) attack();
+    if (state.touchAttacking && !p.block) attack(attackCarry);
     const keyboardMove = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     const move = keyboardMove || joystick.x;
     if(move||p.attack>0||p.block)p.castRecovery=0;
@@ -706,6 +709,7 @@
     checkStage(dt);
   }
   function updateFX(dt) {
+    for(const fx of state.pullTrails)fx.life-=dt;state.pullTrails=state.pullTrails.filter(fx=>fx.life>0);
     for(const fx of state.ultimateBursts)fx.t+=dt;state.ultimateBursts=state.ultimateBursts.filter(fx=>fx.t<fx.life);
     state.shake *= Math.exp(-9 * dt);
     for (const hit of state.impacts) hit.life -= dt; state.impacts = state.impacts.filter(hit=>hit.life>0);
@@ -985,8 +989,76 @@
     const jx=midX-dy/d*h,jy=midY+dx/d*h;
     line(ax,ay,jx,jy,color,width);line(jx,jy,bx,by,color,width);
   }
+  const MELEE_READY={head:[0,-62],neck:[0,-51],shoulder:[0,-47],hip:[-2,-25],elbow:[12,-43],hand:[24,-49],otherElbow:[-1,-39],otherHand:[11,-53],backKnee:[-15,-12],backFoot:[-23,0],frontKnee:[15,-13],frontFoot:[25,0]};
+  const MELEE_CONTACTS=[
+    {...MELEE_READY,head:[5,-63],neck:[6,-52],shoulder:[7,-47],hip:[0,-25],elbow:[30,-47],hand:[53,-48],otherElbow:[1,-37],otherHand:[16,-54]},
+    {...MELEE_READY,head:[8,-61],neck:[9,-50],shoulder:[10,-46],hip:[3,-24],hand:[20,-56],elbow:[12,-44],otherElbow:[29,-42],otherHand:[55,-48],backFoot:[-27,0],frontFoot:[27,0]},
+    {...MELEE_READY,head:[6,-60],neck:[7,-49],shoulder:[7,-44],hip:[0,-22],elbow:[27,-34],hand:[49,-64],otherElbow:[10,-36],otherHand:[23,-52],backKnee:[-18,-10],backFoot:[-29,0],frontKnee:[19,-10],frontFoot:[28,0]}
+  ];
+  const MELEE_IDLE={head:[0,-61],neck:[0,-50],shoulder:[0,-46],hip:[0,-25],elbow:[10,-40],hand:[23,-37],otherElbow:[-8,-41],otherHand:[-9,-31],backKnee:[-12,-13],backFoot:[-17,0],frontKnee:[13,-13],frontFoot:[20,0]};
+  const MELEE_MOTIONS=MELEE_CONTACTS.map((contact,i)=>[{...MELEE_READY,t:0},{...contact,t:i===2?.10:.07},{...contact,t:i===2?.15:.11},{...MELEE_READY,t:.28}]);
+  function meleePose(combo,elapsed,dual=false,settling=false){
+    const index=((combo%3)+3)%3;
+    const pose=settling?blendCast([{...MELEE_READY,t:0},{...MELEE_IDLE,t:.12}],elapsed):blendCast(MELEE_MOTIONS[index],elapsed);
+    if(dual&&index===2&&!settling){const strength=Math.sin(Math.min(1,elapsed/.28)*Math.PI);pose.otherHand=[pose.otherHand[0]+strength*20,pose.otherHand[1]+strength*7];pose.otherElbow=[pose.otherElbow[0]+strength*6,pose.otherElbow[1]];}
+    return pose;
+  }
+  function drawMeleeActor(p){
+    const settling=p.attack<=0,elapsed=settling?.12-p.meleeSettle:.28-p.attack,dual=p.strikeRed&&p.strikeBlue;
+    const pose=meleePose(p.comboIndex,elapsed,dual,settling),speed=Math.min(1,Math.abs(p.vx)/B.moveSpeed),phase=state.time*14;
+    if(p.crouch&&p.grounded){for(const key of ['head','neck','shoulder','hip','elbow','hand','otherElbow','otherHand'])pose[key][1]+=10;pose.backKnee[1]+=5;pose.frontKnee[1]+=5;}
+    const color=mixColor('#223d49','#f0e8ff',state.storm),face=p.face;
+    const segment=(a,b,width,shade=color)=>line(a[0],a[1],b[0],b[1],shade,width);
+    ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,p.grounded?p.y+4:FLOOR+4,31,5,0,0,Math.PI*2);ctx.fill();
+    ctx.translate(p.x,p.y);ctx.scale(face*1.45,1.45);ctx.lineCap='round';ctx.lineJoin='round';
+    if(p.hurt>0&&Math.floor(p.hurt*18)%2)ctx.globalAlpha=.55;
+    const bf=[pose.backFoot[0]-Math.sin(phase)*13*speed,p.grounded?Math.min(0,Math.cos(phase))*8*speed:-14],ff=[pose.frontFoot[0]+Math.sin(phase)*13*speed,p.grounded?Math.min(0,-Math.cos(phase))*8*speed:-16];
+    segment(pose.hip,pose.backKnee,4.4);segment(pose.backKnee,bf,4.4);segment(pose.hip,pose.frontKnee,4.7);segment(pose.frontKnee,ff,4.7);segment(pose.hip,pose.shoulder,5.4);segment(pose.shoulder,pose.neck,4.4);
+    if(dual&&!settling){
+      ctx.save();ctx.globalAlpha=.17;const active=p.comboIndex===1?pose.otherHand:pose.hand;
+      for(let i=1;i<=(settings.particles?3:1);i++){const x=active[0]-i*7,y=active[1]+i*2;line(pose.shoulder[0]-i*2,pose.shoulder[1],x,y,i%2?colors.blue:colors.red,4-i*.55);circle(x,y,3,i%2?colors.blue:colors.red);}
+      ctx.restore();
+    }
+    segment(pose.shoulder,pose.otherElbow,3.9);segment(pose.otherElbow,pose.otherHand,3.9);segment(pose.shoulder,pose.elbow,4.3);segment(pose.elbow,pose.hand,4.3);
+    circle(...pose.hand,3.4,color);circle(...pose.otherHand,3,color);circle(...pose.head,11.5,'#fffaf0');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(...pose.head,11.5,0,Math.PI*2);ctx.stroke();line(pose.head[0]-7,pose.head[1]-1,pose.head[0]+7,pose.head[1]-1,'#111111',3.1);
+    if(state.blue.active>0)orb(...pose.hand,dual?10:11.5,'blue',state.time);
+    if(state.red.active>0)orb(...(dual?pose.otherHand:pose.hand),dual?10:11.5,'red',state.time);
+    ctx.restore();
+  }
+  function drawMeleePulls(){
+    for(const fx of state.pullTrails){
+      const q=1-fx.life/fx.max,fade=1-q,dx=fx.toX-fx.fromX,dy=fx.toY-fx.fromY,span=Math.hypot(dx,dy);
+      ctx.save();ctx.globalAlpha=fade*.65;ctx.strokeStyle='#4dbad4';ctx.lineWidth=fx.dual?2.6:1.8;
+      if(span>65){
+        for(const bend of [-1,1]){ctx.beginPath();ctx.moveTo(fx.fromX,fx.fromY);ctx.quadraticCurveTo((fx.fromX+fx.toX)/2,(fx.fromY+fx.toY)/2+bend*Math.min(65,span*.14),fx.toX,fx.toY);ctx.stroke();}
+        const n=settings.particles?3:1;
+        for(let i=0;i<n;i++){const travel=Math.max(0,Math.min(1,q*1.8-i*.12)),x=fx.fromX+dx*travel,y=fx.fromY+dy*travel;ctx.globalAlpha=fade*(1-i/(n+1))*.25;circle(x,y-12,11,'#62cce1');line(x,y,x,y+24,'#59b9d0',4);line(x-10,y+9,x+10,y+9,'#59b9d0',3);line(x,y+24,x-10,y+36,'#59b9d0',3);line(x,y+24,x+10,y+36,'#59b9d0',3);}
+      }
+      ctx.globalAlpha=fade*.55;ctx.strokeStyle='#72d8e6';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(fx.toX,fx.toY,26+q*12,47-q*12,q*.7,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+q*2,r=55-q*23;line(fx.toX+Math.cos(a)*r,fx.toY+Math.sin(a)*r,fx.toX+Math.cos(a)*(r-11),fx.toY+Math.sin(a)*(r-11),'#48b9d3',2);}
+      ctx.restore();
+    }
+  }
+  function drawMeleeImpact(hit){
+    const q=1-hit.life/hit.max,fade=1-q,meta=hit.melee,r=(meta.combo===2?47:34)*(.6+q*.65);
+    ctx.save();ctx.translate(hit.x,hit.y);ctx.scale(meta.face,1);ctx.globalAlpha=fade;ctx.lineCap='round';
+    if(meta.dual){
+      glow(0,0,r*1.8,'#9a72e2',.28*fade);
+      for(let i=0;i<2;i++){ctx.strokeStyle=i?'#e6627e':'#42bbd9';ctx.lineWidth=4*(1-q)+1;ctx.beginPath();ctx.ellipse(i?5:-5,0,r,r*.52,(i?1:-1)*(.6+q*.7),i?0:Math.PI,i?Math.PI:Math.PI*2);ctx.stroke();}
+    }
+    const c=meta.dual?(meta.combo===1?colors.red:meta.combo===0?colors.blue:colors.purple):hit.color;
+    ctx.strokeStyle=c;ctx.lineWidth=(meta.combo===2?5:3)*(1-q)+1;
+    const a=meta.combo===2?-.9:meta.combo===1?.4:-.2;
+    ctx.rotate(a);line(-r*.75,0,r*.9,0,c,ctx.lineWidth);line(0,-r*.7,0,r*.7,c,ctx.lineWidth*.7);
+    const n=settings.particles?(meta.combo===2?10:7):4;
+    for(let i=0;i<n;i++){const angle=i/n*Math.PI*2+.2,inner=r*.65,outer=r*(1.15+(i%3)*.13);line(Math.cos(angle)*inner,Math.sin(angle)*inner,Math.cos(angle)*outer,Math.sin(angle)*outer,i%3===0?'#e6bd65':c,i%2?1.5:2.3);}
+    ctx.fillStyle='#fff8df';ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(-3,-4);ctx.lineTo(0,-14);ctx.lineTo(4,-3);ctx.lineTo(14,0);ctx.lineTo(3,4);ctx.lineTo(0,13);ctx.lineTo(-4,3);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+
   function stick(p, enemy = false) {
     if(!enemy&&(state.ultimate||p.castRecovery>0)){drawCastActor(p);return;}
+    if(!enemy&&p.action==='strike'&&!p.block&&(p.attack>0||p.meleeSettle>0)){drawMeleeActor(p);return;}
     const speed=enemy?Math.min(1,Math.abs(p.vx)/235):Math.min(1,Math.abs(p.vx)/B.moveSpeed),air=!p.grounded;
     const phase=state.time*14,step=Math.sin(phase),bounce=air?0:Math.abs(Math.cos(phase))*speed*2;
     const attacking=enemy?p.attacking>0:p.attack>0,duration=enemy?.24:p.action==='cast'?.32:.28;
@@ -1001,6 +1073,7 @@
     const color=enemy?(p.flash>0?'#d85043':p.windup>0?'#b45739':mixColor('#637e7e','#c3accf',state.storm)):mixColor('#223d49','#f0e8ff',state.storm);
     ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,(p.grounded?p.y:FLOOR)+4,29-Math.min(12,Math.abs(FLOOR-p.y)*.035),5,0,0,Math.PI*2);ctx.fill();
     ctx.translate(p.x,p.y-bounce);ctx.scale(p.face*1.45,1.45);
+    if(enemy&&p.hit>0&&p.meleeReaction!==null&&p.meleeReaction!==undefined&&!held)ctx.scale(1.025,1-.035*Math.min(1,p.hit/.3));
     if(enemy&&p.repel>0&&!held)ctx.rotate(Math.sin(p.repel*9)*Math.min(.55,p.repel*.5));
     ctx.translate(0,crouch);ctx.lineCap='round';ctx.lineJoin='round';
     if(!enemy&&p.hurt>0&&Math.floor(p.hurt*18)%2)ctx.globalAlpha=.55;
@@ -1045,6 +1118,7 @@
   }
   function drawImpacts() {
     for(const hit of state.impacts){
+      if(hit.melee){drawMeleeImpact(hit);continue;}
       const t=1-hit.life/hit.max,r=(hit.big?67:39)*(.45+t),n=hit.big?12:8;
       ctx.save();ctx.translate(hit.x,hit.y);ctx.rotate(.4);ctx.globalAlpha=(1-t)*.95;
       ctx.fillStyle=hit.color;ctx.beginPath();
@@ -1106,12 +1180,14 @@
       for (let i = 1; i < e.trail.length; i++) { ctx.globalAlpha = i / e.trail.length * .5; line(e.trail[i - 1].x, e.trail[i - 1].y, e.trail[i].x, e.trail[i].y, '#ec5679', 4); }
       ctx.restore();
     }
+    drawMeleePulls();
     for (const e of state.enemies) if (!e.dead && e.x > cam - 80 && e.x < cam + w + 80) stick(e, true);
     stick(state.player);
     drawEnemyEffects();
     for (const s of state.slashes) {
       const t = 1 - s.life / s.max; ctx.save(); ctx.globalAlpha = s.life / s.max; ctx.strokeStyle = s.color; ctx.lineWidth = s.big ? 5 : 3; ctx.lineCap = 'round';
       ctx.translate(s.x,s.y);ctx.scale(s.face,1);ctx.rotate(s.combo===2?-.8:s.combo===1?.2:-.15);
+      if(s.dual){ctx.save();ctx.globalAlpha*=.55;ctx.strokeStyle=s.combo===1?colors.blue:colors.red;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(-5,4,70,30,.25,-1.4+t*.4,1.2+t*.4);ctx.stroke();ctx.restore();}
       const radius=s.big?64:45;ctx.lineWidth=(s.big?9:5)*(1-t)+1;ctx.beginPath();ctx.ellipse(0,0,radius*(.7+t*.35),radius*.52,0,-1.2+t*.3,1.1+t*.3);ctx.stroke();
       ctx.strokeStyle='#fffbee';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(2,-2,radius*(.7+t*.35),radius*.52,0,-.85+t*.3,.55+t*.3);ctx.stroke(); ctx.restore();
     }
@@ -1375,7 +1451,7 @@
   }
   // Read-only inspection for smoke testing; game state is never modified through this API.
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
-    castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
+    meleeAnimation:{combo:state.player?.comboIndex,sequence:state.meleeSerial,pullTrails:state.pullTrails.length,settle:state.player?.meleeSettle||0},castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded, pullPulses:g.pullPulses })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
