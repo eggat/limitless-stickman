@@ -27,7 +27,7 @@
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
-  const SAME_ORIGIN_REDUCTION = .8;
+  const SAME_ORIGIN_REDUCTION = .9;
   const CHANT_WORDS=['九綱','偏光','烏與聲明','表裡之間'];
   function percentDamage(target,ratio){return Math.max(0,Math.round(target.maxHp*ratio*100)/100);}
   function updateIncantation(){
@@ -145,7 +145,7 @@
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍色能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害。投射可指定任意落點，造成 42 傷害；引力場停留 4.5 秒，強力吸引並牢牢鎖住敵人。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>手持發射：</strong>同時持有赫與蒼時，電腦按 Q，手機點 3；紅藍球牽引融合後，芷向前發射，造成敵人最大生命值 40% 的傷害並摧毀沿途背景。冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留可供融合。融合拉扯持續 3.2 秒，每 0.2 秒對範圍內敵人造成最大生命值 1% 的撕裂傷害；結束後在原地爆炸，造成最大生命值 30% 的傷害並摧毀佈景；融合本身全程命中共 45%，赫與蒼先前命中傷害另計。爆炸會波及自己，但同源減傷 80%，實際扣 20 HP。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔；紅藍球牽引融合後向前貫穿，造成敵人最大生命值 50% 的傷害並摧毀沿途背景，冷卻 24 秒。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合拉扯持續 3.2 秒，每 0.2 秒造成最大生命值 1% 的撕裂傷害，共 15 次；最後爆炸造成最大生命值 60% 傷害，融合本身全程命中共 75%，赫與蒼先前命中傷害另計。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；拉扯不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。拉扯與直接發射不會傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
@@ -194,7 +194,7 @@
     $('#level-title').textContent = session === 'training' ? '∞ / 訓練中心' : String(selectedStage+1).padStart(2,'0')+' / '+state.map.level.name;
     $('#objective').textContent = session === 'training' ? '訓練紀錄' : '關卡進度';
     $('#game').style.setProperty('--stage-accent',state.map.level.theme.accent);
-    document.activeElement?.blur(); resize(); state.camera = minimumCamera();updatePlayerMotion(0);updateHUD();
+    document.activeElement?.blur(); resize(); state.camera = minimumCamera();updatePlayerMotion(0);for(const enemy of state.enemies)updateEnemyMotion(enemy,0);updateHUD();
     void requestLandscape();
   }
   $('#rotate-fullscreen').onclick = requestLandscape;
@@ -349,14 +349,14 @@
       if (e.dead) continue;
       const dx = (e.x - p.x) * p.face, dy = Math.abs(e.y - p.y);
       if (dx > -22 && dx < (blue ? 520 : 102) && dy < (blue ? 150 : 83)) {
-        const fromX=e.x,fromY=e.y-50;
+        const fromX=e.x,fromY=e.y-88;
         if (blue && dx > 95) {
           const old = e.x; e.x = p.x + p.face * 66; e.y = p.y;e.support=-1;e.grounded=p.grounded;
           for (let i = 0; i < (settings.particles?8:3); i++) burst(old + (e.x - old) * i / 8, e.y - 50, colors.blue, 1, 30);
           ring(p.x + p.face * 66, p.y - 38, colors.blue, 50, .3);
         }
         // Attraction cancels old launch momentum so the next close strike can connect.
-        if(blue){e.vx=0;e.vy=0;e.repel=0;e.trail=[];state.pullTrails.push({fromX,fromY,toX:e.x,toY:e.y-50,dual:red,life:.24,max:.24});if(state.pullTrails.length>24)state.pullTrails.shift();}
+        if(blue){e.vx=0;e.vy=0;e.repel=0;e.trail=[];state.pullTrails.push({fromX,fromY,toX:e.x,toY:e.y-88,dual:red,life:.24,max:.24});if(state.pullTrails.length>24)state.pullTrails.shift();}
         damage(e, attackDamage, red ? 0 : p.face * 95, red&&blue?(p.comboIndex===0?colors.blue:p.comboIndex===1?colors.red:colors.purple):red?colors.red:blue?colors.blue:colors.mint,undefined,{combo:p.comboIndex,dual:red&&blue,blue,red,face:p.face});
         hits++;
       }
@@ -426,23 +426,26 @@
   function castAnchor(player,time,face=player.face){const pose=castPose(time);return {x:player.x+face*(pose.finger[0]*CAST_SCALE+67),y:player.y+pose.finger[1]*CAST_SCALE-4};}
 
   function ultimate() {
-    if (state.ultimateCd > 0) return;
-    if (state.red.active <= 0 || state.blue.active <= 0) return;
+    if (state.ultimateCd > 0 || state.ultimate) return;
     const p = state.player;
     const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.meleeSettle=0;p.crouch=false;
-    state.red.active = 0; state.blue.active = 0; state.red.cd = skillCooldown(); state.blue.cd = skillCooldown();
     state.ultimateCd = state.session === 'training' && training.freeCooldown ? 0 : B.ultimateCooldown; p.vx = 0; p.block = false; state.mouseRight = false;
     state.aftermath = 5;
     $('#cinema').classList.remove('hidden'); sfx('ultimate');
   }
+  function ultimateEnemyHit(e,ratio,force,label){
+    if(e.dead||!state.enemies.includes(e))return;
+    const execute=e.hp<=B.purpleExecuteHp,amount=execute?e.hp:percentDamage(e,ratio);
+    damage(e,amount,force,colors.purple,execute?'擊破':label);
+  }
   function damage(e, amount, force, color, label, melee=null) {
     if (e.dead) return;
-    state.impacts.push({x:e.x,y:e.y-55,color,life:.24,max:.24,big:amount>=65,melee});if(melee)beginEnemyHit(e,melee);else e.hitReaction=null;
+    state.impacts.push({x:e.x,y:e.y-88,color,life:.24,max:.24,big:amount>=65,melee});if(melee)beginEnemyHit(e,melee);else e.hitReaction=null;
     e.hp = Math.max(0, Math.round((e.hp - amount)*100)/100); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
-    burst(e.x, e.y - 52, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
-    ring(e.x, e.y - 52, color, amount > 100 ? 80 : 36, .35);
-    floatText(e.x, e.y - 128, label || `${amount.toLocaleString()}`, color);
+    burst(e.x, e.y - 88, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
+    ring(e.x, e.y - 88, color, amount > 100 ? 80 : 36, .35);
+    floatText(e.x, e.y - 158, label || `${amount.toLocaleString()}`, color);
     if (e.hp <= 0) { e.dead = true; state.kills++; burst(e.x, e.y - 50, color, 24, 260); }
   }
   function repelEnemy(e, x, y, strength, fixedDirection = 0) {
@@ -491,7 +494,7 @@
     g.exploded = true; g.life = 1.6;state.ultimateBursts.push({x:g.x,y:g.y,t:0,life:1.3,kind:'ground'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
     let count = 0;
     for (const e of state.enemies) if (!e.dead && Math.hypot(e.x - g.x, e.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
-      damage(e, percentDamage(e,B.purpleBlastRatio), 0, colors.purple, `${B.purpleBlastRatio*100}% · 爆裂`); count++;
+      ultimateEnemyHit(e,B.purpleBlastRatio,0,`${B.purpleBlastRatio*100}% · 爆裂`); count++;
     }
     for(const target of state.map.targets)if(Math.hypot(target.x-g.x,target.y-g.y)<=GROUND_BLAST_RADIUS)damageTarget(target,percentDamage(target,B.purpleBlastRatio),'purple');
     for (const object of state.scenery) {
@@ -584,7 +587,7 @@
         if (!contact) continue;
         s.hit.add(e);
         const direction = s.type === 'purple' ? Math.sign(s.vx) : Math.sign(e.x - s.x) || state.player.face;
-        damage(e, percentDamage(e,B.purpleShotRatio), direction * 1200, colors.purple, `${B.purpleShotRatio*100}% · 貫穿`);
+        ultimateEnemyHit(e,B.purpleShotRatio,direction*1200,`${B.purpleShotRatio*100}% · 貫穿`);
         shake(s.type === 'purple' ? 16 : 6); sfx('hit');
       }
       if (s.type === 'purple') {
@@ -737,11 +740,11 @@
       el.querySelector('.skill-meter').style.opacity = skill.active > 0 ? 1 : .35;
       el.style.setProperty('--charge-angle', ((skill.active > 0 ? 1 : skill.cd > 0 ? 1-skill.cd/B.skillCooldown : 1)*360)+'deg');
     });
-    const q = $('#skill-purple'), ready = red && blue && state.ultimateCd <= 0;
+    const q = $('#skill-purple'), ready = state.ultimateCd <= 0 && !state.ultimate;
     const ultimateAngle=(state.ultimateCd>0?1-state.ultimateCd/B.ultimateCooldown:ready?1:0)*360+'deg';
     q.style.setProperty('--charge-angle',ultimateAngle);$('#touch-purple').style.setProperty('--charge-angle',ultimateAngle);
     q.classList.toggle('ready', ready); q.classList.toggle('locked', !ready && state.ultimateCd <= 0 && !state.ultimate);
-    q.querySelector('.cooldown').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '共鳴 · 可釋放' : '未共鳴';
+    q.querySelector('.cooldown').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '可釋放' : '就緒';
     q.querySelector('.skill-meter').style.width = `${(state.ultimateCd > 0 ? 1 - state.ultimateCd / B.ultimateCooldown : ready ? 1 : 0) * 100}%`;
     ['red', 'blue'].forEach(k => {
       const button = $(`#touch-${k}`), skill = state[k];
@@ -750,7 +753,7 @@
       button.querySelector('small').textContent = skill.active > 0 ? `持有 ${skill.active.toFixed(1)}s` : skill.cd > 0 ? `${skill.cd.toFixed(1)}s` : '就緒';
     });
     $('#touch-purple').classList.toggle('enchanted', ready);
-    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : ready ? '就緒' : '未共鳴';
+    $('#touch-purple').querySelector('small').textContent = state.ultimate ? '融合中' : state.ultimateCd > 0 ? `${state.ultimateCd.toFixed(1)}s` : '就緒';
   }
 
   function line(x1, y1, x2, y2, color, width = 1) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
@@ -973,14 +976,6 @@
     }
     ctx.restore();
   }
-  // Two-segment limbs keep the silhouette readable through windup, contact and recovery.
-  function limb(ax, ay, bx, by, bend, color, width, length = 24) {
-    const dx=bx-ax,dy=by-ay,d=Math.max(.01,Math.hypot(dx,dy));
-    const reach=Math.min(d,length*1.98), midX=ax+dx*.5,midY=ay+dy*.5;
-    const h=Math.sqrt(Math.max(0,length*length-reach*reach*.25))*bend;
-    const jx=midX-dy/d*h,jy=midY+dx/d*h;
-    line(ax,ay,jx,jy,color,width);line(jx,jy,bx,by,color,width);
-  }
   const MELEE_READY={head:[0,-62],neck:[0,-51],shoulder:[0,-47],hip:[-2,-25],elbow:[12,-43],hand:[24,-49],otherElbow:[-1,-39],otherHand:[11,-53],backKnee:[-15,-12],backFoot:[-23,0],frontKnee:[15,-13],frontFoot:[25,0]};
   const MELEE_CONTACTS=[
     {...MELEE_READY,head:[5,-63],neck:[6,-52],shoulder:[7,-47],hip:[0,-25],elbow:[30,-47],hand:[53,-48],otherElbow:[1,-37],otherHand:[16,-54]},
@@ -1137,14 +1132,14 @@
     ctx.restore();
   }
 
-  const ENEMY_HIT_REST={head:[0,-61],neck:[0,-50],shoulder:[0,-46],hip:[0,-25],elbow:[12,-40],hand:[23,-37],otherElbow:[-9,-40],otherHand:[-9,-31],backKnee:[-12,-13],backFoot:[-17,0],frontKnee:[13,-13],frontFoot:[20,0]};
+  const ENEMY_HIT_REST={...STANDING_POSE};
   const ENEMY_HIT_CONTACTS=[
-    {...ENEMY_HIT_REST,head:[-13,-58],neck:[-9,-48],shoulder:[-9,-43],hip:[-2,-23],elbow:[7,-45],hand:[12,-58],otherElbow:[-15,-35],otherHand:[-23,-42],backKnee:[-16,-10],frontKnee:[11,-12]},
-    {...ENEMY_HIT_REST,head:[-9,-65],neck:[-6,-53],shoulder:[-7,-49],hip:[2,-25],elbow:[10,-39],hand:[22,-47],otherElbow:[-22,-43],otherHand:[-28,-57],backKnee:[-13,-12],frontKnee:[17,-10]},
-    {...ENEMY_HIT_REST,head:[-16,-62],neck:[-11,-50],shoulder:[-11,-44],hip:[-3,-21],elbow:[6,-35],hand:[19,-45],otherElbow:[-23,-33],otherHand:[-29,-43],backKnee:[-20,-8],frontKnee:[16,-8]}
+    {...ENEMY_HIT_REST,head:[-13,-94],neck:[-9,-82],shoulder:[-9,-76],hip:[-2,-45],hand:[12,-88],otherHand:[-23,-69]},
+    {...ENEMY_HIT_REST,head:[-9,-101],neck:[-6,-87],shoulder:[-7,-81],hip:[2,-47],hand:[22,-78],otherHand:[-28,-89]},
+    {...ENEMY_HIT_REST,head:[-16,-97],neck:[-11,-84],shoulder:[-11,-77],hip:[-3,-42],hand:[19,-77],otherHand:[-29,-74]}
   ];
   function enemyHitPose(reaction,time=reaction?.time||0){
-    if(!reaction)return {...ENEMY_HIT_REST};
+    if(!reaction)return fitPlayerLegs(fitPlayerArms({...ENEMY_HIT_REST}));
     const contact=ENEMY_HIT_CONTACTS[reaction.combo],rebound={},strength=reaction.dual?1.12:1;
     const pressed={};
     for(const key of Object.keys(ENEMY_HIT_REST)){
@@ -1152,32 +1147,71 @@
       pressed[key]=key.endsWith('Foot')?[...rest]:[rest[0]+(hit[0]-rest[0])*strength,rest[1]+(hit[1]-rest[1])*strength];
       rebound[key]=key.endsWith('Foot')?[...rest]:[rest[0]-(hit[0]-rest[0])*.17,rest[1]-(hit[1]-rest[1])*.12];
     }
-    return blendCast([{...reaction.from,t:0},{...pressed,t:.035},{...pressed,t:.065},{...rebound,t:.17},{...ENEMY_HIT_REST,t:reaction.duration}],time);
+    return fitPlayerLegs(fitPlayerArms(blendCast([{...reaction.from,t:0},{...pressed,t:.035},{...pressed,t:.065},{...rebound,t:.17},{...ENEMY_HIT_REST,t:reaction.duration}],time)));
   }
   function beginEnemyHit(e,melee){
     const old=e.hitReaction,face=-melee.face;
-    let from=old?enemyHitPose(old):{...ENEMY_HIT_REST};
-    if(old&&old.face!==face){from=Object.fromEntries(Object.entries(from).map(([key,point])=>[key,[-point[0],point[1]]]));}
+    let from=e.motion?.pose?blendPose(e.motion.pose,e.motion.pose,0):old?enemyHitPose(old):enemyHitPose(null);
+    if((e.motion?.face||old?.face||e.face)!==face){from=Object.fromEntries(Object.entries(from).map(([key,point])=>[key,[-point[0],point[1]]]));}
     e.hitReaction={combo:melee.combo,dual:melee.dual,face,time:0,duration:.4,chain:old?Math.min(3,old.chain+1):1,from};
   }
-  function drawEnemyHitActor(p){
-    const reaction=p.hitReaction,pose=enemyHitPose(reaction),held=p.gravityHeld;
-    const color=p.flash>0?mixColor('#a35c59','#bd87af',reaction.dual?.45:0):mixColor('#637e7e','#c3accf',state.storm);
-    ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,(p.grounded?p.y:FLOOR)+4,29,5,0,0,Math.PI*2);ctx.fill();
-    ctx.translate(p.x,p.y);ctx.scale(reaction.face*1.45,1.45);ctx.lineCap='round';ctx.lineJoin='round';
-    const segment=(a,b,width,shade=color)=>line(a[0],a[1],b[0],b[1],shade,width);
-    const air=!p.grounded,backFoot=air?[pose.backFoot[0],held?-14:-13]:pose.backFoot,frontFoot=air?[pose.frontFoot[0],held?-18:p.vy<0?-26:-10]:pose.frontFoot;
-    segment(pose.hip,pose.backKnee,4.4);segment(pose.backKnee,backFoot,4.4);segment(pose.hip,pose.frontKnee,4.7);segment(pose.frontKnee,frontFoot,4.7);
-    segment(pose.hip,pose.shoulder,5.5);segment(pose.shoulder,pose.neck,4.2);
-    segment(pose.shoulder,pose.otherElbow,3.8);segment(pose.otherElbow,pose.otherHand,3.8);segment(pose.shoulder,pose.elbow,4.2);segment(pose.elbow,pose.hand,4.2);
-    circle(...pose.hand,3.2,color);circle(...pose.otherHand,2.8,color);
-    circle(...pose.head,11.5,'#f2f1e7');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(...pose.head,11.5,0,Math.PI*2);ctx.stroke();
-    line(pose.head[0]-7,pose.head[1]-1,pose.head[0]+7,pose.head[1]-1,'#8a9e99',3.1);
-    // Local recoil lines follow the head and shoulder; feet and collision body stay planted.
-    const fade=Math.max(0,1-reaction.time/.16);
-    if(fade>0){ctx.save();ctx.globalAlpha=fade*.65;const n=settings.particles?3:1;for(let i=0;i<n;i++)line(pose.head[0]-19-i*5,pose.head[1]-5+i*9,pose.head[0]-27-i*5,pose.head[1]-7+i*9,reaction.dual?(reaction.combo===1?colors.red:colors.blue):'#748c87',1.4);ctx.restore();}
-    ctx.restore();
+  function enemyHandAnchor(e){const pose=e.motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:1,air:0,guard:0,crouch:0});return {x:e.x+(e.motion?.face||e.face)*pose.hand[0]*PLAYER_SCALE,y:e.y+pose.hand[1]*PLAYER_SCALE};}
+  function enemyBasePose(e,motion){
+    const body={...e,vx:e.vx*B.moveSpeed/B.enemySpeed},pose=locomotionPose(body,motion);
+    if(e.gravityHeld){
+      const hover={...pose,hip:[0,-44],shoulder:[0,-75],neck:[0,-81],head:[0,-94],hand:[22,-61],otherHand:[-22,-63],backFoot:[-15,-15],frontFoot:[17,-19]};
+      return fitPlayerLegs(fitPlayerArms(hover));
+    }
+    return pose;
   }
+  function enemyTargetPose(e,motion){
+    const base=enemyBasePose(e,motion);let pose=base;
+    if(e.hitReaction&&e.repel<=0){
+      pose=enemyHitPose(e.hitReaction);
+      // Keep the moving or airborne lower body underneath the recoil.
+      const lowerWeight=Math.max(motion.move,motion.air,e.gravityHeld?1:0);
+      for(const key of ['hip','backFoot','frontFoot'])pose[key]=[pose[key][0]+(base[key][0]-pose[key][0])*lowerWeight,pose[key][1]+(base[key][1]-pose[key][1])*lowerWeight];
+    }else if(e.repel>0){
+      pose={...base,hand:[-22,-72],otherHand:[25,-61],backFoot:[-17,-13],frontFoot:[19,-19]};
+    }else if(e.attacking>0){
+      const elapsed=Math.min(.28,.3-e.attacking);
+      pose=meleePose(e.castKind==='bolt'?1:0,elapsed);
+      for(const key of ['hip','backFoot','frontFoot'])pose[key]=[pose[key][0]+(base[key][0]-pose[key][0])*motion.move,pose[key][1]+(base[key][1]-pose[key][1])*motion.move];
+    }else if(e.dashTime>0){
+      pose={...base,shoulder:[base.shoulder[0]+8,base.shoulder[1]-2],neck:[base.neck[0]+9,base.neck[1]-2],head:[base.head[0]+10,base.head[1]-2],hand:[35,-78],otherHand:[-18,-64]};
+    }
+    if(!e.hitReaction&&e.hit>0&&e.repel<=0){const recoil=Math.min(1,e.hit/.3)*5;for(const key of ['head','neck','shoulder'])pose[key]=[pose[key][0]-recoil,pose[key][1]+recoil*.3];}
+    return fitPlayerLegs(fitPlayerArms(pose));
+  }
+  function updateEnemyMotion(e,dt){
+    const motion=e.motion||(e.motion={phase:0,move:0,ready:0,air:0,guard:0,crouch:0,face:e.face,pose:null});
+    const approach=(key,target,rate)=>motion[key]+=(target-motion[key])*(1-Math.exp(-rate*dt));
+    const speed=e.gravityHeld||e.repel>0?0:Math.abs(e.vx),run=clamp01((speed/B.enemySpeed*B.moveSpeed-160)/340);
+    motion.phase+=speed*dt/(4*(12+run*14)*PLAYER_SCALE)*Math.PI*2;
+    approach('move',Math.min(1,speed/90),14);approach('air',e.grounded&&!e.gravityHeld?0:1,22);
+    approach('ready',e.windup>0||e.attacking>0||e.dashTime>0?1:0,20);
+    const face=e.hitReaction&&e.repel<=0?e.hitReaction.face:e.face;
+    if(motion.pose&&motion.face!==face)motion.pose=Object.fromEntries(Object.entries(motion.pose).map(([key,p])=>[key,[-p[0],p[1]]]));
+    motion.face=face;
+    const target=enemyTargetPose(e,motion),alpha=1-Math.exp(-(e.hitReaction?65:e.attacking>0?48:20)*dt);
+    motion.pose=motion.pose?blendPose(motion.pose,target,alpha):target;
+    motion.pose=fitPlayerLegs(fitPlayerArms(motion.pose));
+  }
+  function drawEnemyActor(e){
+    const motion=e.motion,pose=motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:0,air:e.grounded?0:1,guard:0,crouch:0}),face=motion?.face||e.face;
+    const color=e.flash>0?'#b76c78':e.windup>0?'#a35d40':mixColor('#637e7e','#c3accf',state.storm),segment=(a,b,w)=>line(...a,...b,color,w);
+    ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(e.x,(e.grounded?e.y:FLOOR)+4,e.grounded?23:18,4.5,0,0,Math.PI*2);ctx.fill();
+    ctx.translate(e.x,e.y);ctx.scale(face*PLAYER_SCALE,PLAYER_SCALE);ctx.lineCap='round';ctx.lineJoin='round';
+    if(e.repel>0&&!e.gravityHeld){ctx.translate(...pose.hip);ctx.rotate(Math.sin(e.repel*9)*Math.min(.55,e.repel*.5));ctx.translate(-pose.hip[0],-pose.hip[1]);}
+    segment(pose.hip,pose.backKnee,4);segment(pose.backKnee,pose.backFoot,4);segment(pose.hip,pose.frontKnee,4.4);segment(pose.frontKnee,pose.frontFoot,4.4);
+    segment(pose.hip,pose.shoulder,5);segment(pose.shoulder,pose.neck,4);segment(pose.shoulder,pose.otherElbow,3.7);segment(pose.otherElbow,pose.otherHand,3.7);segment(pose.shoulder,pose.elbow,4);segment(pose.elbow,pose.hand,4);
+    circle(...pose.hand,3.2,color);circle(...pose.otherHand,2.8,color);circle(...pose.head,10.5,'#f2f1e7');ctx.strokeStyle=color;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(...pose.head,10.5,0,Math.PI*2);ctx.stroke();line(pose.head[0]-6,pose.head[1]-1,pose.head[0]+6,pose.head[1]-1,'#94aaa4',2.5);
+    const reaction=e.hitReaction,fade=reaction?Math.max(0,1-reaction.time/.16):0;
+    if(fade>0){ctx.save();ctx.globalAlpha=fade*.65;for(let i=0;i<(settings.particles?3:1);i++)line(pose.head[0]-17-i*5,pose.head[1]-4+i*8,pose.head[0]-25-i*5,pose.head[1]-6+i*8,reaction.dual?(reaction.combo===1?colors.red:colors.blue):'#748c87',1.3);ctx.restore();}
+    if(e.windup>0){ctx.fillStyle='#c85232';ctx.textAlign='center';ctx.font='bold 21px "Beyond Sans",sans-serif';ctx.fillText('!',pose.head[0]+22,pose.head[1]+1);}
+    ctx.restore();if(!e.gravityHeld)drawEnemyVitals(e);
+  }
+
   function drawEnemyVitals(p){
     ctx.fillStyle=state.storm>.4?'#352b41':'#c7d4c4';ctx.fillRect(p.x-42,p.y-133,84,5);
     ctx.fillStyle=p.hp<40?'#d35b47':'#527e71';ctx.fillRect(p.x-42,p.y-133,84*p.hp/p.maxHp,5);
@@ -1186,60 +1220,7 @@
     ctx.font=(touchMode?17:12)+'px "Beyond Sans", "Microsoft JhengHei",sans-serif';ctx.fillText((state.session==='training'?'假人 ':'守衛 ')+String(p.id).padStart(2,'0'),p.x,p.y+30);
   }
 
-  function stick(p, enemy = false) {
-    if(!enemy){drawPlayerActor(p);return;}
-    if(enemy&&p.hitReaction&&p.repel<=0){drawEnemyHitActor(p);if(!p.gravityHeld)drawEnemyVitals(p);return;}
-    const speed=enemy?Math.min(1,Math.abs(p.vx)/235):Math.min(1,Math.abs(p.vx)/B.moveSpeed),air=!p.grounded;
-    const phase=state.time*14,step=Math.sin(phase),bounce=air?0:Math.abs(Math.cos(phase))*speed*2;
-    const attacking=enemy?p.attacking>0:p.attack>0,duration=enemy?.24:p.action==='cast'?.32:.28;
-    const progress=attacking?Math.max(0,Math.min(1,1-(enemy?p.attacking:p.attack)/duration)):1;
-    const punch=attacking?(progress<.2?-Math.sin(progress/.2*Math.PI/2)*.25:Math.pow(Math.sin(Math.min(1,(progress-.2)/.8)*Math.PI),.55)):0;
-    const uppercut=!enemy&&p.comboIndex===2&&p.action==='strike';
-    const guarding=p.block||enemy&&p.windup>0,held=enemy&&p.gravityHeld;
-    const remote=!enemy&&p.fusionGesture>0&&!attacking&&!guarding;
-    const recoil=enemy&&p.hit>0?Math.min(1,p.hit/.3):!enemy&&p.hurt>.4?.65:0;
-    const crouch=!air?(p.land||0)*24+(p.crouch?12:0)+(guarding?4:0)+(uppercut?Math.max(0,-punch)*14:0):0;
-    const lean=speed*5+Math.max(0,punch)*9-recoil*12-(guarding?4:0);
-    const color=enemy?(p.flash>0?'#d85043':p.windup>0?'#b45739':mixColor('#637e7e','#c3accf',state.storm)):mixColor('#223d49','#f0e8ff',state.storm);
-    ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(p.x,(p.grounded?p.y:FLOOR)+4,29-Math.min(12,Math.abs(FLOOR-p.y)*.035),5,0,0,Math.PI*2);ctx.fill();
-    ctx.translate(p.x,p.y-bounce);ctx.scale(p.face*1.45,1.45);
-    if(enemy&&p.repel>0&&!held)ctx.rotate(Math.sin(p.repel*9)*Math.min(.55,p.repel*.5));
-    ctx.translate(0,crouch);ctx.lineCap='round';ctx.lineJoin='round';
-    if(!enemy&&p.hurt>0&&Math.floor(p.hurt*18)%2)ctx.globalAlpha=.55;
-    const hipX=lean*.35,hipY=-25,shoulderX=lean,shoulderY=-46;
-    let backFoot={x:-17-step*23*speed,y:Math.min(0,Math.cos(phase))*11*speed-crouch};
-    let frontFoot={x:20+step*23*speed,y:Math.min(0,-Math.cos(phase))*11*speed-crouch};
-    if(air){backFoot={x:-22,y:-13};frontFoot={x:19,y:p.vy<0?-26:-10};}
-    if(guarding){backFoot.x=-25;frontFoot.x=22;}
-    if(held){backFoot={x:-18,y:-14};frontFoot={x:20,y:-18};}
-    const kneeBend=air?.65:.28+speed*.4;
-    limb(hipX,hipY,backFoot.x,backFoot.y,kneeBend,color,4.5,19);limb(hipX,hipY,frontFoot.x,frontFoot.y,-kneeBend,color,4.5,19);
-    line(hipX,hipY,shoulderX,shoulderY,color,5.5);
-    const fist={x:guarding?22:(enemy?23:18)+Math.max(-.25,punch)*48,y:guarding?-58:uppercut?-36-Math.max(0,punch)*39:(enemy?-37:-13)-Math.max(0,punch)*8};
-    const rear={x:guarding?11:(enemy?-9:-18)-step*speed*9,y:guarding?-49:(enemy?-31:-13)-Math.max(0,punch)*12};
-    if(remote){const reach=Math.sin(Math.min(1,p.fusionGesture/.65)*Math.PI)*.6+.4;fist.x=28+reach*12;fist.y=-53-reach*5;rear.x=24;rear.y=-52;}
-    if(!enemy){
-      const root=[shoulderX,shoulderY],front=playerArm(root,[fist.x,fist.y]),back=playerArm(root,[rear.x,rear.y]);
-      line(...root,...back.elbow,color,3.8);line(...back.elbow,...back.hand,color,3.8);line(...root,...front.elbow,color,4.2);line(...front.elbow,...front.hand,color,4.2);
-      fist.x=front.hand[0];fist.y=front.hand[1];rear.x=back.hand[0];rear.y=back.hand[1];
-      if(remote)line(fist.x,fist.y,fist.x+7,fist.y-3,color,2.7);
-    }else{
-      limb(shoulderX-2,shoulderY+2,rear.x,rear.y,1,color,3.8,17);
-      limb(shoulderX+1,shoulderY+2,fist.x,fist.y,1,color,4.2,attacking?27:19);
-    }
-    circle(fist.x,fist.y,3.4,color);circle(rear.x,rear.y,2.7,color);
-    const headX=lean+recoil*2,headY=-61;
-    circle(headX,headY,11.5,enemy?'#f2f1e7':'#fffaf0');ctx.strokeStyle=color;ctx.lineWidth=3.8;ctx.beginPath();ctx.arc(headX,headY,11.5,0,Math.PI*2);ctx.stroke();
-    if(enemy)line(headX-7,headY-1,headX+7,headY-1,'#a0b4ae',3.1);else drawBlindfold(headX,headY);
-    if(!enemy){
-      if(state.red.active>0)orb(fist.x,fist.y,11.5,'red',state.time);
-      if(state.blue.active>0)orb(state.red.active>0?rear.x:fist.x,state.red.active>0?rear.y:fist.y,12,'blue',state.time);
-      if(p.block){ctx.strokeStyle='#308b85';ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(31,-42,8,29,-.15,-Math.PI/2,Math.PI/2);ctx.stroke();line(32,-56,36,-48,'#fafff3',2);}
-      if(speed>.5&&!air){ctx.globalAlpha=.25;line(-36,-12,-55,-11,'#668b7e',1.5);line(-34,-7,-45,-6,'#668b7e',1.5);}
-    }else if(p.windup>0){ctx.fillStyle='#c85232';ctx.font='bold 25px "Beyond Sans", "Microsoft JhengHei", sans-serif';ctx.textAlign='center';ctx.fillText('!',headX,-89);}
-    ctx.restore();
-    if(enemy&&!held)drawEnemyVitals(p);
-  }
+  function stick(p,enemy=false){if(enemy)drawEnemyActor(p);else drawPlayerActor(p);}
   function drawImpacts() {
     for(const hit of state.impacts){
       if(hit.melee){drawMeleeImpact(hit);continue;}
@@ -1365,7 +1346,7 @@
     if (t > 2.25) { ctx.save(); ctx.globalAlpha = (t - 2.25) * .7; ctx.strokeStyle = colors.purple; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; line(u.x + Math.cos(a) * 55, u.y + Math.sin(a) * 55, u.x + Math.cos(a) * 130, u.y + Math.sin(a) * 130, colors.purple); } ctx.restore(); }
   }
   function makeEnemy(x,y,hp,id) {
-    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
+    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
   }
   function createEnemies(session) {
     const list=session==='training'?Array.from({length:training.count},(_,i)=>[540+i*Math.min(210,2530/Math.max(1,training.count-1)),FLOOR]):settings.dummies?state.map.level.enemies:[];
@@ -1487,7 +1468,7 @@
       if(e.dead)continue;
       if(e.hitReaction){e.hitReaction.time+=dt;if(e.hitReaction.time>=e.hitReaction.duration)e.hitReaction=null;}
       e.flash=Math.max(0,e.flash-dt);e.hit=Math.max(0,e.hit-dt);e.attacking=Math.max(0,e.attacking-dt);e.repel=Math.max(0,e.repel-dt);e.portalCd=Math.max(0,e.portalCd-dt);e.pulseHurt=Math.max(0,(e.pulseHurt||0)-dt);
-      if(e.gravityHeld){e.windup=0;e.attacking=0;e.blinkTime=0;continue;}
+      if(e.gravityHeld){e.windup=0;e.attacking=0;e.blinkTime=0;updateEnemyMotion(e,dt);continue;}
       const active=(state.session==='training'?training.enemyAttack:settings.enemyAttack),dx=p.x-e.x,dy=p.y-e.y,distance=Math.abs(dx);
       e.face=dx>=0?1:-1;e.dashCd=Math.max(0,e.dashCd-dt);e.rangedCd=Math.max(0,e.rangedCd-dt);e.timer-=dt;
       if(active&&e.hit<=0&&e.repel<=0&&distance<900){
@@ -1497,7 +1478,7 @@
         }else{
           const threat=state.projectiles.some(s=>(s.type==='purple'||s.type==='red')&&s.phase!=='field'&&Math.abs(s.x-e.x)<620&&Math.abs(s.y-(e.y-50))<150&&(s.vx||1)*(e.x-s.x)>0);
           if(e.blinkCharges>0&&state.elapsed>1.8+e.id*.12&&(distance<250||threat)&&e.grounded){e.blinkDest=safePoint(p.x-p.face*220);e.blinkTime=.45;e.windup=0;}
-          else if(e.windup>0){e.windup-=dt;e.vx*=Math.exp(-16*dt);if(e.windup<=0){e.attacking=.3;if(e.castKind==='bolt'){const x=e.x+e.face*30,y=e.y-58,d=Math.max(1,Math.hypot(p.x-x,p.y-50-y));state.hostiles.push({x,y,oldX:x,oldY:y,vx:(p.x-x)/d*360,vy:(p.y-50-y)/d*360,life:5,owner:e.id});e.rangedCd=4.5;}else if(e.castKind==='dash'){e.dashTime=.28;e.dashCd=4.5;e.dashFace=e.face;}else hitPlayer(e);e.timer=1.1;}}
+          else if(e.windup>0){e.windup-=dt;e.vx*=Math.exp(-16*dt);if(e.windup<=0){e.attacking=.3;if(e.castKind==='bolt'){const {x,y}=enemyHandAnchor(e),d=Math.max(1,Math.hypot(p.x-x,p.y-50-y));state.hostiles.push({x,y,oldX:x,oldY:y,vx:(p.x-x)/d*360,vy:(p.y-50-y)/d*360,life:5,owner:e.id});e.rangedCd=4.5;}else if(e.castKind==='dash'){e.dashTime=.28;e.dashCd=4.5;e.dashFace=e.face;}else hitPlayer(e);e.timer=1.1;}}
           else if(e.dashTime>0){e.dashTime-=dt;e.vx=e.dashFace*800;if(Math.abs(p.x-e.x)<90&&Math.abs(p.y-e.y)<85)hurtPlayer(B.enemyDash,e.x,380);}
           else if(e.timer<=0&&distance<110&&Math.abs(dy)<85){e.castKind='melee';e.windup=.45;}
           else if(e.dashCd<=0&&distance>145&&distance<340&&Math.abs(dy)<90&&e.grounded){e.castKind='dash';e.windup=.6;e.dashFace=e.face;}
@@ -1508,7 +1489,7 @@
           }
         }
       }else e.vx*=Math.exp(-(e.repel>0?.65:4.5)*dt);
-      advanceBody(e,dt);
+      advanceBody(e,dt);updateEnemyMotion(e,dt);
       if(e.repel>0){e.trail.push({x:e.x,y:e.y-50});if(e.trail.length>12)e.trail.shift();}else if(e.trail.length)e.trail.shift();
       if(e.y>FLOOR+340)damage(e,e.hp,0,colors.mint);
     }
