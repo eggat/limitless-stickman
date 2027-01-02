@@ -27,7 +27,7 @@
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-    touchAttacking: false, touchBlocking: false, pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
+    touchAttacking: false, touchBlocking: false, pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], crushBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 700;
@@ -147,7 +147,7 @@
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
-        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁並持續受傷，壓得越扁傷害越高，持續壓迫可壓死敵人；退開便回復外形並停止壓迫傷害。無下限失效後即可重疊。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
+        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁並持續受傷，壓得越扁傷害越高，掙扎、顫動與壓力折線也越明顯；持續壓迫可壓死敵人，最後瞬間收束、迸出亮線與碎光；退開便回復外形並停止壓迫傷害。無下限失效後即可重疊。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
@@ -205,7 +205,7 @@
     session = session === 'training' ? 'training' : 'stage';
     state.session=session;state.stageId=selectedStage;state.enemyId=0;state.map=window.BeyondCampaign.build(selectedStage,session==='training');END=state.map.end;WORLD=state.map.world;
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
-      hostiles: [], pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
+      hostiles: [], pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], crushBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
       player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, waterClock:0,pulseHurt:0,wallHurt:0, infinity:newInfinity(),blueDash:null,dashCamera:0,motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
@@ -545,7 +545,7 @@
       ring(e.x, e.y - 88, color, amount > 100 ? 80 : 36, .35);
       floatText(e.x, e.y - 158, label || `${amount.toLocaleString()}`, color);
     }
-    if (e.hp <= 0) { e.dead = true; state.kills++; burst(e.x, e.y - 50, color, 24, 260); }
+    if (e.hp <= 0) { if(crush)startInfinityCrushDeath(e);e.dead = true; state.kills++; if(!crush)burst(e.x, e.y - 50, color, 24, 260); }
   }
   function repelEnemy(e, x, y, strength, fixedDirection = 0) {
     const dx = e.x - x, dy = e.y - 50 - y;
@@ -822,6 +822,7 @@
   }
   function updateFX(dt) {
     updateInfinityFX(dt);
+    if(!state.ultimate&&!state.cinematic){for(const fx of state.crushBursts)fx.t+=dt;state.crushBursts=state.crushBursts.filter(fx=>fx.t<fx.life);}
     for(const object of state.scenery)if(object.collapse){object.collapse.t+=dt;if(object.collapse.t>=object.collapse.life+object.collapse.delay)delete object.collapse;}
     for(const fx of state.dashTrails)fx.life-=dt;state.dashTrails=state.dashTrails.filter(fx=>fx.life>0);
     for(const fx of state.pullTrails)fx.life-=dt;state.pullTrails=state.pullTrails.filter(fx=>fx.life>0);
@@ -1390,7 +1391,7 @@
     motion.pose=limitInfinityFist(e,fitPlayerLegs(fitPlayerArms(motion.pose)));
   }
   function drawEnemyActor(e){
-    const motion=e.motion,pose=motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:0,air:e.grounded?0:1,guard:0,crouch:0}),face=motion?.face||e.face;
+    const motion=e.motion,pose=enemyDisplayPose(e),face=motion?.face||e.face;
     const color=e.flash>0?'#b76c78':e.windup>0?'#a35d40':mixColor('#637e7e','#c3accf',state.storm),segment=(a,b,w)=>line(...a,...b,color,w);
     ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(e.x,(e.grounded?e.y:FLOOR)+4,e.grounded?23:18,4.5,0,0,Math.PI*2);ctx.fill();
     ctx.translate(e.x,e.y);ctx.scale(face*PLAYER_SCALE*infinityEnemyWidth(e),PLAYER_SCALE);ctx.lineCap='round';ctx.lineJoin='round';
@@ -1480,7 +1481,7 @@
     }
     drawBlueDashTrails();drawMeleePulls();
     for (const e of state.enemies) if (!e.dead && e.x > cam - 80 && e.x < cam + w + 80) stick(e, true);
-    drawInfinity();stick(state.player);
+    drawInfinity();stick(state.player);drawInfinityCrushBursts();
     drawEnemyEffects();
     for (const s of state.slashes) {
       const t = 1 - s.life / s.max; ctx.save(); ctx.globalAlpha = s.life / s.max; ctx.strokeStyle = s.color; ctx.lineWidth = s.big ? 5 : 3; ctx.lineCap = 'round';
@@ -1539,7 +1540,7 @@
     if (t > 2.25) { ctx.save(); ctx.globalAlpha = (t - 2.25) * .7; ctx.strokeStyle = colors.purple; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; line(u.x + Math.cos(a) * 55, u.y + Math.sin(a) * 55, u.x + Math.cos(a) * 130, u.y + Math.sin(a) * 130, colors.purple); } ctx.restore(); }
   }
   function makeEnemy(x,y,hp,id) {
-    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,infinityCompression:0,infinityPressure:0,infinitySide:0,infinityCrushRemainder:0,infinityCrushClock:0,infinityCrushText:0,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
+    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,infinityCompression:0,infinityPressure:0,infinitySide:0,infinityCrushRemainder:0,infinityCrushClock:0,infinityCrushText:0,infinityStruggleWeight:0,infinityStrugglePhase:0,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
   }
   function createEnemies(session) {
     const list=session==='training'?Array.from({length:training.count},(_,i)=>[540+i*Math.min(210,2530/Math.max(1,training.count-1)),FLOOR]):settings.dummies?state.map.level.enemies:[];
@@ -1630,6 +1631,75 @@
     const pose=e.motion?.pose;if(!pose)return null;
     return {x:e.x+(e.motion.face||e.face)*pose.hand[0]*PLAYER_SCALE*infinityEnemyWidth(e),y:e.y+pose.hand[1]*PLAYER_SCALE};
   }
+  function updateInfinityStruggle(e,dt){
+    const active=e.infinityPressure>0&&infinityActive(e.bypassInfinity)&&!e.gravityHeld;
+    const target=active?1:0,rate=active?18:10;
+    e.infinityStruggleWeight=(e.infinityStruggleWeight||0)+(target-(e.infinityStruggleWeight||0))*(1-Math.exp(-rate*dt));
+    if(e.infinityStruggleWeight<.001)e.infinityStruggleWeight=0;
+    if(e.infinityStruggleWeight>0)e.infinityStrugglePhase=(e.infinityStrugglePhase||0)+dt*(3+5*(e.infinityCompression||0))*Math.PI*2;
+  }
+  function enemyCrushPose(e){
+    const c=clamp01(e.infinityCompression||0),phase=e.infinityStrugglePhase||0,force=.35+2.7*c*c;
+    const shiver=Math.sin(phase)*force,heave=Math.sin(phase*.39),step=Math.sin(phase*.53);
+    const shoulder=-78+11*c,hip=-46+9*c;
+    return fitPlayerLegs(fitPlayerArms({...STANDING_POSE,
+      hip:[-3+heave*c,hip],shoulder:[-3+shiver*.4,shoulder],neck:[-3+shiver*.6,shoulder-7],
+      head:[-2+shiver*.85,-98+14*c+heave*c*1.4+Math.sin(phase*1.17)*c*c*2.6],
+      hand:[29+4*c+shiver*.6,shoulder-4+Math.sin(phase+.7)*c*(3+2*c)],
+      otherHand:[-20+Math.sin(phase*.91)*c*2,shoulder+9+heave*c*3],
+      frontFoot:[15+2*c,-Math.max(0,step)*(1+5*c)],backFoot:[-13,-Math.max(0,-step)*c*2]
+    }));
+  }
+  function enemyDisplayPose(e){
+    const base=e.motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:0,air:e.grounded?0:1,guard:0,crouch:0});
+    const weight=e.infinityStruggleWeight||0;
+    if(weight<=0||!infinityActive(e.bypassInfinity)||e.gravityHeld)return base;
+    return fitPlayerLegs(fitPlayerArms(blendPose(base,enemyCrushPose(e),weight)));
+  }
+  function startInfinityCrushDeath(e){
+    state.crushBursts.push({x:e.x,y:e.y,t:0,life:1.15,width:infinityEnemyWidth(e),face:e.motion?.face||e.face,
+      side:e.infinitySide||1,pose:blendPose(enemyDisplayPose(e),enemyDisplayPose(e),0),seed:e.id,awake:!!state.player.infinity.awakened});
+    if(state.crushBursts.length>10)state.crushBursts.shift();
+    shake(5+(e.infinityCompression||0)*3);sfx('hit');
+  }
+  function drawInfinityCrushBurst(fx){
+    const t=fx.t,fade=clamp01((fx.life-t)/.65),snap=clamp01((t-.08)/.16),out=Math.max(0,t-.16);
+    const ink=fx.awake?'#b98925':'#348fae',fringe=fx.awake?'#ffe6a1':'#9471cc',cx=fx.x,cy=fx.y-67;
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    // Hold the final strained silhouette for an instant, then crush it to a seam.
+    if(t<.18){
+      const w=fx.width*Math.max(.06,1-t/.18),p=fx.pose;
+      ctx.save();ctx.globalAlpha=1-t/.2;ctx.translate(fx.x,fx.y);ctx.scale(fx.face*PLAYER_SCALE*w,PLAYER_SCALE);
+      for(const [a,b]of [['hip','shoulder'],['shoulder','neck'],['shoulder','elbow'],['elbow','hand'],['shoulder','otherElbow'],['otherElbow','otherHand'],['hip','frontKnee'],['frontKnee','frontFoot'],['hip','backKnee'],['backKnee','backFoot']])line(...p[a],...p[b],'#425f69',4);
+      circle(...p.head,11,'#fff7e1');ctx.strokeStyle='#496878';ctx.lineWidth=3;ctx.beginPath();ctx.arc(...p.head,11,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+    const flash=Math.max(0,1-Math.abs(t-.14)/.24);
+    if(flash>0){
+      glow(cx,cy,76,fringe,flash*.65);glow(cx,cy,34,'#fff9dd',flash*.9);
+      ctx.globalAlpha=flash;line(cx,fx.y-139,cx,fx.y-4,fringe,12*flash+2);line(cx,fx.y-135,cx,fx.y-8,ink,6*flash+1);line(cx,fx.y-130,cx,fx.y-12,'#fffbe6',2.8);
+      for(const side of [-1,1]){line(cx,cy,cx+side*(23+snap*21),cy+side*9,fringe,3.5);line(cx,cy,cx+side*(16+snap*15),cy-side*21,ink,2.5);}
+    }
+    // Opposing folds snap inward; the aftermath travels outward as abstract light fragments.
+    ctx.globalAlpha=fade*(1-snap)*.9;
+    for(const side of [-1,1])for(let i=0;i<3;i++){
+      const x=cx+side*(12+(1-snap)*(23+i*7)),y=cy+(i-1)*24;
+      ctx.strokeStyle=i%2?fringe:ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+side*10,y-15);ctx.lineTo(x,y);ctx.lineTo(x+side*9,y+15);ctx.stroke();
+    }
+    const count=settings.particles?20:7;
+    for(let i=0;i<count;i++){
+      const a=i*2.399+fx.seed*.31,speed=35+(i%6)*19,vx=Math.cos(a)*speed-fx.side*26,vy=Math.sin(a)*speed*.65-22;
+      const x=cx+vx*out,y=cy+(i%5-2)*13+vy*out+out*out*55,size=(2+i%3)*fade;
+      ctx.globalAlpha=fade*Math.min(1,out*12)*(.65+(i%3)*.15);ctx.strokeStyle=i%3===0?'#a38d54':i%2?ink:fringe;ctx.lineWidth=2.2;
+      ctx.beginPath();ctx.moveTo(x-size,y-size*1.8);ctx.lineTo(x+size*.5,y);ctx.lineTo(x-size*.2,y+size*2);ctx.stroke();
+    }
+    if(out>0){
+      ctx.globalAlpha=fade*.85;line(cx-14-out*64,fx.y-2,cx+14+out*64,fx.y-2,ink,3*fade);
+      for(let i=0;i<(settings.particles?6:3);i++){const x=cx-fx.side*(8+i*8+out*38),y=fx.y-5-Math.sin(i+out*3)*7;line(x,y,x-fx.side*(7+out*13),y-2,fringe,1.5*fade);}
+    }
+    ctx.restore();
+  }
+  function drawInfinityCrushBursts(){for(const fx of state.crushBursts)drawInfinityCrushBurst(fx);}
+
   function infinityEnemyWidth(e){return 1-.76*(e.infinityCompression||0);}
   function updateInfinityCrush(e,dt,before,compression,pressing){
     if(!pressing||dt<=0){e.infinityCrushRemainder=0;e.infinityCrushClock=0;e.infinityCrushText=0;return;}
@@ -1647,13 +1717,13 @@
       const available=active&&!e.bypassInfinity&&Math.abs(e.y-p.y)<105;
       const before=e.infinityCompression||0;
       e.infinityPressure=0;
-      if(!available){e.infinityCompression=0;e.infinitySide=0;updateInfinityCrush(e,dt,before,0,false);continue;}
+      if(!available){e.infinityCompression=0;e.infinitySide=0;updateInfinityCrush(e,dt,before,0,false);updateInfinityStruggle(e,dt);continue;}
       const oldPlayer=Math.abs(p.x-previousPlayerX)>140?p.x:previousPlayerX;
       const side=Math.sign(e.x-oldPlayer)||e.infinitySide||-e.face||1;
       e.infinitySide=side;
       const normalGap=B.infinityApproachGap,distance=(e.x-p.x)*side;
       if(e.gravityHeld){
-        e.infinityCompression=0;updateInfinityCrush(e,dt,before,0,false);
+        e.infinityCompression=0;updateInfinityCrush(e,dt,before,0,false);updateInfinityStruggle(e,dt);
         if(distance<normalGap){p.x=e.x-side*normalGap;if(p.vx*side>0)p.vx=0;}
         continue;
       }
@@ -1672,6 +1742,7 @@
         if(e.vx*side<0)e.vx=0;
       }
       if(pressing&&space<normalGap+1){e.infinityPressure=Math.max(.2,compression);e.infinityStrike=null;}
+      updateInfinityStruggle(e,dt);
       updateInfinityCrush(e,dt,before,compression,pressing&&Math.abs(e.x-wall)<.5);
       // The visible hand uses the corrected position immediately, even at zero dt.
       if(e.motion?.pose)e.motion.pose=limitInfinityFist(e,e.motion.pose);
@@ -1708,12 +1779,26 @@
   }
   function drawInfinityPressure(e){
     if(!(e.infinityPressure>0))return;
-    const side=e.infinitySide||1,width=13*infinityEnemyWidth(e);
+    const side=e.infinitySide||1,width=13*infinityEnemyWidth(e),c=e.infinityCompression||0,phase=e.infinityStrugglePhase||0;
     const surface={x:e.x-side*width,y:e.y-69},tip={x:surface.x-side*12,y:surface.y};
     drawInfiniteGap(surface,tip,.6+e.infinityPressure*.4);
     ctx.save();ctx.globalAlpha=.25+e.infinityPressure*.35;ctx.lineWidth=1.5;ctx.strokeStyle='#5c8ba1';
     const wall=side>0?WORLD-26:21;
     for(let i=0;i<4;i++){const y=e.y-109+i*26;ctx.beginPath();ctx.moveTo(wall+side*5,y-8);ctx.lineTo(wall,y);ctx.lineTo(wall+side*6,y+10);ctx.stroke();}
+    const n=settings.particles?6:3;
+    for(let i=0;i<n;i++){
+      const travel=(phase*.065+i*.173)%1,y=e.y-108+i*13+Math.sin(phase*.35+i)*c*3;
+      const x=e.x-side*(width+5+(1-travel)*23),reach=5+8*c;
+      ctx.globalAlpha=(.25+.5*c)*Math.sin(travel*Math.PI);line(x-side*reach,y-2*c,x,y,'#83c6da',1.2+c*.7);
+      if(c>.4){line(x,y,x-side*4,y+3,'#b39bc9',1.1);}
+    }
+    if(e.grounded){
+      for(let i=0;i<(settings.particles?5:2);i++){
+        const q=(phase*.045+i*.23)%1,x=e.x-side*(5+q*(10+14*c)),y=e.y-3-Math.sin(q*Math.PI)*(3+7*c);
+        ctx.globalAlpha=(1-q)*c*.7;line(x,y,x-side*(3+q*4),y+1,'#a59b87',1+c*.6);
+      }
+      ctx.globalAlpha=.3+c*.35;line(e.x-10,e.y-1,e.x+10,e.y-1,'#c5b9a2',1.5);
+    }
     ctx.restore();
   }
 
@@ -1993,7 +2078,7 @@
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
-    kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead, grounded:e.grounded, blinkCharges:e.blinkCharges,blinkCount:e.blinkCount,blinkTime:e.blinkTime,windup:e.windup,castKind:e.castKind,infinityCompression:e.infinityCompression||0,infinityPressure:e.infinityPressure||0 })), settings: { ...settings }, training: { ...training } }) });
+    kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead, grounded:e.grounded, blinkCharges:e.blinkCharges,blinkCount:e.blinkCount,blinkTime:e.blinkTime,windup:e.windup,castKind:e.castKind,infinityCompression:e.infinityCompression||0,infinityPressure:e.infinityPressure||0,infinityStruggleWeight:e.infinityStruggleWeight||0,infinityStrugglePhase:e.infinityStrugglePhase||0 })), settings: { ...settings }, training: { ...training } }) });
   refreshHome();
   requestAnimationFrame(frame);
 })();
