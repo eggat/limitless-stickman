@@ -147,8 +147,8 @@
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
-        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人靠近時會像芝諾的烏龜般越來越慢，近戰與飛行攻擊停在身前。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落、場景機關與自己的芷爆炸照原規則扣血。每次重新開始重置被動。</p></article>
-          <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
+        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人靠近時會像芝諾的烏龜般越來越慢，近戰與飛行攻擊停在身前。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障不會扣血，也不消耗無下限。每次重新開始重置被動。</p></article>
+          <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
@@ -448,10 +448,12 @@
         // Attraction cancels old launch momentum so the next close strike can connect.
         if(blue){e.vx=0;e.vy=0;e.repel=0;e.trail=[];state.pullTrails.push({fromX,fromY,toX:e.x,toY:e.y-88,dual:red,life:.24,max:.24});if(state.pullTrails.length>24)state.pullTrails.shift();}
         damage(e, attackDamage, red ? 0 : p.face * 95, red&&blue?(p.comboIndex===0?colors.blue:p.comboIndex===1?colors.red:colors.purple):red?colors.red:blue?colors.blue:colors.mint,undefined,{combo:p.comboIndex,dual:red&&blue,blue,red,face:p.face});
+        if(red&&!blue&&!e.dead)repelEnemy(e,p.x,p.y-60,B.redMeleeRepel,p.face);
         hits++;
       }
     }
     meleeTargets(red,blue,attackDamage);
+    if(hits&&red&&!blue)repulsionWave(p.x+p.face*62,p.y-60,170);
     if (hits) { shake(red ? (p.comboIndex===2?8:4) : 3); sfx('hit'); }
   }
   function secondary() {
@@ -1630,8 +1632,9 @@
 
   function hurtPlayer(amount,sourceX,force=220,unblockable=false,options={}) {
     const p=state.player;if(state.mode!=='play'||!Number.isFinite(amount)||amount<=0)return false;
+    if(options.kind==='hazard'&&p.infinity)return false;
     awakenInfinity();if(p.hurt>0)return false;
-    if(options.kind!=='hazard'&&infinityActive(options.bypassInfinity)){amount=absorbInfinity(amount,sourceX);if(amount<=0)return false;}
+    if(infinityActive(options.bypassInfinity)){amount=absorbInfinity(amount,sourceX);if(amount<=0)return false;}
     if(!unblockable&&p.block&&(sourceX-p.x)*p.face>-12){ring(p.x+p.face*30,p.y-50,colors.mint,46,.3);burst(p.x+p.face*32,p.y-45,colors.mint,7,140);sfx('block');return false;}
     p.hp=Math.max(0,Math.round((p.hp-amount)*100)/100);awakenInfinity();p.hurt=.85;p.vx=(Math.sign(p.x-sourceX)||-p.face)*force;p.vy=Math.min(p.vy,-Math.min(230,force*.35));
     burst(p.x,p.y-50,colors.red,12,180);floatText(p.x,p.y-125,`−${amount}`,colors.red);shake(5);sfx('hit');if(p.hp<=0)finish(false);return true;
