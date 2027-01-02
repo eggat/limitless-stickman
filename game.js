@@ -147,7 +147,7 @@
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
-        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人靠近時會像芝諾的烏龜般越來越慢，近戰與飛行攻擊停在身前。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障不會扣血，也不消耗無下限。每次重新開始重置被動。</p></article>
+        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；貼身的細密空間折線呈現無限分割。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障不會扣血，也不消耗無下限。每次重新開始重置被動。</p></article>
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
@@ -534,6 +534,7 @@
   function damage(e, amount, force, color, label, melee=null) {
     if (e.dead) return;
     state.impacts.push({x:e.x,y:e.y-88,color,life:.24,max:.24,big:amount>=65,melee});if(melee)beginEnemyHit(e,melee);else e.hitReaction=null;
+    e.infinityStrike=null;
     e.hp = Math.max(0, Math.round((e.hp - amount)*100)/100); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
     burst(e.x, e.y - 88, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
@@ -1360,6 +1361,8 @@
       for(const key of ['hip','backFoot','frontFoot'])pose[key]=[pose[key][0]+(base[key][0]-pose[key][0])*lowerWeight,pose[key][1]+(base[key][1]-pose[key][1])*lowerWeight];
     }else if(e.repel>0){
       pose={...base,hand:[-22,-72],otherHand:[25,-61],backFoot:[-17,-13],frontFoot:[19,-19]};
+    }else if(e.infinityStrike){
+      pose=infinityStrikePose(e,base);
     }else if(e.attacking>0){
       const elapsed=Math.min(.28,.3-e.attacking);
       pose=meleePose(e.castKind==='bolt'?1:0,elapsed);
@@ -1382,7 +1385,7 @@
     motion.face=face;
     const target=enemyTargetPose(e,motion),alpha=1-Math.exp(-(e.hitReaction?65:e.attacking>0?48:20)*dt);
     motion.pose=motion.pose?blendPose(motion.pose,target,alpha):target;
-    motion.pose=fitPlayerLegs(fitPlayerArms(motion.pose));
+    motion.pose=limitInfinityFist(e,fitPlayerLegs(fitPlayerArms(motion.pose)));
   }
   function drawEnemyActor(e){
     const motion=e.motion,pose=motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:0,air:e.grounded?0:1,guard:0,crouch:0}),face=motion?.face||e.face;
@@ -1534,7 +1537,7 @@
     if (t > 2.25) { ctx.save(); ctx.globalAlpha = (t - 2.25) * .7; ctx.strokeStyle = colors.purple; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; line(u.x + Math.cos(a) * 55, u.y + Math.sin(a) * 55, u.x + Math.cos(a) * 130, u.y + Math.sin(a) * 130, colors.purple); } ctx.restore(); }
   }
   function makeEnemy(x,y,hp,id) {
-    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
+    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
   }
   function createEnemies(session) {
     const list=session==='training'?Array.from({length:training.count},(_,i)=>[540+i*Math.min(210,2530/Math.max(1,training.count-1)),FLOOR]):settings.dummies?state.map.level.enemies:[];
@@ -1586,31 +1589,82 @@
     a.pulse=Math.max(0,a.pulse-dt*3.5);a.awakening=Math.max(0,a.awakening-dt);
     for(const hit of a.contacts)hit.life-=dt;a.contacts=a.contacts.filter(hit=>hit.life>0);
   }
+  function infinitySurface(side,y){
+    const p=state.player,pose=p.motion?.pose;let boundary=p.x+side*4;
+    if(pose){
+      const face=state.ultimate?.face||p.face,point=k=>({x:p.x+face*pose[k][0]*PLAYER_SCALE,y:p.y+pose[k][1]*PLAYER_SCALE});
+      for(const [a,b]of [['hip','shoulder'],['shoulder','neck']]){
+        const u=point(a),v=point(b),q=(y-u.y)/(v.y-u.y);
+        if(q>=0&&q<=1){const x=u.x+(v.x-u.x)*q+side*3.5;if((x-boundary)*side>0)boundary=x;}
+      }
+      const head=point('head'),dy=y-head.y,r=10.5*PLAYER_SCALE;
+      if(Math.abs(dy)<r){const x=head.x+side*Math.sqrt(r*r-dy*dy);if((x-boundary)*side>0)boundary=x;}
+    }
+    return {x:boundary,y};
+  }
+  function beginInfinityStrike(e,kind='melee'){
+    if(!infinityActive(e.bypassInfinity))return;
+    e.infinityStrike={time:0,duration:.9,kind,face:e.face};e.vx*=.08;e.attacking=.3;e.dashTime=0;e.windup=0;
+  }
+  function infinityStrikePose(e,base){
+    const strike=e.infinityStrike,side=Math.sign(e.x-state.player.x)||-e.face,face=e.face;
+    const y=state.player.y-84,surface=infinitySurface(side,y),fistRadius=3.2*PLAYER_SCALE;
+    const target={x:surface.x+side*(fistRadius+B.infinityFistGap),y};
+    const pose=meleePose(0,.035),progress=1-Math.pow(.5,strike.time/.075);
+    const local=[(target.x-e.x)/(face*PLAYER_SCALE),(target.y-e.y)/PLAYER_SCALE];
+    pose.hand=[pose.hand[0]+(local[0]-pose.hand[0])*progress,pose.hand[1]+(local[1]-pose.hand[1])*progress];
+    for(const key of ['hip','backFoot','frontFoot'])pose[key]=[...base[key]];
+    return fitPlayerLegs(fitPlayerArms(pose));
+  }
+  function limitInfinityFist(e,pose){
+    if(!e.infinityStrike||!infinityActive(e.bypassInfinity))return pose;
+    const side=Math.sign(e.x-state.player.x)||-e.face,y=e.y+pose.hand[1]*PLAYER_SCALE,surface=infinitySurface(side,y);
+    const safe=surface.x+side*(3.2*PLAYER_SCALE+B.infinityFistGap),x=e.x+e.face*pose.hand[0]*PLAYER_SCALE;
+    if((x-safe)*side<0)pose.hand=[(safe-e.x)/(e.face*PLAYER_SCALE),pose.hand[1]];
+    return fitPlayerArms(pose);
+  }
+  function infinityFistPoint(e){
+    const pose=e.motion?.pose;if(!pose)return null;
+    return {x:e.x+(e.motion.face||e.face)*pose.hand[0]*PLAYER_SCALE,y:e.y+pose.hand[1]*PLAYER_SCALE};
+  }
+  function drawInfiniteGap(surface,tip,strength=1){
+    const dx=tip.x-surface.x,dy=tip.y-surface.y,length=Math.hypot(dx,dy);if(length<.25||length>80)return;
+    const nx=-dy/length,ny=dx/length;
+    ctx.save();ctx.strokeStyle=state.player.infinity.awakened?'#e8be64':'#2998b8';ctx.lineWidth=1.05;ctx.shadowColor='#c2f5ff';ctx.shadowBlur=3;
+    const n=settings.particles?5:3;
+    for(let i=0;i<n;i++){
+      const q=1-Math.pow(.5,i+1),x=tip.x-dx*q,y=tip.y-dy*q,r=6+i*1.7;
+      ctx.globalAlpha=strength*(.8-i*.12);
+      ctx.beginPath();ctx.moveTo(x+nx*r,y+ny*r);ctx.quadraticCurveTo(x+dx*.11,y+dy*.11,x-nx*r,y-ny*r);ctx.stroke();
+    }
+    ctx.globalAlpha=strength*.38;line(tip.x,tip.y,surface.x,surface.y,'#41b3d2',.8);ctx.restore();
+  }
   function drawInfinity(){
     const p=state.player,a=p?.infinity;if(!a)return;
-    const active=infinityActive(),glowLevel=a.pulse*.65+(a.awakening>0?.5:0);
-    if(!active&&glowLevel<=0)return;
-    ctx.save();ctx.translate(p.x,p.y-62);ctx.strokeStyle=a.awakened?'#d3edff':'#52b6d7';
-    ctx.globalAlpha=active?(a.awakened?.2:.09):0;ctx.lineWidth=a.awakened?1.7:1;
-    ctx.beginPath();ctx.ellipse(0,0,99,100,0,0,Math.PI*2);ctx.stroke();
-    if(glowLevel>0){glow(0,0,128,'#67c9e5',glowLevel*.25);ctx.globalAlpha=glowLevel*.45;ctx.beginPath();ctx.ellipse(0,0,105,106,0,0,Math.PI*2);ctx.stroke();}
-    for(const hit of a.contacts){
-      const fade=hit.life/hit.max;
-      for(let i=0;i<(settings.particles?4:2);i++){
-        ctx.globalAlpha=fade*(.72-i*.12);ctx.strokeStyle=i%2?'#dcf6ff':'#3cadd8';ctx.lineWidth=i?1.2:2.3;
-        ctx.beginPath();ctx.ellipse(0,0,86+i*6,92+i*6,0,hit.angle-.43,hit.angle+.43);ctx.stroke();
-      }
+    if(a.awakening>0)glow(p.x,p.y-68,75,'#b9e5fa',Math.min(.3,a.awakening*.2));
+    if(!infinityActive())return;
+    for(const e of state.enemies)if(!e.dead&&e.infinityStrike){
+      const tip=infinityFistPoint(e);if(!tip)continue;
+      const side=Math.sign(e.x-p.x)||-e.face,surface=infinitySurface(side,tip.y);
+      const edge={x:tip.x-side*3.2*PLAYER_SCALE,y:tip.y};
+      drawInfiniteGap(surface,edge,.65+Math.min(1,e.infinityStrike.time*3)*.35);
     }
-    if(a.awakened){ctx.globalAlpha=.24+glowLevel*.25;ctx.strokeStyle='#b5d9ff';ctx.setLineDash([3,15]);ctx.beginPath();ctx.ellipse(0,0,111,112,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
-    ctx.restore();
+    for(const s of state.hostiles)if(s.infinityStopped){
+      const side=Math.sign(s.x-p.x)||1,surface=infinitySurface(side,s.y);
+      drawInfiniteGap(surface,{x:s.x-side*8,y:s.y},Math.min(1,s.stopTime/.3));
+    }
+    for(const hit of a.contacts){
+      const side=hit.angle===0?1:-1,surface=infinitySurface(side,p.y-84);
+      drawInfiniteGap(surface,{x:surface.x+side*11,y:surface.y},hit.life/hit.max*.35);
+    }
   }
   function enforceInfinitySpacing(e,oldX,dt){
     if(!infinityActive(e.bypassInfinity)||e.gravityHeld||e.hit>0||e.repel>0||Math.abs(e.y-state.player.y)>100)return;
     const p=state.player,previous=Math.abs(oldX-p.x),current=Math.abs(e.x-p.x);
-    if(current>=previous||previous>=180)return;
-    const direction=Math.sign(oldX-p.x)||-e.face,scale=Math.max(.015,Math.min(1,(previous-98)/70));
-    e.x=oldX+(e.x-oldX)*scale;e.vx*=scale;
-    if((e.x-p.x)*direction<98)e.x=p.x+direction*98;
+    if(current>=previous||previous>=92)return;
+    const direction=Math.sign(oldX-p.x)||-e.face,gap=Math.max(0,previous-B.infinityApproachGap);
+    const scale=Math.max(.025,Math.min(1,gap/36)),step=Math.min(Math.abs(e.x-oldX)*scale,gap*.78);
+    e.x=oldX-direction*step;e.vx*=scale;
   }
   function updateHostiles(dt){
     const p=state.player;
@@ -1619,13 +1673,13 @@
       if(s.infinityStopped){s.stopTime-=dt;if(s.stopTime<=0)s.life=0;continue;}
       const distance=Math.hypot(s.x-p.x,s.y-(p.y-50)),protectedNow=infinityActive(s.bypassInfinity);
       const approaching=(p.x-s.x)*s.vx+(p.y-50-s.y)*s.vy>0;
-      const speed=protectedNow&&approaching?Math.max(.06,Math.min(1,(distance-82)/95)):1;
+      const speed=protectedNow&&approaching?Math.max(.018,Math.min(1,(distance-14)/80)):1;s.infinitySpeed=speed;
       s.x+=s.vx*dt*speed;s.y+=s.vy*dt*speed;
       const contact=segmentDistance(p.x,p.y-50,ox,oy,s.x,s.y);
-      if(protectedNow&&contact<111){
+      if(protectedNow&&contact<B.infinityBoltRadius){
         hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});
-        s.infinityStopped=true;s.stopTime=.3;s.vx=0;s.vy=0;s.oldX=s.x;s.oldY=s.y;
-      }else if(contact<32){hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});s.life=0;}
+        s.infinityStopped=true;s.stopTime=1.05;s.life=Math.max(s.life,1.05);s.vx=0;s.vy=0;s.oldX=s.x;s.oldY=s.y;
+      }else if(!protectedNow&&contact<32){hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});s.life=0;}
     }
     state.hostiles=state.hostiles.filter(s=>s.life>0&&s.x>-200&&s.x<WORLD+200);
   }
@@ -1639,7 +1693,7 @@
     p.hp=Math.max(0,Math.round((p.hp-amount)*100)/100);awakenInfinity();p.hurt=.85;p.vx=(Math.sign(p.x-sourceX)||-p.face)*force;p.vy=Math.min(p.vy,-Math.min(230,force*.35));
     burst(p.x,p.y-50,colors.red,12,180);floatText(p.x,p.y-125,`−${amount}`,colors.red);shake(5);sfx('hit');if(p.hp<=0)finish(false);return true;
   }
-  function hitPlayer(e) {if(Math.abs(e.x-state.player.x)<115&&Math.abs(e.y-state.player.y)<90)hurtPlayer(B.enemyMelee,e.x,240,false,{bypassInfinity:!!e.bypassInfinity});}
+  function hitPlayer(e) {if(Math.abs(e.x-state.player.x)<115&&Math.abs(e.y-state.player.y)<90){const protectedNow=infinityActive(e.bypassInfinity);hurtPlayer(B.enemyMelee,e.x,240,false,{bypassInfinity:!!e.bypassInfinity});if(protectedNow)beginInfinityStrike(e);}}
   function damageTarget(target,amount,type) {
     if(target.dead||!target.active||target.type&&target.type!==type)return;
     // Energy seals react to the matching energy, rather than a health threshold.
@@ -1730,9 +1784,18 @@
       if(e.dead)continue;
       if(e.hitReaction){e.hitReaction.time+=dt;if(e.hitReaction.time>=e.hitReaction.duration)e.hitReaction=null;}
       e.flash=Math.max(0,e.flash-dt);e.hit=Math.max(0,e.hit-dt);e.attacking=Math.max(0,e.attacking-dt);e.repel=Math.max(0,e.repel-dt);e.portalCd=Math.max(0,e.portalCd-dt);e.pulseHurt=Math.max(0,(e.pulseHurt||0)-dt);
-      if(e.gravityHeld){e.windup=0;e.attacking=0;e.blinkTime=0;updateEnemyMotion(e,dt);continue;}
+      if(e.gravityHeld){e.infinityStrike=null;e.windup=0;e.attacking=0;e.blinkTime=0;updateEnemyMotion(e,dt);continue;}
       const active=(state.session==='training'?training.enemyAttack:settings.enemyAttack),dx=p.x-e.x,dy=p.y-e.y,distance=Math.abs(dx);
       e.face=dx>=0?1:-1;e.dashCd=Math.max(0,e.dashCd-dt);e.rangedCd=Math.max(0,e.rangedCd-dt);e.timer-=dt;
+      if(e.infinityStrike){
+        const strike=e.infinityStrike;
+        if(!infinityActive(e.bypassInfinity)||e.hit>0||e.repel>0||distance>124||Math.abs(dy)>105||(p.x-e.x)*strike.face< -8){e.infinityStrike=null;e.attacking=.1;e.timer=.3;}
+        else{
+          strike.time+=dt;e.vx*=Math.exp(-8*dt);e.attacking=.3;
+          if(strike.time>=strike.duration){e.infinityStrike=null;e.attacking=.1;e.timer=.55;}
+          const oldX=e.x;advanceBody(e,dt);enforceInfinitySpacing(e,oldX,dt);updateEnemyMotion(e,dt);continue;
+        }
+      }
       if(active&&e.hit<=0&&e.repel<=0&&distance<900){
         if(e.blinkTime>0){
           e.blinkTime-=dt;e.vx*=Math.exp(-12*dt);
@@ -1741,12 +1804,12 @@
           const threat=state.projectiles.some(s=>(s.type==='purple'||s.type==='red')&&s.phase!=='field'&&Math.abs(s.x-e.x)<620&&Math.abs(s.y-(e.y-50))<150&&(s.vx||1)*(e.x-s.x)>0);
           if(e.blinkCharges>0&&state.elapsed>1.8+e.id*.12&&(distance<250||threat)&&e.grounded){e.blinkDest=safePoint(p.x-p.face*220);e.blinkTime=.45;e.windup=0;}
           else if(e.windup>0){e.windup-=dt;e.vx*=Math.exp(-16*dt);if(e.windup<=0){e.attacking=.3;if(e.castKind==='bolt'){const {x,y}=enemyHandAnchor(e),d=Math.max(1,Math.hypot(p.x-x,p.y-50-y));state.hostiles.push({x,y,oldX:x,oldY:y,vx:(p.x-x)/d*360,vy:(p.y-50-y)/d*360,life:5,owner:e.id,bypassInfinity:!!e.bypassInfinity});e.rangedCd=4.5;}else if(e.castKind==='dash'){e.dashTime=.28;e.dashCd=4.5;e.dashFace=e.face;e.dashContact=false;}else hitPlayer(e);e.timer=1.1;}}
-          else if(e.dashTime>0){e.dashTime-=dt;e.vx=e.dashFace*800;if(!e.dashContact&&Math.abs(p.x-e.x)<(infinityActive(e.bypassInfinity)?140:90)&&Math.abs(p.y-e.y)<85){e.dashContact=true;hurtPlayer(B.enemyDash,e.x,380,false,{bypassInfinity:!!e.bypassInfinity});}}
-          else if(e.timer<=0&&distance<110&&Math.abs(dy)<85){e.castKind='melee';e.windup=.45;}
+          else if(e.dashTime>0){e.dashTime-=dt;e.vx=e.dashFace*800;if(!e.dashContact&&Math.abs(p.x-e.x)<(infinityActive(e.bypassInfinity)?70:90)&&Math.abs(p.y-e.y)<85){e.dashContact=true;const protectedNow=infinityActive(e.bypassInfinity);hurtPlayer(B.enemyDash,e.x,380,false,{bypassInfinity:!!e.bypassInfinity});if(protectedNow)beginInfinityStrike(e,'dash');}}
+          else if(e.timer<=0&&distance<(infinityActive(e.bypassInfinity)?B.infinityStrikeRange:110)&&Math.abs(dy)<85){e.castKind='melee';e.windup=.45;}
           else if(e.dashCd<=0&&distance>145&&distance<340&&Math.abs(dy)<90&&e.grounded){e.castKind='dash';e.windup=.6;e.dashFace=e.face;}
           else if(e.rangedCd<=0&&distance>350&&distance<740&&Math.abs(dy)<135){e.castKind='bolt';e.windup=.65;}
           else{
-            const desired=distance>78?e.face*B.enemySpeed:0;e.vx+=(desired-e.vx)*Math.min(1,dt*8);
+            const desired=distance>(infinityActive(e.bypassInfinity)?50:78)?e.face*B.enemySpeed:0;e.vx+=(desired-e.vx)*Math.min(1,dt*8);
             if(e.grounded&&distance>100){const ahead=supportAt(e.x+e.face*65,e.y-8,e.y+35);if(!ahead||dy< -65){e.vy=-730;e.grounded=false;e.support=-1;}}
           }
         }
@@ -1808,7 +1871,7 @@
       if(e.windup>0&&e.castKind==='dash'){ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#d8874d';ctx.fillRect(e.x,e.y-45,e.face*230,22);ctx.restore();}
       if(!e.gravityHeld){ctx.strokeStyle=e.blinkCharges?'#4199a8':'#acb7ac';ctx.lineWidth=2;ctx.strokeRect(e.x+49,e.y-134,9,9);if(e.blinkCharges)circle(e.x+53.5,e.y-129.5,2.3,'#4199a8');}
     }
-    for(const s of state.hostiles){if(s.infinityStopped){ctx.save();ctx.globalAlpha=Math.max(0,s.stopTime/.3);glow(s.x,s.y,25,'#81d9f0',.5);circle(s.x,s.y,6,'#c3f3ff');ctx.strokeStyle='#58b9db';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(s.x,s.y,12,0,Math.PI*2);ctx.stroke();ctx.restore();continue;}glow(s.x,s.y,28,'#d38b4a',.35);line(s.x-s.vx*.04,s.y-s.vy*.04,s.x,s.y,'#db9861',4);circle(s.x,s.y,8,'#e6a65d');circle(s.x-2,s.y-2,3,'#fff7ce');}
+    for(const s of state.hostiles){const fade=s.infinityStopped?Math.min(1,s.stopTime/.35):1;ctx.save();ctx.globalAlpha=fade;glow(s.x,s.y,s.infinityStopped?18:28,'#d38b4a',s.infinityStopped?.22:.35);if(!s.infinityStopped){const speed=s.infinitySpeed??1;line(s.x-s.vx*.04*speed,s.y-s.vy*.04*speed,s.x,s.y,'#db9861',4);}circle(s.x,s.y,8,'#e6a65d');circle(s.x-2,s.y-2,3,'#fff7ce');ctx.restore();}
   }
 
   function frame(now) {
