@@ -27,7 +27,7 @@
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-    touchAttacking: false, touchBlocking: false, pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], crushBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
+    touchAttacking: false, touchBlocking: false, pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], purpleImpacts: [], purpleImpactSerial:0, crushBursts: [], map: null, stageId: 0, hostiles: [], enemyId: 0 };
   const FLOOR = 552; let END = 3300, WORLD = 3550;
   const GRAVITY_RADIUS = 660, GRAVITY_DURATION = B.blueDuration;
   const RED_BLAST_RADIUS = 480, GROUND_FUSION_TOLERANCE = 190, GROUND_BLAST_RADIUS = 900;
@@ -151,7 +151,7 @@
         <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁並持續受傷，壓得越扁傷害越高，掙扎、顫動與壓力折線也越明顯；持續壓迫可壓死敵人，最後本體碎裂成火柴人碎片，掉落並揚起灰塵；退開便停止壓迫傷害，敵人會從回彈、扶穩重心到重新站穩，約一秒內自然回復外形；途中能順接走路與攻擊，再受擊則從當下姿勢接續反應。無下限失效後即可重疊。初始無下限值為 100／100，與生命上限一致，和生命一樣直接以數值表示。受到多少敵人或機關傷害，就扣除多少無下限值；例如 10 點傷害扣 10 點。數值歸零後防護失效，超出剩餘防護值的傷害正常扣生命。停止受擊 3 秒後，每秒恢復 10 點，回滿 100 為止；再次受到敵人、機關或自身傷害便重新等待，暫停及直接大招期間不計時。恢復時身旁空間會逐漸折射、重影與收束，不形成護盾；防護值從零恢復時，會有一次明顯的空間收束並短暫顯示「防護已恢復」。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為無限防護值；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。一般球體半徑 140，蓄力時連續放大，滿蓄力半徑 230；球體、尾流、命中範圍及佈景破壞同步擴大。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，爆炸半徑擴大至 900，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。一般球體半徑 140，蓄力時連續放大，滿蓄力半徑 230；球體、尾流、命中範圍及佈景破壞同步擴大。命中會產生向前爆裂的衝擊波、碎屑與貼地塵浪；蓄力越高，衝擊、震動與碎塊飛散越強。建築會分塊崩散，擊破敵人會留下火柴人碎片，特效不追加傷害。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，爆炸半徑擴大至 900，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">${returnToSelection?'返回出戰選擇':'返回主選單'}</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = returnToSelection||closeModal;
@@ -206,7 +206,7 @@
     session = session === 'training' ? 'training' : 'stage';
     state.session=session;state.stageId=selectedStage;state.enemyId=0;state.map=window.BeyondCampaign.build(selectedStage,session==='training');END=state.map.end;WORLD=state.map.world;
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
-      hostiles: [], pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], crushBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
+      hostiles: [], pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], purpleImpacts: [], purpleImpactSerial:0, crushBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
       player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, waterClock:0,pulseHurt:0,wallHurt:0, infinity:newInfinity(),blueDash:null,dashCamera:0,motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
@@ -650,19 +650,21 @@
     const t = length ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length)) : 0;
     return Math.hypot(px - ax - dx * t, py - ay - dy * t);
   }
-  function destroyScenery(object, direction,blastX=null) {
+  function destroyScenery(object, direction,blastX=null,options={}) {
     if (object.destroyed) return;
     object.destroyed = true; state.destroyed++;
-    const violent=Number.isFinite(blastX);if(violent)object.collapse={t:0,life:.9,delay:Math.min(.18,Math.abs(object.x-blastX)/GROUND_BLAST_RADIUS*.18),direction};
+    const violent=Number.isFinite(blastX)||!!options.purple,power=Math.max(1,Math.min(2,options.power||1)),charge=power-1;
+    if(violent)object.collapse={t:0,life:options.purple?1.05+charge*.3:.9,delay:Number.isFinite(blastX)?Math.min(.18,Math.abs(object.x-blastX)/GROUND_BLAST_RADIUS*.18):0,direction,power,chunks:buildPurpleCollapse(object,direction,power)};
+    if(options.purple)purpleImpact(object.x,object.y-object.h*.45,power,direction,'building');
     ring(object.x, object.y - object.h * .45, '#b583f2', object.w + 75, .65);
     burst(object.x, object.y - object.h * .4, '#a67bcd', 30, 320);
-    const amount = settings.particles ? (violent?(touchMode?18:22):16) : (violent?6:5);
+    const amount = settings.particles ? (violent?Math.round((touchMode?18:22)+charge*(touchMode?8:12)):16) : (violent?6:5);
     for (let i = 0; i < amount; i++) {
       if (state.debris.length >= 220) break;
       state.debris.push({ x: object.x + (Math.random() - .5) * object.w, y: object.y - Math.random() * object.h,
-        vx: direction * ((violent?240:100) + Math.random() * (violent?580:400)), vy: -(violent?180:80) - Math.random() * (violent?450:340),
-        w: 5 + Math.random() * (violent&&i<4?34:19), h: 5 + Math.random() * (violent&&i<4?48:24), angle: Math.random() * 6,
-        spin: (Math.random() - .5) * 10, life: 4, color: i % 3 === 0 ? '#b18ada' : '#8d809f' });
+        vx: direction * ((violent?240:100) + Math.random() * (violent?580:400))*(1+charge*.55), vy: (-(violent?180:80) - Math.random() * (violent?450:340))*(1+charge*.3),
+        w: 5 + Math.random() * (violent&&i<4?34+charge*15:19), h: 5 + Math.random() * (violent&&i<4?48+charge*18:24), angle: Math.random() * 6,
+        spin: (Math.random() - .5) * 10, life: 4, color: violent?(i%3===0?'#d0c7c0':object.type==='tree'?'#92846c':'#8b8792'):(i % 3 === 0 ? '#b18ada' : '#8d809f') });
     }
   }
   function updateProjectiles(dt, only=null) {
@@ -687,13 +689,13 @@
         s.hit.add(e);
         const direction = s.type === 'purple' ? Math.sign(s.vx) : Math.sign(e.x - s.x) || state.player.face;
         const ratio=s.damageRatio??B.purpleShotRatio;ultimateEnemyHit(e,ratio,direction*1200,`${Math.round(ratio*10000)/100}% · 貫穿`);
-        shake(s.type === 'purple' ? 16 : 6); sfx('hit');
+        purpleImpact(e.x,e.y-60,s.power||1,direction,'enemy',e);sfx('hit');
       }
       if (s.type === 'purple') {
-        for(const target of state.map.targets)if(!s.hit.has(target)&&segmentDistance(target.x,target.y,oldX,oldY,s.x,s.y)<s.r+35){s.hit.add(target);damageTarget(target,percentDamage(target,s.damageRatio??B.purpleShotRatio),'purple');}
+        for(const target of state.map.targets)if(!s.hit.has(target)&&segmentDistance(target.x,target.y,oldX,oldY,s.x,s.y)<s.r+35){s.hit.add(target);if(damageTarget(target,percentDamage(target,s.damageRatio??B.purpleShotRatio),'purple'))purpleImpact(target.x,target.y,s.power||1,Math.sign(s.vx),'mechanism');}
         const minX = Math.min(oldX, s.x) - s.r, maxX = Math.max(oldX, s.x) + s.r;
         for (const object of state.scenery) if (!object.destroyed && object.x + object.w / 2 > minX && object.x - object.w / 2 < maxX &&
-          s.y + s.r > object.y - object.h && s.y - s.r < object.y + 20) destroyScenery(object, Math.sign(s.vx));
+          s.y + s.r > object.y - object.h && s.y - s.r < object.y + 20) destroyScenery(object, Math.sign(s.vx),null,{purple:true,power:s.power||1});
         if (Math.abs(s.x - s.trailX) > 32) {
           state.scars.push({ x: s.x, w: 35 + Math.random() * 25, seed: state.scars.length }); s.trailX = s.x;
           if (state.scars.length > 240) state.scars.shift();
@@ -833,6 +835,7 @@
     for(const fx of state.dashTrails)fx.life-=dt;state.dashTrails=state.dashTrails.filter(fx=>fx.life>0);
     for(const fx of state.pullTrails)fx.life-=dt;state.pullTrails=state.pullTrails.filter(fx=>fx.life>0);
     for(const fx of state.ultimateBursts)fx.t+=dt;state.ultimateBursts=state.ultimateBursts.filter(fx=>fx.t<fx.life);
+    for(const fx of state.purpleImpacts)fx.t+=dt;state.purpleImpacts=state.purpleImpacts.filter(fx=>fx.t<fx.life);
     state.shake *= Math.exp(-9 * dt);
     for (const hit of state.impacts) hit.life -= dt; state.impacts = state.impacts.filter(hit=>hit.life>0);
     for (const p of state.particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-2 * dt); p.vy += 85 * dt; }
@@ -1049,6 +1052,75 @@
     ctx.restore();drawEnergyCrown(s.x,s.y,s.r*1.8,t,1);
     ctx.save();ctx.globalAlpha=.8;line(s.x-face*s.r*.65,s.y,s.x+face*s.r*1.3,s.y,'#fff4dc',2);ctx.restore();
   }
+  function purpleImpactProfile(power=1,kind='enemy'){
+    const charge=clamp01(power-1),large=kind==='building';
+    return {charge,reach:(large?215:165)*(1+charge*.8),life:(large?1.25:1)+charge*.35,
+      shake:16+charge*14+(large?3:0),fragments:settings.particles?Math.round((large?20:14)*(touchMode?.7:1)+charge*(touchMode?6:10)):5};
+  }
+  function purpleImpact(x,y,power=1,direction=1,kind='enemy',enemy=null){
+    power=Math.max(1,Math.min(2,power));const profile=purpleImpactProfile(power,kind);
+    let fx=state.purpleImpacts.find(f=>f.kind===kind&&f.direction===(direction||1)&&f.t<.075&&Math.hypot(f.x-x,f.y-y)<100);
+    if(fx){fx.power=Math.max(fx.power,power);fx.life=Math.max(fx.life,profile.life);fx.weight=Math.min(3,fx.weight+1);}
+    else{
+      fx={x,y,power,direction:direction||1,kind,t:0,life:profile.life,seed:++state.purpleImpactSerial,weight:1,bodies:[]};
+      state.purpleImpacts.push(fx);const cap=settings.particles?(touchMode?8:12):6;
+      if(state.purpleImpacts.length>cap)state.purpleImpacts.splice(0,state.purpleImpacts.length-cap);
+    }
+    if(enemy?.dead&&fx.bodies.length<2){
+      const body={x:enemy.x,y:enemy.y,face:enemy.motion?.face||enemy.face,width:enemyVisualWidth(enemy),side:-fx.direction,seed:enemy.id,pose:blendPose(enemyDisplayPose(enemy),enemyDisplayPose(enemy),0)};
+      body.fragments=buildCrushFragments(body).filter((_,i)=>settings.particles?(!touchMode||i%2===0):i%3===0).map(part=>({...part,vx:fx.direction*(150+profile.charge*220)+part.vx*(1+profile.charge*.7),vy:part.vy-60-profile.charge*60}));
+      fx.bodies.push(body);
+    }
+    shake(profile.shake);return fx;
+  }
+  function drawPurpleImpact(fx){
+    const style=purpleImpactProfile(fx.power,fx.kind),t=fx.t,q=clamp01(t/fx.life),fade=Math.pow(1-q,1.4),travel=1-Math.exp(-9*t),r=style.reach*travel;
+    const light=Math.max(0,1-t/.14),strength=1+Math.min(2,fx.weight-1)*.1;
+    ctx.save();ctx.translate(fx.x,fx.y);ctx.scale(fx.direction,1);ctx.lineCap='round';
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    glow(0,0,35+r*.55,'#a45bff',fade*.65);
+    if(light>0){glow(0,0,45+style.reach*.3,'#fff4db',light*.85);circle(0,0,12+30*(1-light),'#fff8ee');}
+    const waves=settings.particles?3:2;
+    for(let i=0;i<waves;i++){
+      const age=t-i*.045;if(age<0||age>.65)continue;
+      const front=style.reach*(1-Math.exp(-8*age))*(1-i*.12),alpha=(1-age/.65)*.8;
+      ctx.globalAlpha=alpha;ctx.strokeStyle=i%2?'#d6b8ff':'#fff0df';ctx.lineWidth=(1-age/.65)*(5+style.charge*5)+1;
+      ctx.beginPath();ctx.ellipse(front*.18,0,Math.max(1,front),Math.max(1,front*.65),0,-1.95,1.95);ctx.stroke();
+      ctx.globalAlpha=alpha*.3;ctx.strokeStyle='#9561f1';ctx.lineWidth=12+style.charge*10;ctx.stroke();
+    }
+    const rays=settings.particles?(touchMode?10:16):6;
+    for(let i=0;i<rays;i++){
+      const angle=-1.35+i/(rays-1)*2.7+Math.sin(fx.seed+i*3)*.08;
+      const distance=r*(.4+(i%4)*.11),length=(30+style.charge*40+i%3*13)*fade;
+      ctx.globalAlpha=fade*(i%3===0?.85:.45)*strength;
+      line(Math.cos(angle)*distance,Math.sin(angle)*distance*.7,Math.cos(angle)*(distance+length),Math.sin(angle)*(distance+length)*.7,i%3===0?'#fff1d5':i%2?'#bb92ff':'#ffb5e0',i%3===0?2.5+style.charge:1.2);
+    }
+    ctx.restore();
+    // Fragments and ground dust are material, with no hit boxes or extra damage.
+    for(let i=0;i<style.fragments;i++){
+      const angle=-1.45+(i*.618%1)*2.9,speed=95+(i%5)*33+style.charge*140,age=Math.max(0,t-.035);
+      const x=Math.cos(angle)*speed*age,y=Math.sin(angle)*speed*age*.7-75*age+220*age*age;
+      ctx.save();ctx.globalAlpha=fade*.85;ctx.translate(x,y);ctx.rotate(fx.seed+i+age*(i%2?4:-4));
+      const size=(2+i%4*1.3)*(1+style.charge*.35);ctx.fillStyle=i%4===0?'#e7d9c6':i%2?'#8c8596':'#b6aab9';
+      ctx.beginPath();ctx.moveTo(-size,-size*.5);ctx.lineTo(size*.7,-size);ctx.lineTo(size,size*.8);ctx.lineTo(-size*.6,size);ctx.closePath();ctx.fill();ctx.restore();
+    }
+    const ground=FLOOR-fx.y,dust=(1-Math.exp(-10*Math.max(0,t-.06)))*fade;
+    if(Math.abs(ground)<style.reach+40&&dust>.01){
+      const count=settings.particles?(touchMode?6:9):3;
+      for(let i=0;i<count;i++){
+        const portion=(i+1)/count,x=(portion*1.25-.2)*r*.92,puff=(13+portion*23)*(1+style.charge*.5);
+        ctx.globalAlpha=dust*(.48-portion*.15);ctx.fillStyle=i%3===0?'#c9b8ca':i%2?'#796c7c':'#aa96ad';
+        ctx.beginPath();ctx.ellipse(x,ground-puff*.22,puff*(1.5+portion*.4),puff*.66,-portion*.15,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=dust*.7;line(-r*.15,ground,r*.9,ground,'#d8b3f0',2+style.charge);
+    }
+    ctx.restore();
+    for(const body of fx.bodies){
+      const sample={...body,t};ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
+      for(const part of body.fragments){const p=crushFragmentState(sample,part);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);line(-part.length/2,0,part.length/2,0,part.head?'#ede9df':'#707775',part.head?2:3);ctx.restore();}
+      ctx.restore();
+    }
+  }
   function groundBlastEnvelope(time,radius=GROUND_BLAST_RADIUS){
     const t=Math.max(0,time);
     return {front:radius*(1-Math.exp(-7.5*t)),light:Math.max(0,1-t/.24),volume:(1-Math.exp(-22*t))*Math.exp(-3.5*t),plume:(1-Math.exp(-14*t))*Math.exp(-2.5*t),dust:(1-Math.exp(-9*Math.max(0,t-.1)))*Math.max(0,1-t/2.25),fade:Math.max(0,1-t/2.25)};
@@ -1122,9 +1194,34 @@
     }
     ctx.restore();
   }
+  function buildPurpleCollapse(object,direction,power=1){
+    const charge=clamp01(power-1),chunks=[],columns=settings.particles?3:2,rows=object.type==='building'?4:3;
+    for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+      const index=row*columns+col,wood=object.type==='tree',beam=object.type==='tower';
+      const w=object.w/columns*(wood?.5:beam?.25:.95),h=object.h/rows*(beam?1.1:.94);
+      chunks.push({x:-object.w/2+(col+.5)*object.w/columns,y:-object.h+(row+.5)*object.h/rows,w,h,
+        angle:beam?(col%2?.5:-.5):wood?Math.sin(index)*.35:0,
+        vx:direction*(28+(columns-col)*17+(rows-row)*12)*(1+charge*.9),vy:-(35+(rows-row)*22)*(1+charge*.5),
+        spin:(index%2?1:-1)*(.5+index%3*.35)*(1+charge*.8),pane:!wood&&!beam,
+        color:wood?'#9c9474':beam?'#8c9a99':index%3===0?'#d0c4d0':'#a49baa'});
+    }
+    return chunks;
+  }
   function drawSceneryCollapse(object,body,edge){
     const fx=object.collapse;if(!fx)return;
     const q=Math.max(0,Math.min(1,(fx.t-fx.delay)/fx.life));if(q>=1)return;
+    if(fx.chunks){
+      const age=Math.max(0,fx.t-fx.delay),fade=Math.pow(1-q,.6);
+      for(const part of fx.chunks){
+        const x=part.x+part.vx*age,y=Math.min(FLOOR-object.y-6,part.y+part.vy*age+360*age*age);
+        ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);ctx.rotate(part.angle+part.spin*age);
+        ctx.fillStyle=part.color;ctx.strokeStyle=edge;ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(-part.w/2,-part.h/2);ctx.lineTo(part.w*.42,-part.h*.47);ctx.lineTo(part.w/2,part.h*.35);ctx.lineTo(-part.w*.4,part.h/2);ctx.closePath();ctx.fill();ctx.stroke();
+        if(part.pane){ctx.globalAlpha=fade*.8;ctx.fillStyle='#ebe4dc';ctx.fillRect(-part.w*.2,-part.h*.23,Math.min(10,part.w*.4),Math.min(14,part.h*.4));}
+        ctx.restore();
+      }
+      return;
+    }
     ctx.save();ctx.globalAlpha=.9*(1-q);ctx.transform(1,0,fx.direction*q*.19,1,fx.direction*q*26,q*object.h*.45);
     const h=object.h*(1-q*.28);ctx.fillStyle=body;ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.fillRect(-object.w/2,-h,object.w,h);ctx.strokeRect(-object.w/2,-h,object.w,h);
     ctx.strokeStyle='#e7b5ed';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-object.w*.35,-h*.75);ctx.lineTo(object.w*.1,-h*.55);ctx.lineTo(-object.w*.12,-h*.35);ctx.lineTo(object.w*.4,-h*.13);ctx.stroke();
@@ -1568,6 +1665,7 @@
     if (state.ultimate){drawFusion(state.ultimate);drawUltimateCharge(state.ultimate);}
     for (const g of state.groundFusions) drawGroundFusion(g);
     for(const fx of state.ultimateBursts)drawUltimateBurst(fx);
+    for(const fx of state.purpleImpacts)drawPurpleImpact(fx);
     for (const r of state.rings) { ctx.save(); const progress = 1 - r.life / r.max; ctx.globalAlpha = (1 - progress) * .8; ctx.strokeStyle = r.color; ctx.lineWidth = 2 * (1 - progress) + .5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (.15 + .85 * progress), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     for (const p of state.particles) { ctx.globalAlpha = p.life / p.max; circle(p.x, p.y, p.r, p.color); } ctx.globalAlpha = 1;
     for (const d of state.debris) { ctx.save(); ctx.globalAlpha = Math.min(1, d.life); ctx.translate(d.x, d.y); ctx.rotate(d.angle); ctx.fillStyle = d.color; ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h); ctx.restore(); }
@@ -2138,13 +2236,14 @@
   }
   function hitPlayer(e) {if(Math.abs(e.x-state.player.x)<115&&Math.abs(e.y-state.player.y)<90){const protectedNow=infinityActive(e.bypassInfinity);hurtPlayer(B.enemyMelee,e.x,240,false,{bypassInfinity:!!e.bypassInfinity});if(protectedNow)beginInfinityStrike(e);}}
   function damageTarget(target,amount,type) {
-    if(target.dead||!target.active||target.type&&target.type!==type)return;
+    if(target.dead||!target.active||target.type&&target.type!==type)return false;
     // Energy seals react to the matching energy, rather than a health threshold.
     if(target.type)amount=target.hp;
     target.hp=Math.max(0,Math.round((target.hp-amount)*100)/100);target.flash=.18;
     state.impacts.push({x:target.x,y:target.y,color:colors[type]||colors.mint,life:.24,max:.24,big:true});
     burst(target.x,target.y,colors[type]||colors.mint,16,250);sfx('hit');
     if(target.hp<=0){target.dead=true;ring(target.x,target.y,state.map.level.theme.accent,115,.7);burst(target.x,target.y,'#e4c77e',26,360);shake(8);}
+    return true;
   }
   function meleeTargets(red,blue,amount) {
     const p=state.player;for(const t of state.map.targets){const dx=(t.x-p.x)*p.face;if(dx>-25&&dx<115&&Math.abs(t.y-(p.y-50))<95)damageTarget(t,amount,red?'red':blue?'blue':'normal');}
