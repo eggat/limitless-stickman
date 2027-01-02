@@ -55,6 +55,7 @@
     $('#rotate-screen').classList.toggle('hidden', !blocked);
     $('#game').inert = blocked;
     $('#modal').inert = blocked;
+    if(state.player)updateInfinityHUD();
   }
   async function requestLandscape() {
     if (!touchMode || orientationRequestPending) return;
@@ -116,12 +117,12 @@
     $('#modal-content').innerHTML = html;
     $('#modal').classList.remove('hidden');
     if (state.mode === 'play') state.mode = 'pause';
-    clearInput(); $('#close-modal').focus();
+    clearInput();if(state.mode==='pause')updateInfinityHUD(); $('#close-modal').focus();
   }
   function closeModal() {
     $('#modal').classList.add('hidden');
     if (modalReturn === 'play' && !['dead', 'win'].includes(state.mode)) state.mode = 'play';
-    priorFocus?.focus({ preventScroll: true });
+    if(state.player)updateInfinityHUD();priorFocus?.focus({ preventScroll: true });
   }
   function heading(eyebrow, title, desc) {
     return `<div class="modal-eyebrow">${eyebrow}</div><h2 id="modal-title">${title}</h2><p class="subtitle">${desc}</p>`;
@@ -147,7 +148,7 @@
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
-        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁並持續受傷，壓得越扁傷害越高，掙扎、顫動與壓力折線也越明顯；持續壓迫可壓死敵人，最後本體碎裂成火柴人碎片，掉落並揚起灰塵；退開便停止壓迫傷害，敵人會從回彈、扶穩重心到重新站穩，約一秒內自然回復外形；途中能順接走路與攻擊，再受擊則從當下姿勢接續反應。無下限失效後即可重疊。初始無下限值為 1000／1000，和生命一樣直接以數值表示。受到多少敵人或機關傷害，就扣除多少無下限值；例如 10 點傷害扣 10 點。數值歸零後防護失效，超出剩餘防護值的傷害正常扣生命。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為無限防護值；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
+        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁並持續受傷，壓得越扁傷害越高，掙扎、顫動與壓力折線也越明顯；持續壓迫可壓死敵人，最後本體碎裂成火柴人碎片，掉落並揚起灰塵；退開便停止壓迫傷害，敵人會從回彈、扶穩重心到重新站穩，約一秒內自然回復外形；途中能順接走路與攻擊，再受擊則從當下姿勢接續反應。無下限失效後即可重疊。初始無下限值為 100／100，與生命上限一致，和生命一樣直接以數值表示。受到多少敵人或機關傷害，就扣除多少無下限值；例如 10 點傷害扣 10 點。數值歸零後防護失效，超出剩餘防護值的傷害正常扣生命。停止受擊 3 秒後，每秒恢復 10 點，回滿 100 為止；再次受到敵人、機關或自身傷害便重新等待，暫停及直接大招期間不計時。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為無限防護值；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
@@ -605,7 +606,7 @@
     let selfDamage = 0;
     if (Math.hypot(p.x - g.x, p.y - 50 - g.y) <= GROUND_BLAST_RADIUS) {
       selfDamage = Math.round(p.maxHp * (1 - SAME_ORIGIN_REDUCTION));
-      p.hp = Math.max(0, p.hp - selfDamage);awakenInfinity(); p.hurt = .9; p.vx = (Math.sign(p.x - g.x) || -p.face) * 850; p.vy = -360;
+      noteInfinityHit();p.hp = Math.max(0, p.hp - selfDamage);awakenInfinity(); p.hurt = .9; p.vx = (Math.sign(p.x - g.x) || -p.face) * 850; p.vy = -360;
       floatText(p.x, p.y - 145, `−${selfDamage}`, '#f0bde7');
     }
     state.lastGroundBlast = { x: g.x, y: g.y, radius: GROUND_BLAST_RADIUS, selfDamage, kills: count };
@@ -783,6 +784,7 @@
       }
       updatePlayerMotion(dt);updateFX(dt);updateHUD();return;
     }
+    updateInfinityRegen(dt);
     state.elapsed += dt;
     for (const k of ['red', 'blue']) {
       const skill = state[k];
@@ -849,11 +851,7 @@
     updateIncantation();
     const p = state.player; if (!p) return;
     $('#objective').textContent=objectiveText();
-    const passive=p.infinity;
-    $('#infinity-label').textContent=passive.awakened?'真正的無下限':'無下限';
-    $('#infinity-count').textContent=passive.awakened?'∞':passive.value+' / '+passive.max;
-    $('#infinity-meter').style.width=(passive.awakened?100:Math.max(0,Math.min(100,passive.value/passive.max*100)))+'%';
-    $('#infinity-status').classList.toggle('awakened',passive.awakened);$('#infinity-status').classList.toggle('exhausted',!infinityActive());
+    updateInfinityHUD();
     $('#health').style.width = `${p.hp}%`; $('#hp-label').textContent = `${p.hp} / 100`;
     const red = state.red.active > 0, blue = state.blue.active > 0,recall=recallableBlue();
     $('#stance').textContent = state.ultimate ? (state.ultimate.charging?'蓄力 '+Math.round(state.ultimate.power*100)+'%':'術式融合中') : p.blueDash?'蒼 · 位移':red && blue ? '雙重附魔 · 共鳴' : red ? '赫' : blue ? '蒼' : p.block ? '格擋中' : '通常狀態';
@@ -1624,12 +1622,51 @@
     if(landing){if(body===state.player&&body.vy>320){burst(body.x,landing.y-2,'#8f9c7e',8,100);body.land=.14;}body.y=landing.y;body.vy=0;body.coyote=.1;}
     else body.coyote=Math.max(0,(body.coyote||0)-dt);
   }
-  function newInfinity(){return {value:B.infinityMax,max:B.infinityMax,blocked:0,awakened:false,pulse:0,awakening:0,contacts:[]};}
+  function noteInfinityHit(){
+    const a=state.player?.infinity;if(!a||a.awakened)return;
+    a.regenDelay=B.infinityRegenDelay;a.regenCarry=0;a.regenerating=false;
+  }
+  function updateInfinityRegen(dt){
+    const p=state.player,a=p?.infinity;
+    if(!a||state.mode!=='play'||orientationBlocked||state.ultimate||state.cinematic||p.hp<=0||dt<=0)return;
+    a.regenerating=false;
+    if(a.awakened){a.regenDelay=0;a.regenCarry=0;return;}
+    const waiting=Math.max(0,a.regenDelay||0),available=Math.max(0,dt-waiting);
+    a.regenDelay=Math.max(0,waiting-dt);
+    if(a.regenDelay<1e-10)a.regenDelay=0;
+    if(a.value>=a.max){a.value=a.max;a.regenCarry=0;return;}
+    if(available<=0)return;
+    const accrued=(a.regenCarry||0)+available*B.infinityRegenRate,gain=Math.floor((accrued+1e-8)*100)/100;
+    a.regenCarry=Math.max(0,accrued-gain);
+    a.value=Math.min(a.max,Math.round((a.value+gain)*100)/100);
+    a.regenerating=a.value<a.max;
+    if(a.value>=a.max)a.regenCarry=0;
+  }
+  function updateInfinityHUD(){
+    const p=state.player;if(!p?.infinity)return;
+    const passive=p.infinity;
+    $('#infinity-label').textContent=passive.awakened?'真正的無下限':'無下限';
+    $('#infinity-count').textContent=passive.awakened?'∞':passive.value+' / '+passive.max;
+    $('#infinity-meter').style.width=(passive.awakened?100:Math.max(0,Math.min(100,passive.value/passive.max*100)))+'%';
+    const recovery=infinityRecoveryStatus();$('#infinity-recovery').textContent=recovery.text;
+    $('#infinity-status').classList.toggle('regenerating',recovery.state==='regenerating');$('#infinity-status').classList.toggle('waiting',recovery.state==='waiting');$('#infinity-status').classList.toggle('regen-paused',recovery.state==='paused');
+    $('#infinity-status').classList.toggle('awakened',passive.awakened);$('#infinity-status').classList.toggle('exhausted',!infinityActive());
+  }
+  function infinityRecoveryStatus(){
+    const a=state.player.infinity;
+    if(a.awakened)return {state:'awakened',text:'已覺醒 · 無限防護'};
+    if(a.value>=a.max)return {state:'full',text:'已回滿'};
+    if(state.mode!=='play'||orientationBlocked||state.ultimate||state.cinematic)return {state:'paused',text:'恢復暫停'};
+    if(a.regenDelay>0)return {state:'waiting',text:'恢復等待 '+a.regenDelay.toFixed(1)+' 秒'};
+    return {state:'regenerating',text:'恢復中 +'+B.infinityRegenRate+'／秒'};
+  }
+
+  function newInfinity(){return {value:B.infinityMax,max:B.infinityMax,regenDelay:0,regenCarry:0,regenerating:false,blocked:0,awakened:false,pulse:0,awakening:0,contacts:[]};}
   function infinityActive(bypass=false){const p=state.player,a=p?.infinity;return !!(!bypass&&p.hp>0&&a&&(a.awakened||a.value>0));}
   function awakenInfinity(){
     const p=state.player,a=p?.infinity;
     if(!a||a.awakened||p.hp<=0||p.hp>B.infinityAwakenHp)return;
-    a.awakened=true;a.awakening=1.7;a.pulse=1;
+    a.awakened=true;a.regenDelay=0;a.regenCarry=0;a.regenerating=false;a.awakening=1.7;a.pulse=1;
     ring(p.x,p.y-60,'#8ddff1',145,1);ring(p.x,p.y-60,'#fff2b0',200,1.4);
     burst(p.x,p.y-65,'#c4eeff',settings.particles?32:6,170);
     floatText(p.x,p.y-174,'真正的無下限','#51b4d6');sfx('charge');
@@ -2007,7 +2044,7 @@
 
   function hurtPlayer(amount,sourceX,force=220,unblockable=false,options={}) {
     const p=state.player;if(state.mode!=='play'||!Number.isFinite(amount)||amount<=0)return false;
-    awakenInfinity();if(p.hurt>0)return false;
+    noteInfinityHit();awakenInfinity();if(p.hurt>0)return false;
     if(infinityActive(options.bypassInfinity)){amount=absorbInfinity(amount,sourceX);if(amount<=0)return false;}
     if(!unblockable&&p.block&&(sourceX-p.x)*p.face>-12){ring(p.x+p.face*30,p.y-50,colors.mint,46,.3);burst(p.x+p.face*32,p.y-45,colors.mint,7,140);sfx('block');return false;}
     p.hp=Math.max(0,Math.round((p.hp-amount)*100)/100);awakenInfinity();p.hurt=.85;p.vx=(Math.sign(p.x-sourceX)||-p.face)*force;p.vy=Math.min(p.vy,-Math.min(230,force*.35));
@@ -2024,7 +2061,7 @@
     if(target.hp<=0){target.dead=true;ring(target.x,target.y,state.map.level.theme.accent,115,.7);burst(target.x,target.y,'#e4c77e',26,360);shake(8);}
   }
   function meleeTargets(red,blue,amount) {
-    const p=state.player;for(const t of state.map.targets){const dx=(t.x-p.x)*p.face;if(dx>-25&&dx<(blue?520:115)&&Math.abs(t.y-(p.y-50))<(blue?155:95))damageTarget(t,amount,red?'red':blue?'blue':'normal');}
+    const p=state.player;for(const t of state.map.targets){const dx=(t.x-p.x)*p.face;if(dx>-25&&dx<115&&Math.abs(t.y-(p.y-50))<95)damageTarget(t,amount,red?'red':blue?'blue':'normal');}
   }
   function exitOpen() {
     if(state.session==='training')return false;
@@ -2063,7 +2100,7 @@
   }
   function respawnFromFall() {
     const m=state.map,p=state.player;m.fallCount++;
-    p.hp=Math.max(0,p.hp-14);awakenInfinity();floatText(p.x,p.y-40,'−14',colors.red);
+    noteInfinityHit();p.hp=Math.max(0,p.hp-14);awakenInfinity();floatText(p.x,p.y-40,'−14',colors.red);
     if(p.hp<=0){finish(false);return;}
     const safe=safePoint(m.checkpoint.x);p.x=safe.x;p.y=safe.y;p.vx=0;p.vy=0;p.grounded=true;p.support=-1;p.hurt=1.3;
     state.camera=Math.max(minimumCamera(),p.x-state.width*.3);if(m.level.race)m.wall=p.x-680;clearInput();
@@ -2203,7 +2240,7 @@
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
     meleeAnimation:{combo:state.player?.comboIndex,sequence:state.meleeSerial,pullTrails:state.pullTrails.length,settle:state.player?.meleeSettle||0},castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     charge:state.ultimate?{holding:state.ultimate.charging,time:state.ultimate.chargeTime,multiplier:state.ultimate.power}:null,blueDash:state.player?.blueDash?{time:state.player.blueDash.t,orbId:state.player.blueDash.orbId}:null,
-    infinity:state.player?.infinity?{value:state.player.infinity.value,max:state.player.infinity.max,blocked:state.player.infinity.blocked,awakened:state.player.infinity.awakened,active:infinityActive()}:null,
+    infinity:state.player?.infinity?{value:state.player.infinity.value,max:state.player.infinity.max,regenDelay:state.player.infinity.regenDelay,regenerating:state.player.infinity.regenerating,regenRate:B.infinityRegenRate,blocked:state.player.infinity.blocked,awakened:state.player.infinity.awakened,active:infinityActive()}:null,
     cinematic:state.cinematic?{phase:state.cinematic.phase,worldFrozen:true}:null,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,

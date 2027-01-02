@@ -4,18 +4,18 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f8f5">
   <title>越界 · BEYOND — 2D 動作闖關</title>
-  <link rel="preload" href="beyond-sans.woff2?v=0.8.23" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="beyond-brush.woff2?v=0.8.23" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="beyond-display.woff2?v=0.8.23" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0.8.23">
-  <link rel="stylesheet" href="controls.css?v=0.8.23">
-  <link rel="stylesheet" href="type.css?v=0.8.23">
-  <link rel="stylesheet" href="arena.css?v=0.8.23">
+  <link rel="preload" href="beyond-sans.woff2?v=0.8.24" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="beyond-brush.woff2?v=0.8.24" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="beyond-display.woff2?v=0.8.24" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=0.8.24">
+  <link rel="stylesheet" href="controls.css?v=0.8.24">
+  <link rel="stylesheet" href="type.css?v=0.8.24">
+  <link rel="stylesheet" href="arena.css?v=0.8.24">
 </head>
 <body>
 <main id="app">
   <section id="home" class="screen title-screen hub">
-    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8.23</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
+    <header class="hub-header"><a class="hub-brand" href="#" data-home aria-label="越界主選單"><span class="hub-logo">↗</span> BEYOND<span class="hub-build">動作闖關 / 十關版本 0.8.24</span></a><span class="hub-device">電腦 · 手機橫屏</span></header>
     <div class="hub-layout">
       <div class="hub-copy"><p class="hub-eyebrow"><span></span> 你的招式，你的闖關方式</p><h1>越界<span>BEYOND THE LIMIT</span></h1><p class="hub-description">整備出戰，踏上試煉。<br>在每一場交鋒裡，打出自己的節奏。</p>
         <button class="start-button" id="start"><span class="hub-play">▶</span><span>開始闖關<small>第 01 關 · 晨光城門</small></span><b>→</b></button>
@@ -45,7 +45,7 @@
   </section>
   <section id="game" class="screen hidden" aria-label="遊戲畫面">
     <canvas id="arena" aria-label="2D 橫向動作遊戲，支援手機觸控；A D 移動、空白鍵跳躍、滑鼠攻擊、E 與 Shift 附魔、Q 融合"></canvas>
-    <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">最強 <span>THE STRONGEST</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div><div id="infinity-status" class="infinity-status"><span id="infinity-label">無下限</span><b id="infinity-count">1000 / 1000</b><div class="infinity-track"><i id="infinity-meter"></i></div></div></div></div><div class="level-panel"><span id="level-title">01 / 晨光城門</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">關卡進度</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
+    <div class="game-top"><div class="player-panel"><span class="mini-brand">∞</span><div><div class="player-name">最強 <span>THE STRONGEST</span></div><div class="health-track"><div id="health"></div></div><div class="health-label"><span id="hp-label">100 / 100</span><span id="stance">通常狀態</span></div><div id="infinity-status" class="infinity-status"><span id="infinity-label">無下限</span><b id="infinity-count">100 / 100</b><div class="infinity-track"><i id="infinity-meter"></i></div><small id="infinity-recovery" aria-live="off">已回滿</small></div></div></div><div class="level-panel"><span id="level-title">01 / 晨光城門</span><div class="progress-track"><div id="progress"></div></div><small><span id="objective">關卡進度</span> <span id="distance">0%</span></small></div><button id="pause" class="icon-button" aria-label="暫停">Ⅱ</button></div>
     <div id="training-tools" class="training-tools hidden"><span>TRAINING LAB</span><button id="training-settings">T · 敵人設定</button><button id="training-reset">R · 重建訓練場</button><b id="training-stats"></b></div>
 <svg class="ability-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="icon-attack" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 34V23a5 5 0 0 1 10 0v9-16a5 5 0 0 1 10 0v16-13a5 5 0 0 1 10 0v16-7a4 4 0 0 1 8 0v15L44 55H27L12 40a5 5 0 0 1 7-7l8 8M26 55v5M45 55v5"/><path d="M34 39h12M34 47h9"/></g></symbol>
@@ -84,8 +84,8 @@
     </div>
   </section>
 </main>
-<script src="campaign.js?v=0.8.23"></script>
-<script src="game.js?v=0.8.23"></script>
+<script src="campaign.js?v=0.8.24"></script>
+<script src="game.js?v=0.8.24"></script>
 </body></html>
 
 

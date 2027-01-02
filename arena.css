@@ -70,6 +70,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .infinity-status b{font-size:13px;color:#e2f5ff;font-weight:700}.infinity-track{grid-column:1/-1;height:5px;background:#0a253e80;border-radius:4px;overflow:hidden}
 .infinity-track #infinity-meter{display:block;width:100%;height:5px;border:0;margin:0;border-radius:0;background:linear-gradient(90deg,#45b3d3,#b3e9f7);box-shadow:0 0 8px #a5e7ff80}
 .infinity-status.awakened{color:#fff1ba;border-color:#f5d68766}.infinity-status.awakened b{color:#fff5d0;font-size:18px;line-height:.9;text-shadow:0 0 10px #baddff}
-.infinity-status.awakened #infinity-meter{background:linear-gradient(90deg,#8dccec,#fff0bd,#b1dcff)}.infinity-status.exhausted{opacity:.5}
+.infinity-status.awakened #infinity-meter{background:linear-gradient(90deg,#8dccec,#fff0bd,#b1dcff)}.infinity-status.exhausted{opacity:.8}
 @media(max-height:600px) and (orientation:landscape){.touch-mode .infinity-status{font-size:11px;margin-top:6px;padding-top:5px;gap:4px 6px}.touch-mode .infinity-status b{font-size:12px}.touch-mode .infinity-status.awakened b{font-size:16px}}
-.training-tools{top:176px}.touch-mode .training-tools{top:124px;right:auto;width:auto;max-width:calc(100% - 28px)}.touch-mode .training-tools b{display:none}
+.training-tools{top:210px}.touch-mode .training-tools{top:124px;right:auto;width:auto;max-width:calc(100% - 28px)}.touch-mode .training-tools b{display:none}
+.infinity-status .infinity-track{height:7px}.infinity-track #infinity-meter{height:7px;position:relative;transition:width .12s linear}
+#infinity-recovery{grid-column:1/-1;min-height:14px;font-size:11px;line-height:14px;letter-spacing:.3px;color:#b8d5e3}
+.infinity-status.waiting #infinity-recovery{color:#f0c8a4}.infinity-status.regen-paused #infinity-recovery{color:#c0cad2}
+.infinity-status.regenerating{opacity:1}.infinity-status.regenerating b,.infinity-status.regenerating #infinity-recovery{color:#b5f1d6}
+.infinity-status.regenerating #infinity-meter{background:linear-gradient(90deg,#3cbea3,#b8f0d3);box-shadow:0 0 9px #66e4bf80}
+.infinity-status.regenerating #infinity-meter::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,#ffffff80 50%,transparent 80%);background-size:90px 100%;animation:infinity-recovery-sweep 1.2s linear infinite}
+@keyframes infinity-recovery-sweep{from{background-position:-90px 0}to{background-position:90px 0}}
+.touch-mode .training-tools{top:146px}
+@media(prefers-reduced-motion:reduce){.infinity-track #infinity-meter{transition:none}.infinity-status.regenerating #infinity-meter::after{animation:none}}
