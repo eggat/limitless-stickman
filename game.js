@@ -147,7 +147,7 @@
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
-        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁，退開便回復。無下限失效後即可重疊。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
+        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁並持續受傷，壓得越扁傷害越高，持續壓迫可壓死敵人；退開便回復外形並停止壓迫傷害。無下限失效後即可重疊。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
@@ -530,15 +530,21 @@
     const execute=e.hp<=B.purpleExecuteHp,amount=execute?e.hp:percentDamage(e,ratio);
     damage(e,amount,force,colors.purple,execute?'擊破':label);
   }
-  function damage(e, amount, force, color, label, melee=null) {
+  function damage(e, amount, force, color, label, melee=null, kind='') {
     if (e.dead) return;
-    state.impacts.push({x:e.x,y:e.y-88,color,life:.24,max:.24,big:amount>=65,melee});if(melee)beginEnemyHit(e,melee);else e.hitReaction=null;
+    const crush=kind==='infinityCrush';
+    if(!crush)state.impacts.push({x:e.x,y:e.y-88,color,life:.24,max:.24,big:amount>=65,melee});if(melee)beginEnemyHit(e,melee);else e.hitReaction=null;
     e.infinityStrike=null;
     e.hp = Math.max(0, Math.round((e.hp - amount)*100)/100); e.vx += force; e.vy = Math.min(e.vy, -Math.min(Math.abs(force) * .21, 170));
     e.flash = .16; e.hit = .3; e.windup = 0; e.attacking = 0;
-    burst(e.x, e.y - 88, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
-    ring(e.x, e.y - 88, color, amount > 100 ? 80 : 36, .35);
-    floatText(e.x, e.y - 158, label || `${amount.toLocaleString()}`, color);
+    if(crush){
+      e.infinityCrushText=(e.infinityCrushText||0)+amount;
+      if(e.infinityCrushClock>=.25||e.hp<=0){floatText(e.x,e.y-158,`−${Math.round(e.infinityCrushText*100)/100}`,color);e.infinityCrushText=0;e.infinityCrushClock=0;}
+    }else{
+      burst(e.x, e.y - 88, color, amount > 100 ? 32 : 15, amount > 100 ? 370 : 220);
+      ring(e.x, e.y - 88, color, amount > 100 ? 80 : 36, .35);
+      floatText(e.x, e.y - 158, label || `${amount.toLocaleString()}`, color);
+    }
     if (e.hp <= 0) { e.dead = true; state.kills++; burst(e.x, e.y - 50, color, 24, 260); }
   }
   function repelEnemy(e, x, y, strength, fixedDirection = 0) {
@@ -1533,7 +1539,7 @@
     if (t > 2.25) { ctx.save(); ctx.globalAlpha = (t - 2.25) * .7; ctx.strokeStyle = colors.purple; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; line(u.x + Math.cos(a) * 55, u.y + Math.sin(a) * 55, u.x + Math.cos(a) * 130, u.y + Math.sin(a) * 130, colors.purple); } ctx.restore(); }
   }
   function makeEnemy(x,y,hp,id) {
-    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,infinityCompression:0,infinityPressure:0,infinitySide:0,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
+    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,infinityCompression:0,infinityPressure:0,infinitySide:0,infinityCrushRemainder:0,infinityCrushClock:0,infinityCrushText:0,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
   }
   function createEnemies(session) {
     const list=session==='training'?Array.from({length:training.count},(_,i)=>[540+i*Math.min(210,2530/Math.max(1,training.count-1)),FLOOR]):settings.dummies?state.map.level.enemies:[];
@@ -1625,6 +1631,15 @@
     return {x:e.x+(e.motion.face||e.face)*pose.hand[0]*PLAYER_SCALE*infinityEnemyWidth(e),y:e.y+pose.hand[1]*PLAYER_SCALE};
   }
   function infinityEnemyWidth(e){return 1-.76*(e.infinityCompression||0);}
+  function updateInfinityCrush(e,dt,before,compression,pressing){
+    if(!pressing||dt<=0){e.infinityCrushRemainder=0;e.infinityCrushClock=0;e.infinityCrushText=0;return;}
+    const rampTime=Math.min(dt,Math.max(0,(compression-before)/B.infinityCrushRate));
+    const weightedTime=(compression**3-before**3)/(3*B.infinityCrushRate)+(dt-rampTime)*compression*compression;
+    const accrued=(e.infinityCrushRemainder||0)+(B.infinityCrushBase+B.infinityCrushRatio*e.maxHp)*Math.max(0,weightedTime);
+    const amount=Math.floor((accrued+1e-8)*100)/100;
+    e.infinityCrushRemainder=Math.max(0,accrued-amount);e.infinityCrushClock=(e.infinityCrushClock||0)+dt;
+    if(amount>0)damage(e,amount,0,colors.blue,null,null,'infinityCrush');
+  }
   function resolveInfinityBodies(dt,previousPlayerX=state.player.x){
     const p=state.player,active=infinityActive();
     for(const e of state.enemies){
@@ -1632,13 +1647,13 @@
       const available=active&&!e.bypassInfinity&&Math.abs(e.y-p.y)<105;
       const before=e.infinityCompression||0;
       e.infinityPressure=0;
-      if(!available){e.infinityCompression=0;e.infinitySide=0;continue;}
+      if(!available){e.infinityCompression=0;e.infinitySide=0;updateInfinityCrush(e,dt,before,0,false);continue;}
       const oldPlayer=Math.abs(p.x-previousPlayerX)>140?p.x:previousPlayerX;
       const side=Math.sign(e.x-oldPlayer)||e.infinitySide||-e.face||1;
       e.infinitySide=side;
       const normalGap=B.infinityApproachGap,distance=(e.x-p.x)*side;
       if(e.gravityHeld){
-        e.infinityCompression=0;
+        e.infinityCompression=0;updateInfinityCrush(e,dt,before,0,false);
         if(distance<normalGap){p.x=e.x-side*normalGap;if(p.vx*side>0)p.vx=0;}
         continue;
       }
@@ -1647,7 +1662,7 @@
       const movingIn=(p.x-previousPlayerX)*side>.001;
       const pressing=atWall&&movingIn&&distance<normalGap+.5;
       // Pressure changes width over time; the body never snaps flat in one frame.
-      const compression=pressing?Math.min(1,before+dt*.9):before*Math.exp(-dt*5);
+      const compression=pressing?Math.min(1,before+dt*B.infinityCrushRate):before*Math.exp(-dt*5);
       e.infinityCompression=compression;
       const gap=18+28*infinityEnemyWidth(e);
       if(distance<gap){
@@ -1657,6 +1672,7 @@
         if(e.vx*side<0)e.vx=0;
       }
       if(pressing&&space<normalGap+1){e.infinityPressure=Math.max(.2,compression);e.infinityStrike=null;}
+      updateInfinityCrush(e,dt,before,compression,pressing&&Math.abs(e.x-wall)<.5);
       // The visible hand uses the corrected position immediately, even at zero dt.
       if(e.motion?.pose)e.motion.pose=limitInfinityFist(e,e.motion.pose);
     }
