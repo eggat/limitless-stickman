@@ -78,6 +78,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .infinity-status.waiting #infinity-recovery{color:#f0c8a4}.infinity-status.regen-paused #infinity-recovery{color:#c0cad2}
 .infinity-status.regenerating{opacity:1}.infinity-status.regenerating b,.infinity-status.regenerating #infinity-recovery{color:#b5f1d6}
 .infinity-status.regenerating #infinity-meter{background:linear-gradient(90deg,#3cbea3,#b8f0d3);box-shadow:0 0 9px #66e4bf80}
+.infinity-status.reactivated b{color:#effff9;text-shadow:0 0 7px #7eeace}.infinity-status.reactivated #infinity-recovery{color:#e1fff2;font-weight:700}
 .infinity-status.regenerating #infinity-meter::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,#ffffff80 50%,transparent 80%);background-size:90px 100%;animation:infinity-recovery-sweep 1.2s linear infinite}
 @keyframes infinity-recovery-sweep{from{background-position:-90px 0}to{background-position:90px 0}}
 .touch-mode .training-tools{top:146px}
