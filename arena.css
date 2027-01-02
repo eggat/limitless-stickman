@@ -67,9 +67,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @media(max-height:350px) and (orientation:landscape){.touch-controls .moba-skill>strong{font-size:14px}.touch-controls .moba-skill>small{font-size:10px}}
 .character-guide.infinity{--accent:#369fbe;background:linear-gradient(120deg,#eaf8fc,#fffdf3)}
 .infinity-status{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin-top:9px;padding-top:7px;border-top:1px solid #b3dfea35;color:#b9e9f5;font-size:12px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-.infinity-status b{font-size:12px;color:#e2f5ff;font-weight:700}.infinity-track{grid-column:1/-1;height:3px;background:#0a253e80;border-radius:4px;overflow:hidden}
-.infinity-track #infinity-meter{display:block;width:100%;height:3px;border:0;margin:0;border-radius:0;background:linear-gradient(90deg,#45b3d3,#b3e9f7);box-shadow:0 0 8px #a5e7ff80}
+.infinity-status b{font-size:13px;color:#e2f5ff;font-weight:700}.infinity-track{grid-column:1/-1;height:5px;background:#0a253e80;border-radius:4px;overflow:hidden}
+.infinity-track #infinity-meter{display:block;width:100%;height:5px;border:0;margin:0;border-radius:0;background:linear-gradient(90deg,#45b3d3,#b3e9f7);box-shadow:0 0 8px #a5e7ff80}
 .infinity-status.awakened{color:#fff1ba;border-color:#f5d68766}.infinity-status.awakened b{color:#fff5d0;font-size:18px;line-height:.9;text-shadow:0 0 10px #baddff}
 .infinity-status.awakened #infinity-meter{background:linear-gradient(90deg,#8dccec,#fff0bd,#b1dcff)}.infinity-status.exhausted{opacity:.5}
-@media(max-height:600px) and (orientation:landscape){.touch-mode .infinity-status{font-size:11px;margin-top:6px;padding-top:5px;gap:4px 6px}.touch-mode .infinity-status b{font-size:11px}.touch-mode .infinity-status.awakened b{font-size:16px}}
+@media(max-height:600px) and (orientation:landscape){.touch-mode .infinity-status{font-size:11px;margin-top:6px;padding-top:5px;gap:4px 6px}.touch-mode .infinity-status b{font-size:12px}.touch-mode .infinity-status.awakened b{font-size:16px}}
 .training-tools{top:176px}.touch-mode .training-tools{top:124px;right:auto;width:auto;max-width:calc(100% - 28px)}.touch-mode .training-tools b{display:none}
