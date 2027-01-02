@@ -19,7 +19,7 @@
   const joystick = { pointerId: null, x: 0, y: 0, upLatched: false };
   const state = { mode: 'home', time: 0, width: 1280, height: 720, camera: 0, shake: 0,
     player: null, enemies: [], particles: [], projectiles: [], rings: [], texts: [], slashes: [],
-    red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 }, ultimateCd: 0, ultimate: null,
+    red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 }, ultimateCd: 0, ultimate: null, cinematic: null,
     kills: 0, elapsed: 0, attackCd: 0, shootCd: 0, mouseRight: false, cleared: false,
     session: 'stage', aim: { x: 700, y: 490 }, scenery: [], debris: [], scars: [], destroyed: 0,
     storm: 0, aftermath: 0, flash: 0, projectileId: 0, redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
@@ -145,7 +145,7 @@
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。每顆蒼可用一次，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。直接施放時關卡與戰鬥時間暫停，只有大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
         <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
       $('#character-confirm').onclick = closeModal;
@@ -174,6 +174,7 @@
     } else if (state.mode === 'pause') closeModal();
   }
   function home() {
+    state.cinematic=null;
     state.mode = 'home';$('#incantation').classList.add('hidden');state.chantKey='';clearInput(); $('#modal').classList.add('hidden'); $('#game').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#cinema').classList.add('hidden'); $('#start').focus();
     syncOrientation();refreshHome();
   }
@@ -187,7 +188,7 @@
       player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, blueDash:null,dashCamera:0,motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
-      ultimateCd: 0, ultimate: null, attackCd: 0, shootCd: 0, mouseRight: false });
+      ultimateCd: 0, ultimate: null, cinematic: null, attackCd: 0, shootCd: 0, mouseRight: false });
     state.chantKey='';$('#incantation').classList.add('hidden');clearInput(); $('#home').classList.add('hidden'); $('#modal').classList.add('hidden'); $('#cinema').classList.add('hidden'); $('#game').classList.remove('hidden');
     $('#game').classList.remove('apocalypse');
     $('#training-tools').classList.toggle('hidden', session !== 'training');
@@ -228,7 +229,7 @@
     if (e.code === 'KeyT' && !e.repeat) { e.preventDefault(); showPanel('training'); return; }
     if (e.code === 'KeyR' && state.session === 'training' && !e.repeat) { e.preventDefault(); startGame('training'); return; }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyQ', 'Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'].includes(e.code)) e.preventDefault();
-    keys.add(e.code); if (e.repeat || state.ultimate) return;
+    keys.add(e.code); if (e.repeat || state.ultimate || state.cinematic) return;
     if (['Space', 'KeyW', 'ArrowUp'].includes(e.code)) jump();
     if (['KeyE', 'Digit1', 'Numpad1'].includes(e.code)) activate('red');
     if (['ShiftLeft', 'ShiftRight', 'Digit2', 'Numpad2'].includes(e.code)) activate('blue');
@@ -243,7 +244,7 @@
   }
   canvas.addEventListener('mousedown', e => {
     if (e.sourceCapabilities?.firesTouchEvents) return;
-    e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate) return;
+    e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate || state.cinematic) return;
     aimAt(e.clientX, e.clientY);
     if (e.button === 0) { if (touchMode && (state.red.active > 0 || state.blue.active > 0)) secondary(); else attack(); }
     if (e.button === 2) { state.mouseRight = true; secondary(); }
@@ -251,14 +252,14 @@
   addEventListener('mouseup', e => { if (e.button === 2) { state.mouseRight = false; if (state.player) state.player.block = false; } });
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
-    e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate) return;
+    e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate || state.cinematic) return;
     aimAt(e.clientX, e.clientY);
     if (state.red.active > 0 || state.blue.active > 0) secondary();
   });
   function bindTouchHold(selector, kind) {
     const button = $(selector);
     button.addEventListener('pointerdown', e => {
-      e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate) return;
+      e.preventDefault(); if (orientationBlocked || state.mode !== 'play' || state.ultimate || state.cinematic) return;
       button.setPointerCapture?.(e.pointerId);
       touchHolds.set(e.pointerId, { button, kind }); button.classList.add('pressed');
       if (kind === 'left') keys.add('KeyA');
@@ -311,13 +312,13 @@
     pad.style.setProperty('--stick-x', `${dx}px`); pad.style.setProperty('--stick-y', `${dy}px`);
     if (ny < -.55 && !joystick.upLatched) {
       joystick.upLatched = true;
-      if (!state.ultimate) jump();
+      if (!state.ultimate && !state.cinematic) jump();
     } else if (ny > -.28) joystick.upLatched = false;
   }
   const joystickPad = $('#touch-joystick');
   joystickPad.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (!touchMode || orientationBlocked || state.mode !== 'play' || state.ultimate || joystick.pointerId !== null || e.button > 0) return;
+    if (!touchMode || orientationBlocked || state.mode !== 'play' || state.ultimate || state.cinematic || joystick.pointerId !== null || e.button > 0) return;
     joystick.pointerId = e.pointerId; joystick.upLatched = false;
     joystickPad.setPointerCapture?.(e.pointerId); joystickPad.classList.add('dragging'); moveJoystick(e);
   });
@@ -342,7 +343,7 @@
     return {x,y};
   }
   function recallBlue(orb){
-    const p=state.player;if(!orb||guarding()||state.ultimate||p.blueDash)return false;
+    const p=state.player;if(!orb||guarding()||state.ultimate||state.cinematic||p.blueDash)return false;
     orb.recalled=true;const target=blueDestination(orb),fx={fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,pose:p.motion?.pose,face:p.face,life:.55,max:.55};
     state.dashTrails.push(fx);if(state.dashTrails.length>4)state.dashTrails.shift();
     p.blueDash={orbId:orb.id,fromX:p.x,fromY:p.y,targetX:target.x,targetY:target.y,t:0,duration:.24,fx};p.dashCamera=.3;
@@ -392,7 +393,7 @@
 
   function jump() { const p = state.player; if (p.grounded || p.coyote > 0) { p.grounded=false;p.support=-1;p.coyote=0;p.vy = -B.jumpSpeed; p.block = false; burst(p.x, FLOOR - 2, '#82a59f', 8, 90); } }
   function activate(type) {
-    if(state.player?.blueDash)return;
+    if(state.player?.blueDash||state.cinematic)return;
     if(type==='blue'){const orb=recallableBlue();if(orb){recallBlue(orb);return;}}
     if (state[type].cd > 0) return;
     if (state[type].active > 0) return;
@@ -402,7 +403,7 @@
     floatText(state.player.x, state.player.y - 145, type === 'red' ? '赫' : '蒼', colors[type]); sfx('charge');
   }
   function attack(carry=0) {
-    if (state.attackCd > 1e-7 || guarding() || state.ultimate || state.player?.blueDash) return;
+    if (state.attackCd > 1e-7 || guarding() || state.ultimate || state.cinematic || state.player?.blueDash) return;
     const p = state.player, red = state.red.active > 0, blue = state.blue.active > 0;
     p.strikeStart=p.attack<=0&&p.motion?.pose?blendPose(p.motion.pose,p.motion.pose,0):null;
     p.comboIndex = p.comboTimer > 0 ? (p.comboIndex + 1) % 3 : 0; p.comboTimer = 1.15; p.action = 'strike';
@@ -430,7 +431,7 @@
     if (hits) { shake(red ? (p.comboIndex===2?8:4) : 3); sfx('hit'); }
   }
   function secondary() {
-    const p = state.player;if(p.block||state.touchBlocking||state.ultimate||p.blueDash)return;
+    const p = state.player;if(p.block||state.touchBlocking||state.ultimate||state.cinematic||p.blueDash)return;
     const types = ['red', 'blue'].filter(k => state[k].active > 0);
     if (!types.length) { beginGuard(); return; }
     p.block = false; if (state.shootCd > 0) return;
@@ -492,7 +493,7 @@
   function castAnchor(player,time,face=player.face){const pose=castPose(time);return {x:player.x+face*(pose.finger[0]*CAST_SCALE+67),y:player.y+pose.finger[1]*CAST_SCALE-4};}
 
   function ultimate(input=null) {
-    if (state.mode!=='play'||state.ultimateCd > 0 || state.ultimate || guarding() || state.player?.blueDash) return false;
+    if (state.mode!=='play'||state.ultimateCd > 0 || state.ultimate || state.cinematic || guarding() || state.player?.blueDash) return false;
     const p = state.player;
     const anchor=castAnchor(p,0);state.ultimate = { t: 0, ...anchor, face: p.face,charging:!!input,chargeTime:0,power:1,input };p.castFace=p.face;p.castRecovery=0;p.fusionGesture=0;p.attack=0;p.meleeSettle=0;p.crouch=false;
     state.ultimateCd = state.session === 'training' && training.freeCooldown ? 0 : B.ultimateCooldown; p.vx = 0; p.block = false; state.mouseRight = false;
@@ -628,8 +629,9 @@
         spin: (Math.random() - .5) * 10, life: 4, color: i % 3 === 0 ? '#b18ada' : '#8d809f' });
     }
   }
-  function updateProjectiles(dt) {
+  function updateProjectiles(dt, only=null) {
     for (const s of state.projectiles) {
+      if(only && s!==only)continue;
       const oldX = s.x, oldY = s.y;
       s.pulse += dt; s.life -= dt;
       if (s.type !== 'purple' && s.phase === 'travel') {
@@ -669,7 +671,7 @@
       }
     }
     state.projectiles = state.projectiles.filter(s => s.life > 0 && (s.type !== 'purple' || s.x > -300 && s.x < WORLD + 300));
-    checkGroundFusion();
+    if(!only)checkGroundFusion();
   }
   function applyGravity(dt) {
     for(const s of state.projectiles)if(s.type==='blue'&&s.phase==='field')for(const target of state.map.targets)if(!s.hit.has(target)&&Math.hypot(target.x-s.x,target.y-s.y)<90){s.hit.add(target);damageTarget(target,B.blueBall,'blue');}
@@ -707,26 +709,46 @@
     $('#game').style.setProperty('--quake-x', `${(Math.random() - .5) * quake}px`);
     $('#game').style.setProperty('--quake-y', `${(Math.random() - .5) * quake}px`);
   }
+  function playerCameraTarget(){return Math.max(minimumCamera(),Math.min(WORLD-state.width,state.player.x-state.width*.3));}
+  function updateCinematic(dt){
+    const cinematic=state.cinematic,p=state.player;
+    if(cinematic.phase==='flight'){
+      updateProjectiles(dt,cinematic.shot);
+      if(state.projectiles.includes(cinematic.shot)){
+        const target=Math.max(minimumCamera(),Math.min(WORLD-state.width,cinematic.shot.x-state.width*.45));
+        state.camera+=(target-state.camera)*Math.min(1,dt*9);
+      }else cinematic.phase='return';
+    }
+    if(cinematic.phase==='return'){
+      const target=playerCameraTarget();
+      state.camera+=(target-state.camera)*Math.min(1,dt*7);
+      if(Math.abs(state.camera-target)<=2){state.camera=target;state.cinematic=null;}
+    }
+    // The shot and its presentation run on real time; world simulation resumes next frame.
+    p.castRecovery=Math.max(0,p.castRecovery-dt);updatePlayerMotion(dt);updateFX(dt);updateHUD();
+  }
   function update(dt) {
     if (orientationBlocked) return;
     state.time += dt;
     if (state.mode !== 'play') return;
-    state.elapsed += dt;
     updateAtmosphere(dt);
     const p = state.player;
+    if(state.cinematic){updateCinematic(dt);return;}
     if (state.ultimate) {
       const u = state.ultimate;
       if(u.charging){u.chargeTime=Math.min(B.purpleChargeDuration,u.chargeTime+dt);u.power=ultimatePower(u.chargeTime);if(u.chargeTime>=B.purpleChargeDuration)u.charging=false;}
       u.t += dt*(u.charging?.45:1);p.face=u.face;Object.assign(u,castAnchor(p,Math.min(2.8,u.t),u.face));
       if (u.t > 1.2 && Math.random() < .55) burst(u.x, u.y, u.t > 1.8 ? colors.purple : (Math.random() < .5 ? colors.red : colors.blue), 1, 80);
       if (u.t >= 2.8) {
-        state.projectiles.push({ type: 'purple',damageRatio:B.purpleShotRatio*(u.power||1),power:u.power||1, x: u.x, y: u.y, vx: u.face * 900, vy: 0, life: 5.5, r: 88, hit: new Set(), pulse: 0, trailX: u.x });
+        const shot={type:'purple',damageRatio:B.purpleShotRatio*(u.power||1),power:u.power||1,x:u.x,y:u.y,vx:u.face*900,vy:0,life:5.5,r:88,hit:new Set(),pulse:0,trailX:u.x};
+        state.projectiles.push(shot);state.cinematic={phase:'flight',shot};clearInput();
         state.ultimateBursts.push({x:u.x,y:u.y,t:0,life:1,kind:'launch'});if(state.ultimateBursts.length>8)state.ultimateBursts.shift();
         burst(u.x, u.y, colors.purple, 75, 600); ring(u.x, u.y, colors.purple, 180, .65);
         shake(26); state.flash = .3; state.aftermath = 5; p.castRecovery=CAST_RECOVERY;p.castFace=u.face;state.ultimate = null; $('#cinema').classList.add('hidden'); sfx('ultimate');
       }
       updatePlayerMotion(dt);updateFX(dt); updateHUD(); return;
     }
+    state.elapsed += dt;
     for (const k of ['red', 'blue']) {
       const skill = state[k];
       if (skill.active > 0) {
@@ -753,9 +775,7 @@
     p.vx += (targetSpeed - p.vx) * Math.min(1, dt * (p.hurt > .5 ? 3 : 20));
     if (move && p.attack <= 0 && !p.block) p.face = Math.sign(move);
     p.dashCamera=Math.max(0,p.dashCamera-dt);if(p.blueDash)updateBlueDash(dt);else advanceBody(p,dt);updatePlayerMotion(dt);
-    const cinematicShot = state.projectiles.find(s => s.type === 'purple');
-    const focusX = cinematicShot ? cinematicShot.x - state.width * .45 : p.x - state.width * .3;
-    state.camera += (Math.max(minimumCamera(), Math.min(WORLD - state.width, focusX)) - state.camera) * Math.min(1, dt * (p.blueDash||p.dashCamera>0?22:cinematicShot ? 9 : 5));
+    state.camera += (playerCameraTarget() - state.camera) * Math.min(1, dt * (p.blueDash||p.dashCamera>0?22:5));
     state.camera = Math.max(minimumCamera(), state.camera);
     updateEnemies(dt);
     if(state.mode!=='play'){updateHUD();return;}
@@ -1692,6 +1712,7 @@
   window.limitless = Object.freeze({ inspect: () => ({ mode: state.mode, hp: state.player?.hp, x: state.player?.x, y: state.player?.y,
     meleeAnimation:{combo:state.player?.comboIndex,sequence:state.meleeSerial,pullTrails:state.pullTrails.length,settle:state.player?.meleeSettle||0},castAnimation:{recovery:state.player?.castRecovery||0,remoteGesture:state.player?.fusionGesture||0,face:state.player?.castFace,anchor:state.ultimate?{x:state.ultimate.x,y:state.ultimate.y}:null},incantation: state.chantKey || null, blocking: state.player?.block, crouching: state.player?.crouch, facing: state.player?.face, red: { ...state.red }, blue: { ...state.blue }, ultimateCd: state.ultimateCd,
     charge:state.ultimate?{holding:state.ultimate.charging,time:state.ultimate.chargeTime,multiplier:state.ultimate.power}:null,blueDash:state.player?.blueDash?{time:state.player.blueDash.t,orbId:state.player.blueDash.orbId}:null,
+    cinematic:state.cinematic?{phase:state.cinematic.phase,worldFrozen:true}:null,
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
