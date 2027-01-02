@@ -82,7 +82,7 @@
     if (previousMode !== touchMode) clearInput();
     $('#game').classList.toggle('touch-mode', touchMode);
     $('#touch-controls').classList.toggle('hidden', !touchMode);
-    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏 · 左下搖桿，上推跳、下推蹲</span><span>右下普攻／格擋 · 1、2、3 技能</span>' : '<span>W A S D 移動／跳躍／蹲下 · E / Shift / Q 技能</span><span>左鍵普攻 · 右鍵格擋／投射</span>';
+    $('#menu-control-hint').innerHTML = touchMode ? '<span>手機橫屏 · 左下搖桿，上推跳躍</span><span>右下普攻／格擋 · 1、2、3 技能</span>' : '<span>A / D 移動 · W / Space 跳躍 · E / Shift / Q 技能</span><span>左鍵普攻 · 右鍵格擋／投射</span>';
     canvas.style.height = `${viewHeight}px`;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(viewHeight * dpr);
@@ -147,7 +147,7 @@
     } else if (panel === 'characters') {
       openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
         `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
-        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；貼身的細密空間折線呈現無限分割。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障不會扣血，也不消耗無下限。每次重新開始重置被動。</p></article>
+        <div class="character-guides"><article class="character-guide infinity"><h3><b>∞</b>無下限 <small>被動</small></h3><p>敵人能貼近最強，拳頭卻會像芝諾的烏龜般不斷縮短剩餘距離，越接近身體越慢，永遠差最後一線。飛行攻擊也會在幾乎碰到身體時停滯；攻擊前的空間會局部彎折、重影與密集收束，呈現無限分割。無下限啟用時，最強與敵人可以貼近但不會重疊；把敵人壓向地圖左右邊界時，會逐漸壓扁，退開便回復。無下限失效後即可重疊。初始有 10 次防護，每累積攔下 100 點傷害消耗 1 次，超出的累積保留；總防護量為 1,000 點，容量用盡後的傷害正常扣血。這不是每被打一下就消耗一次。</p><p><strong>真正的無下限：</strong>只要本局實際生命降至 10 HP 以下（含 10），就會覺醒，改為不限次數；不需要先耗盡防護，回復生命也不會解除。致命傷仍會結束挑戰，不自動復活。墜落與自己的芷爆炸保留原本的自傷；場景機關、潮汐與追趕屏障先由無下限攔下，累積傷害會消耗防護；防護耗盡後才會傷到角色。每次重新開始重置被動。</p></article>
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。單獨持有時，近戰造成 78 傷害並強力斥退敵人；與蒼同時持有時，赫只加成傷害，不附帶斥力或擊飛。近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
           <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
           <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱開始時關卡及其他戰鬥完全暫停，只有角色施法與大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
@@ -170,8 +170,8 @@
       $('#options-back').onclick = closeModal;
     } else if (panel === 'help') {
       openModal(heading('HOW TO PLAY', '操作說明', '選擇十關之一開始挑戰。各關的過關條件與機關規則，列在關卡選單。完成目標後向右抵達出口。') +
-        `<h3 class="guide-section-title">手機 · 橫屏遊玩</h3><div class="control-list"><div class="control-row"><kbd>左下虛擬搖桿</kbd><span>左右移動；輕推慢走、推到底快走。左上／右上是向左／右移動加跳躍，左下／右下是向左／右移動加蹲下；鬆手回中。</span></div><div class="control-row"><kbd>右下大圓</kbd><span>左下半按住普攻，右上半按住格擋。</span></div><div class="control-row"><kbd>技能 1／2／3</kbd><span>點圖示施放，支援另一指同時操作搖桿。詳細招式請到角色選單查看。</span></div></div>
-        <h3 class="guide-section-title">電腦 · 鍵盤與滑鼠</h3><div class="control-list"><div class="control-row"><kbd>A / D · ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>W / SPACE / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>S / ↓</kbd><span>蹲下，並以較慢速度移動</span></div><div class="control-row"><kbd>滑鼠左鍵 / 右鍵</kbd><span>普攻 / 格擋或角色的投射動作</span></div><div class="control-row"><kbd>E / Shift / Q</kbd><span>依序施放赫、蒼、芷；右下圖示只顯示技能狀態，不能點擊。</span></div><div class="control-row"><kbd>ESC / 右上暫停</kbd><span>暫停與繼續</span></div></div>
+        `<h3 class="guide-section-title">手機 · 橫屏遊玩</h3><div class="control-list"><div class="control-row"><kbd>左下虛擬搖桿</kbd><span>左右移動；輕推慢走、推到底快走。左上／右上是向左／右移動加跳躍，左下／右下只向左／右移動；鬆手回中。</span></div><div class="control-row"><kbd>右下大圓</kbd><span>左下半按住普攻，右上半按住格擋。</span></div><div class="control-row"><kbd>技能 1／2／3</kbd><span>點圖示施放，支援另一指同時操作搖桿。詳細招式請到角色選單查看。</span></div></div>
+        <h3 class="guide-section-title">電腦 · 鍵盤與滑鼠</h3><div class="control-list"><div class="control-row"><kbd>A / D · ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>W / SPACE / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>滑鼠左鍵 / 右鍵</kbd><span>普攻 / 格擋或角色的投射動作</span></div><div class="control-row"><kbd>E / Shift / Q</kbd><span>依序施放赫、蒼、芷；右下圖示只顯示技能狀態，不能點擊。</span></div><div class="control-row"><kbd>ESC / 右上暫停</kbd><span>暫停與繼續</span></div></div>
         <h3 class="guide-section-title">訓練與裝置</h3><p class="subtitle">所有守衛共用追擊、近戰、蓄力突進與脈衝彈，瞬移每名守衛每局只可完成一次；瞬移有預兆，已被蒼鎖住時無法脫困。墜落扣 14 HP 並回到檢查點。訓練中心可自訂敵人血量、數量、反擊與無冷卻。T 開啟設定，R 重建訓練場；手機可用上方設定與重建按鈕。手機請橫放，直屏時暫停；若無法自動旋轉，請關閉手機方向鎖定。選項可手動切換操作介面。</p><button class="secondary" id="guide-character">前往角色與技能說明</button><button class="primary" id="help-back">返回開始介面</button>`, 'home');
       $('#guide-character').onclick = () => showPanel('characters');
       $('#help-back').onclick = closeModal;
@@ -207,7 +207,7 @@
     Object.assign(state, { mode: 'play', camera: 0, shake: 0, time: 0, elapsed: 0, kills: 0, cleared: false,
       hostiles: [], pullTrails: [], dashTrails:[], meleeSerial:0, impacts: [], ultimateBursts: [], session, scenery: createScenery(), debris: [], scars: [], destroyed: 0, storm: 0, aftermath: 0, flash: 0, projectileId: 0,
       redResidues: [], groundFusions: [], repulsionWaves: [], lastGroundBlast: null,
-      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, infinity:newInfinity(),blueDash:null,dashCamera:0,motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
+      player: { x: 190, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, maxHp:100, grounded: true, support: -1, coyote: .1, portalCd: 0, springCd: 0, waterClock:0,pulseHurt:0,wallHurt:0, infinity:newInfinity(),blueDash:null,dashCamera:0,motion:null,strikeStart:null,attack: 0, meleeSettle:0,strikeRed:false,strikeBlue:false,castFace:1, castRecovery:0, fusionGesture:0, crouch: false, comboIndex: -1, comboTimer: 0, action: 'strike', block: false, hurt: 0, land: 0 },
       enemies: createEnemies(session),
       particles: [], projectiles: [], rings: [], texts: [], slashes: [], red: { active: 0, cd: 0 }, blue: { active: 0, cd: 0 },
       ultimateCd: 0, ultimate: null, cinematic: null, attackCd: 0, shootCd: 0, mouseRight: false });
@@ -286,7 +286,6 @@
       touchHolds.set(e.pointerId, { button, kind }); button.classList.add('pressed');
       if (kind === 'left') keys.add('KeyA');
       if (kind === 'right') keys.add('KeyD');
-      if (kind === 'down') keys.add('KeyS');
       if (kind === 'attack') { state.touchAttacking = true; if (!state.touchBlocking) attack(); }
       if (kind === 'block') { state.touchBlocking = true; beginGuard(); }
     });
@@ -294,7 +293,7 @@
       touchHolds.delete(e.pointerId);
       if (![...touchHolds.values()].some(hold => hold.button === button)) button.classList.remove('pressed');
       if (![...touchHolds.values()].some(hold => hold.kind === kind)) {
-        if (kind === 'left') keys.delete('KeyA'); if (kind === 'right') keys.delete('KeyD'); if (kind === 'down') keys.delete('KeyS');
+        if (kind === 'left') keys.delete('KeyA'); if (kind === 'right') keys.delete('KeyD');
         if (kind === 'attack') state.touchAttacking = false; if (kind === 'block') { state.touchBlocking = false; if (state.player) state.player.block = false; }
       }
     };
@@ -330,7 +329,7 @@
     dx *= clamp; dy *= clamp;
     const nx = dx / limit, ny = dy / limit;
     joystick.x = Math.abs(nx) > .18 ? Math.sign(nx) * Math.min(1, Math.sqrt((Math.abs(nx) - .18) / .82)) : 0;
-    // A diagonal sector combines a horizontal action with jump/crouch, even near its edge.
+    // Upper diagonal sectors combine horizontal movement with jumping.
     const diagonal=Math.abs(nx)>.32&&Math.abs(ny)>.32;
     joystick.y = diagonal?Math.sign(ny)*Math.max(.68,Math.abs(ny)):ny;
     pad.style.setProperty('--stick-x', `${dx}px`); pad.style.setProperty('--stick-y', `${dy}px`);
@@ -759,7 +758,7 @@
     state.time += dt;
     if (state.mode !== 'play') return;
     updateAtmosphere(dt);
-    const p = state.player;awakenInfinity();
+    const p = state.player,previousPlayerX=p.x;awakenInfinity();
     if(state.cinematic){updateCinematic(dt);return;}
     if (state.ultimate) {
       const u = state.ultimate;
@@ -788,6 +787,7 @@
     state.ultimateCd = Math.max(0, state.ultimateCd - dt); state.attackCd = Math.max(0, state.attackCd - dt); state.shootCd = Math.max(0, state.shootCd - dt);
     updateStage(dt);
     if(state.mode!=='play')return;
+    for(const timer of ['waterClock','pulseHurt','wallHurt'])p[timer]=Math.max(0,(p[timer]||0)-dt);
     p.castRecovery=Math.max(0,(p.castRecovery||0)-dt);p.fusionGesture=Math.max(0,(p.fusionGesture||0)-dt);
     p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
     if(p.attack<=0)p.meleeSettle=Math.max(0,(p.meleeSettle||0)-dt);
@@ -796,9 +796,9 @@
     const keyboardMove = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     const move = keyboardMove || joystick.x;
     if(move||p.attack>0||p.block)p.castRecovery=0;
-    p.crouch = p.grounded && (keys.has('KeyS') || keys.has('ArrowDown') || joystick.y > .55);
+    p.crouch = false;
     const wind=state.session==='stage'&&state.map.level.wind&&p.x>500&&p.x<3100?Math.sin(state.map.time*.8)*110:0;
-    const targetSpeed = move * (p.crouch ? B.crouchSpeed : p.block ? B.guardSpeed : B.moveSpeed)+wind;
+    const targetSpeed = move * (p.block ? B.guardSpeed : B.moveSpeed)+wind;
     p.vx += (targetSpeed - p.vx) * Math.min(1, dt * (p.hurt > .5 ? 3 : 20));
     if (move && p.attack <= 0 && !p.block) p.face = Math.sign(move);
     p.dashCamera=Math.max(0,p.dashCamera-dt);if(p.blueDash)updateBlueDash(dt);else advanceBody(p,dt);updatePlayerMotion(dt);
@@ -810,6 +810,7 @@
     updateGroundFusions(dt);
     if(state.mode!=='play'){updateHUD();return;}
     applyGravity(dt);
+    resolveInfinityBodies(dt,previousPlayerX);
     updateFX(dt); updateHUD();
     checkStage(dt);
   }
@@ -1221,10 +1222,6 @@
       if(p.grounded&&move<.12){guard.backFoot=[-15,0];guard.frontFoot=[16,0];}
       pose=blendPose(pose,guard,motion.guard);
     }
-    if(motion.crouch>0){
-      const crouch={...pose,hip:[-3,-28],shoulder:[0,-58],neck:[0,-64],head:[1,-77],backFoot:[-17,0],frontFoot:[19,0],hand:ready>.1?[24,-61]:[16,-18],otherHand:ready>.1?[11,-65]:[-16,-18]};
-      pose=blendPose(pose,crouch,motion.crouch);
-    }
     const landing=p.grounded?clamp01((p.land||0)/.14):0;
     if(landing>0)for(const key of ['head','neck','shoulder','hip','hand','otherHand'])pose[key][1]+=landing*6;
     return fitPlayerLegs(fitPlayerArms(pose));
@@ -1238,9 +1235,8 @@
     if(!p.block&&p.action==='strike'&&p.attack>0){
       pose=meleePose(p.comboIndex,.28-p.attack,p.strikeRed&&p.strikeBlue);
       // Leave the legs on the locomotion cycle while moving or in the air.
-      const lowerWeight=Math.max(motion.move,motion.air,motion.crouch);
+      const lowerWeight=Math.max(motion.move,motion.air);
       for(const key of ['hip','backFoot','frontFoot']){pose[key]=[pose[key][0]+(base[key][0]-pose[key][0])*lowerWeight,pose[key][1]+(base[key][1]-pose[key][1])*lowerWeight];}
-      const drop=motion.crouch*16;for(const key of ['head','neck','shoulder','hand','otherHand'])pose[key][1]+=drop;
       // Enter the first jab from the current stance instead of snapping to guard.
       if(p.strikeStart&&p.attack>.235){const entry=clamp01((.28-p.attack)/.045);pose=blendPose(p.strikeStart,pose,entry*entry*(3-2*entry));}
     }else if(!p.block&&p.action==='cast'&&p.attack>0){
@@ -1261,7 +1257,7 @@
     const acceleration=(p.vx-(motion.velocity??p.vx))/Math.max(.001,dt);approach('drive',Math.max(-1,Math.min(1,acceleration/2200)),12);motion.velocity=p.vx;
     motion.phase+=speed*dt/cycleDistance*Math.PI*2;
     approach('move',speed<3?0:Math.min(1,speed/120),14);approach('ready',state.red.active>0||state.blue.active>0?1:0,17);
-    approach('guard',p.block?1:0,25);approach('crouch',p.crouch?1:0,20);approach('air',p.grounded?0:1,22);
+    approach('guard',p.block?1:0,25);motion.crouch=0;approach('air',p.grounded?0:1,22);
     const target=playerTargetPose(p,motion),action=state.ultimate||p.attack>0||p.castRecovery>0;
     const alpha=1-Math.exp(-(action?48:20)*dt);
     motion.pose=motion.pose?blendPose(motion.pose,target,alpha):target;
@@ -1343,7 +1339,7 @@
     if((e.motion?.face||old?.face||e.face)!==face){from=Object.fromEntries(Object.entries(from).map(([key,point])=>[key,[-point[0],point[1]]]));}
     e.hitReaction={combo:melee.combo,dual:melee.dual,face,time:0,duration:.4,chain:old?Math.min(3,old.chain+1):1,from};
   }
-  function enemyHandAnchor(e){const pose=e.motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:1,air:0,guard:0,crouch:0});return {x:e.x+(e.motion?.face||e.face)*pose.hand[0]*PLAYER_SCALE,y:e.y+pose.hand[1]*PLAYER_SCALE};}
+  function enemyHandAnchor(e){const pose=e.motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:1,air:0,guard:0,crouch:0});return {x:e.x+(e.motion?.face||e.face)*pose.hand[0]*PLAYER_SCALE*infinityEnemyWidth(e),y:e.y+pose.hand[1]*PLAYER_SCALE};}
   function enemyBasePose(e,motion){
     const body={...e,vx:e.vx*B.moveSpeed/B.enemySpeed},pose=locomotionPose(body,motion);
     if(e.gravityHeld){
@@ -1391,7 +1387,7 @@
     const motion=e.motion,pose=motion?.pose||enemyBasePose(e,{move:0,phase:0,ready:0,air:e.grounded?0:1,guard:0,crouch:0}),face=motion?.face||e.face;
     const color=e.flash>0?'#b76c78':e.windup>0?'#a35d40':mixColor('#637e7e','#c3accf',state.storm),segment=(a,b,w)=>line(...a,...b,color,w);
     ctx.save();ctx.fillStyle='#324b3a24';ctx.beginPath();ctx.ellipse(e.x,(e.grounded?e.y:FLOOR)+4,e.grounded?23:18,4.5,0,0,Math.PI*2);ctx.fill();
-    ctx.translate(e.x,e.y);ctx.scale(face*PLAYER_SCALE,PLAYER_SCALE);ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.translate(e.x,e.y);ctx.scale(face*PLAYER_SCALE*infinityEnemyWidth(e),PLAYER_SCALE);ctx.lineCap='round';ctx.lineJoin='round';
     if(e.repel>0&&!e.gravityHeld){ctx.translate(...pose.hip);ctx.rotate(Math.sin(e.repel*9)*Math.min(.55,e.repel*.5));ctx.translate(-pose.hip[0],-pose.hip[1]);}
     segment(pose.hip,pose.backKnee,4);segment(pose.backKnee,pose.backFoot,4);segment(pose.hip,pose.frontKnee,4.4);segment(pose.frontKnee,pose.frontFoot,4.4);
     segment(pose.hip,pose.shoulder,5);segment(pose.shoulder,pose.neck,4);segment(pose.shoulder,pose.otherElbow,3.7);segment(pose.otherElbow,pose.otherHand,3.7);segment(pose.shoulder,pose.elbow,4);segment(pose.elbow,pose.hand,4);
@@ -1537,7 +1533,7 @@
     if (t > 2.25) { ctx.save(); ctx.globalAlpha = (t - 2.25) * .7; ctx.strokeStyle = colors.purple; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t; line(u.x + Math.cos(a) * 55, u.y + Math.sin(a) * 55, u.x + Math.cos(a) * 130, u.y + Math.sin(a) * 130, colors.purple); } ctx.restore(); }
   }
   function makeEnemy(x,y,hp,id) {
-    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
+    return {x,y,vx:0,vy:0,hp,maxHp:hp,flash:0,hit:0,hitReaction:null,infinityStrike:null,infinityCompression:0,infinityPressure:0,infinitySide:0,motion:null,timer:.8+id*.13,windup:0,attacking:0,dead:false,face:-1,id,gravityHeld:false,repel:0,trail:[],grounded:true,support:-1,coyote:0,blinkCharges:1,blinkCount:0,blinkTime:0,blinkDest:null,dashTime:0,dashCd:2+id*.15,rangedCd:1.5+id*.2,portalCd:0,waterClock:0};
   }
   function createEnemies(session) {
     const list=session==='training'?Array.from({length:training.count},(_,i)=>[540+i*Math.min(210,2530/Math.max(1,training.count-1)),FLOOR]):settings.dummies?state.map.level.enemies:[];
@@ -1593,11 +1589,12 @@
     const p=state.player,pose=p.motion?.pose;let boundary=p.x+side*4;
     if(pose){
       const face=state.ultimate?.face||p.face,point=k=>({x:p.x+face*pose[k][0]*PLAYER_SCALE,y:p.y+pose[k][1]*PLAYER_SCALE});
-      for(const [a,b]of [['hip','shoulder'],['shoulder','neck']]){
-        const u=point(a),v=point(b),q=(y-u.y)/(v.y-u.y);
-        if(q>=0&&q<=1){const x=u.x+(v.x-u.x)*q+side*3.5;if((x-boundary)*side>0)boundary=x;}
+      for(const [a,b]of [['hip','shoulder'],['shoulder','neck'],['shoulder','elbow'],['elbow','hand'],['shoulder','otherElbow'],['otherElbow','otherHand']]){
+        const u=point(a),v=point(b),q=Math.abs(v.y-u.y)<.001?((v.x-u.x)*side>0?1:0):Math.max(0,Math.min(1,(y-u.y)/(v.y-u.y)));
+        const cy=u.y+(v.y-u.y)*q,dy=y-cy;
+        if(Math.abs(dy)<=3.5){const x=u.x+(v.x-u.x)*q+side*Math.sqrt(3.5*3.5-dy*dy);if((x-boundary)*side>0)boundary=x;}
       }
-      const head=point('head'),dy=y-head.y,r=10.5*PLAYER_SCALE;
+      const head=point('head'),dy=y-head.y,r=12.25*PLAYER_SCALE;
       if(Math.abs(dy)<r){const x=head.x+side*Math.sqrt(r*r-dy*dy);if((x-boundary)*side>0)boundary=x;}
     }
     return {x:boundary,y};
@@ -1611,7 +1608,7 @@
     const y=state.player.y-84,surface=infinitySurface(side,y),fistRadius=3.2*PLAYER_SCALE;
     const target={x:surface.x+side*(fistRadius+B.infinityFistGap),y};
     const pose=meleePose(0,.035),progress=1-Math.pow(.5,strike.time/.075);
-    const local=[(target.x-e.x)/(face*PLAYER_SCALE),(target.y-e.y)/PLAYER_SCALE];
+    const local=[(target.x-e.x)/(face*PLAYER_SCALE*infinityEnemyWidth(e)),(target.y-e.y)/PLAYER_SCALE];
     pose.hand=[pose.hand[0]+(local[0]-pose.hand[0])*progress,pose.hand[1]+(local[1]-pose.hand[1])*progress];
     for(const key of ['hip','backFoot','frontFoot'])pose[key]=[...base[key]];
     return fitPlayerLegs(fitPlayerArms(pose));
@@ -1619,26 +1616,91 @@
   function limitInfinityFist(e,pose){
     if(!e.infinityStrike||!infinityActive(e.bypassInfinity))return pose;
     const side=Math.sign(e.x-state.player.x)||-e.face,y=e.y+pose.hand[1]*PLAYER_SCALE,surface=infinitySurface(side,y);
-    const safe=surface.x+side*(3.2*PLAYER_SCALE+B.infinityFistGap),x=e.x+e.face*pose.hand[0]*PLAYER_SCALE;
-    if((x-safe)*side<0)pose.hand=[(safe-e.x)/(e.face*PLAYER_SCALE),pose.hand[1]];
+    const safe=surface.x+side*(3.2*PLAYER_SCALE+B.infinityFistGap),x=e.x+e.face*pose.hand[0]*PLAYER_SCALE*infinityEnemyWidth(e);
+    if((x-safe)*side<0)pose.hand=[(safe-e.x)/(e.face*PLAYER_SCALE*infinityEnemyWidth(e)),pose.hand[1]];
     return fitPlayerArms(pose);
   }
   function infinityFistPoint(e){
     const pose=e.motion?.pose;if(!pose)return null;
-    return {x:e.x+(e.motion.face||e.face)*pose.hand[0]*PLAYER_SCALE,y:e.y+pose.hand[1]*PLAYER_SCALE};
+    return {x:e.x+(e.motion.face||e.face)*pose.hand[0]*PLAYER_SCALE*infinityEnemyWidth(e),y:e.y+pose.hand[1]*PLAYER_SCALE};
+  }
+  function infinityEnemyWidth(e){return 1-.76*(e.infinityCompression||0);}
+  function resolveInfinityBodies(dt,previousPlayerX=state.player.x){
+    const p=state.player,active=infinityActive();
+    for(const e of state.enemies){
+      if(e.dead)continue;
+      const available=active&&!e.bypassInfinity&&Math.abs(e.y-p.y)<105;
+      const before=e.infinityCompression||0;
+      e.infinityPressure=0;
+      if(!available){e.infinityCompression=0;e.infinitySide=0;continue;}
+      const oldPlayer=Math.abs(p.x-previousPlayerX)>140?p.x:previousPlayerX;
+      const side=Math.sign(e.x-oldPlayer)||e.infinitySide||-e.face||1;
+      e.infinitySide=side;
+      const normalGap=B.infinityApproachGap,distance=(e.x-p.x)*side;
+      if(e.gravityHeld){
+        e.infinityCompression=0;
+        if(distance<normalGap){p.x=e.x-side*normalGap;if(p.vx*side>0)p.vx=0;}
+        continue;
+      }
+      const wall=side>0?WORLD-40:35,space=(wall-p.x)*side;
+      const atWall=(wall-e.x)*side<normalGap-distance+.5;
+      const movingIn=(p.x-previousPlayerX)*side>.001;
+      const pressing=atWall&&movingIn&&distance<normalGap+.5;
+      // Pressure changes width over time; the body never snaps flat in one frame.
+      const compression=pressing?Math.min(1,before+dt*.9):before*Math.exp(-dt*5);
+      e.infinityCompression=compression;
+      const gap=18+28*infinityEnemyWidth(e);
+      if(distance<gap){
+        const target=p.x+side*gap;
+        e.x=Math.max(35,Math.min(WORLD-40,target));
+        if((e.x-p.x)*side<gap){p.x=e.x-side*gap;if(p.vx*side>0)p.vx=0;}
+        if(e.vx*side<0)e.vx=0;
+      }
+      if(pressing&&space<normalGap+1){e.infinityPressure=Math.max(.2,compression);e.infinityStrike=null;}
+      // The visible hand uses the corrected position immediately, even at zero dt.
+      if(e.motion?.pose)e.motion.pose=limitInfinityFist(e,e.motion.pose);
+    }
+    p.x=Math.max(35,Math.min(WORLD-40,p.x));
   }
   function drawInfiniteGap(surface,tip,strength=1){
-    const dx=tip.x-surface.x,dy=tip.y-surface.y,length=Math.hypot(dx,dy);if(length<.25||length>80)return;
-    const nx=-dy/length,ny=dx/length;
-    ctx.save();ctx.strokeStyle=state.player.infinity.awakened?'#e8be64':'#2998b8';ctx.lineWidth=1.05;ctx.shadowColor='#c2f5ff';ctx.shadowBlur=3;
-    const n=settings.particles?5:3;
+    const dx=tip.x-surface.x,dy=tip.y-surface.y,length=Math.hypot(dx,dy);if(length<.25||length>100)return;
+    const ux=dx/length,uy=dy/length,nx=-uy,ny=ux,awake=state.player.infinity.awakened;
+    const ink=awake?'#a97a24':'#247b99',light=awake?'#ffe7a4':'#e5fbff',fringe=awake?'#fff3cf':'#a58bd1';
+    const point=(u,v)=>[surface.x+ux*u+nx*v,surface.y+uy*u+ny*v];
+    const n=settings.particles?7:4,reach=settings.particles?27:22;
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    // An open, refracted lattice local to the attack: no enclosing contour.
     for(let i=0;i<n;i++){
-      const q=1-Math.pow(.5,i+1),x=tip.x-dx*q,y=tip.y-dy*q,r=6+i*1.7;
-      ctx.globalAlpha=strength*(.8-i*.12);
-      ctx.beginPath();ctx.moveTo(x+nx*r,y+ny*r);ctx.quadraticCurveTo(x+dx*.11,y+dy*.11,x-nx*r,y-ny*r);ctx.stroke();
+      const q=Math.pow(.5,i+1),u=2+Math.max(0,length-2)*q,wing=7+i*1.25+Math.sin(state.time*5+i*.8)*.8;
+      const path=(offset,color,width,alpha)=>{
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=strength*alpha;
+        ctx.beginPath();ctx.moveTo(...point(u+wing+offset,-reach));
+        ctx.bezierCurveTo(...point(u+offset,-reach*.55),...point(u+offset,-reach*.18),...point(u+offset,0));
+        ctx.bezierCurveTo(...point(u+offset,reach*.18),...point(u+offset,reach*.55),...point(u+wing+offset,reach));ctx.stroke();
+      };
+      path(1.7,fringe,2.2,.28-i*.022);
+      path(0,ink,1.7,.86-i*.075);
+      if(i<3)path(-.7,light,.7,.9-i*.14);
     }
-    ctx.globalAlpha=strength*.38;line(tip.x,tip.y,surface.x,surface.y,'#41b3d2',.8);ctx.restore();
+    // Cross-lines bend and bunch up as space is subdivided toward the body.
+    for(const v of [-18,-8,8,18]){
+      ctx.strokeStyle=ink;ctx.lineWidth=1.2;ctx.globalAlpha=strength*.6;
+      ctx.beginPath();ctx.moveTo(...point(Math.max(20,length+13),v*1.2));
+      ctx.bezierCurveTo(...point(14,v*1.12),...point(6,v*.48),...point(2,v*.36));ctx.stroke();
+    }
+    ctx.restore();
   }
+  function drawInfinityPressure(e){
+    if(!(e.infinityPressure>0))return;
+    const side=e.infinitySide||1,width=13*infinityEnemyWidth(e);
+    const surface={x:e.x-side*width,y:e.y-69},tip={x:surface.x-side*12,y:surface.y};
+    drawInfiniteGap(surface,tip,.6+e.infinityPressure*.4);
+    ctx.save();ctx.globalAlpha=.25+e.infinityPressure*.35;ctx.lineWidth=1.5;ctx.strokeStyle='#5c8ba1';
+    const wall=side>0?WORLD-26:21;
+    for(let i=0;i<4;i++){const y=e.y-109+i*26;ctx.beginPath();ctx.moveTo(wall+side*5,y-8);ctx.lineTo(wall,y);ctx.lineTo(wall+side*6,y+10);ctx.stroke();}
+    ctx.restore();
+  }
+
   function drawInfinity(){
     const p=state.player,a=p?.infinity;if(!a)return;
     if(a.awakening>0)glow(p.x,p.y-68,75,'#b9e5fa',Math.min(.3,a.awakening*.2));
@@ -1649,9 +1711,10 @@
       const edge={x:tip.x-side*3.2*PLAYER_SCALE,y:tip.y};
       drawInfiniteGap(surface,edge,.65+Math.min(1,e.infinityStrike.time*3)*.35);
     }
-    for(const s of state.hostiles)if(s.infinityStopped){
-      const side=Math.sign(s.x-p.x)||1,surface=infinitySurface(side,s.y);
-      drawInfiniteGap(surface,{x:s.x-side*8,y:s.y},Math.min(1,s.stopTime/.3));
+    for(const e of state.enemies)if(!e.dead)drawInfinityPressure(e);
+    for(const s of state.hostiles)if(!s.bypassInfinity&&(s.infinityStopped||(s.infinitySpeed??1)<.8)){
+      const skin=infinityBoltGeometry(s.x,s.y);
+      drawInfiniteGap(skin.surface,{x:s.x-skin.nx*8,y:s.y-skin.ny*8},s.infinityStopped?Math.min(1,s.stopTime/.3):Math.min(.8,1-(s.infinitySpeed??1)));
     }
     for(const hit of a.contacts){
       const side=hit.angle===0?1:-1,surface=infinitySurface(side,p.y-84);
@@ -1666,27 +1729,53 @@
     const scale=Math.max(.025,Math.min(1,gap/36)),step=Math.min(Math.abs(e.x-oldX)*scale,gap*.78);
     e.x=oldX-direction*step;e.vx*=scale;
   }
+  function infinityBoltGeometry(x,y){
+    const p=state.player,pose=p.motion?.pose||STANDING_POSE,face=state.ultimate?.face||p.face;
+    const point=k=>({x:p.x+face*pose[k][0]*PLAYER_SCALE,y:p.y+pose[k][1]*PLAYER_SCALE});
+    let best={clearance:Infinity};
+    const capsule=(a,b,r)=>{
+      const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
+      const cx=a.x+dx*t,cy=a.y+dy*t,d=Math.hypot(x-cx,y-cy),nx=d>.001?(x-cx)/d:1,ny=d>.001?(y-cy)/d:0;
+      if(d-r<best.clearance)best={clearance:d-r,nx,ny,surface:{x:cx+nx*r,y:cy+ny*r}};
+    };
+    capsule(point('head'),point('head'),14.7);capsule(point('hand'),point('hand'),3.84);capsule(point('otherHand'),point('otherHand'),3.36);
+    for(const [a,b,r]of [['hip','shoulder',4],['shoulder','neck',4],['shoulder','elbow',2.4],['elbow','hand',2.4],['shoulder','otherElbow',2.3],['otherElbow','otherHand',2.3],['hip','frontKnee',3],['frontKnee','frontFoot',3],['hip','backKnee',3],['backKnee','backFoot',3]])capsule(point(a),point(b),r);
+    return best;
+  }
   function updateHostiles(dt){
     const p=state.player;
     for(const s of state.hostiles){
       const ox=s.x,oy=s.y;s.life-=dt;
-      if(s.infinityStopped){s.stopTime-=dt;if(s.stopTime<=0)s.life=0;continue;}
-      const distance=Math.hypot(s.x-p.x,s.y-(p.y-50)),protectedNow=infinityActive(s.bypassInfinity);
-      const approaching=(p.x-s.x)*s.vx+(p.y-50-s.y)*s.vy>0;
-      const speed=protectedNow&&approaching?Math.max(.018,Math.min(1,(distance-14)/80)):1;s.infinitySpeed=speed;
-      s.x+=s.vx*dt*speed;s.y+=s.vy*dt*speed;
+      if(s.infinityStopped){
+        if(!infinityActive(s.bypassInfinity)){
+          s.infinityStopped=false;s.vx=s.infinityVelocity?.x||0;s.vy=s.infinityVelocity?.y||0;
+        }else{
+          s.stopTime-=dt;const target=s.infinityTarget;
+          if(target&&Math.hypot(p.x-s.infinityAnchor.x,p.y-s.infinityAnchor.y)<24){const ease=1-Math.exp(-4*dt);s.x+=(target.x-s.x)*ease;s.y+=(target.y-s.y)*ease;}
+          const skin=infinityBoltGeometry(s.x,s.y);
+          if(skin.clearance<10){s.x=skin.surface.x+skin.nx*10;s.y=skin.surface.y+skin.ny*10;}
+          if(s.stopTime<=0)s.life=0;continue;
+        }
+      }
+      const protectedNow=infinityActive(s.bypassInfinity),skin=protectedNow?infinityBoltGeometry(s.x,s.y):null;
+      const approaching=skin&&skin.nx*s.vx+skin.ny*s.vy<0,gap=skin?skin.clearance-8:Infinity;
+      const speed=protectedNow&&approaching?Math.max(.006,Math.min(1,(gap-2)/72)):1;s.infinitySpeed=speed;
+      const travel=Math.hypot(s.vx,s.vy)*dt*speed,cap=protectedNow&&approaching?Math.min(1,Math.max(0,gap-2)*.8/(travel||1)):1;
+      s.x+=s.vx*dt*speed*cap;s.y+=s.vy*dt*speed*cap;
       const contact=segmentDistance(p.x,p.y-50,ox,oy,s.x,s.y);
-      if(protectedNow&&contact<B.infinityBoltRadius){
-        hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});
+      const reached=protectedNow?infinityBoltGeometry(s.x,s.y):null;
+      if(protectedNow&&reached.clearance<13){
+        if(!s.infinityAccounted)hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});
+        s.infinityAccounted=true;
+        s.infinityVelocity={x:s.vx,y:s.vy};s.infinityTarget={x:reached.surface.x+reached.nx*10,y:reached.surface.y+reached.ny*10};s.infinityAnchor={x:p.x,y:p.y};
         s.infinityStopped=true;s.stopTime=1.05;s.life=Math.max(s.life,1.05);s.vx=0;s.vy=0;s.oldX=s.x;s.oldY=s.y;
-      }else if(!protectedNow&&contact<32){hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});s.life=0;}
+      }else if(!protectedNow&&contact<32){if(!s.infinityAccounted)hurtPlayer(s.damage??B.enemyBolt,ox,160,false,{bypassInfinity:!!s.bypassInfinity});s.life=0;}
     }
     state.hostiles=state.hostiles.filter(s=>s.life>0&&s.x>-200&&s.x<WORLD+200);
   }
 
   function hurtPlayer(amount,sourceX,force=220,unblockable=false,options={}) {
     const p=state.player;if(state.mode!=='play'||!Number.isFinite(amount)||amount<=0)return false;
-    if(options.kind==='hazard'&&p.infinity)return false;
     awakenInfinity();if(p.hurt>0)return false;
     if(infinityActive(options.bypassInfinity)){amount=absorbInfinity(amount,sourceX);if(amount<=0)return false;}
     if(!unblockable&&p.block&&(sourceX-p.x)*p.face>-12){ring(p.x+p.face*30,p.y-50,colors.mint,46,.3);burst(p.x+p.face*32,p.y-45,colors.mint,7,140);sfx('block');return false;}
@@ -1764,11 +1853,11 @@
     for(const body of [p,...state.enemies]){
       if(body.dead)continue;
       for(const portal of m.portals)if(body.grounded&&(body.portalCd||0)<=0&&Math.abs(body.x-portal.x)<40&&Math.abs(body.y-FLOOR)<15){const direction=Math.sign(body.vx)||body.face||1;body.x=portal.to+direction*70;body.portalCd=1.5;ring(portal.x,FLOOR-55,'#a97ac3',85,.45);ring(body.x,FLOOR-55,'#a97ac3',85,.45);break;}
-      if(m.level.tide&&body.y>m.water&&body.y<FLOOR+80){if(body===p)hurtPlayer(8,p.x,0,true,{kind:'hazard'});else{body.waterClock=(body.waterClock||0)-dt;if(body.waterClock<=0){damage(body,6,0,'#6da8b8');body.waterClock=.7;}}}
-      for(const h of m.hazards)if(h.active&&Math.abs(body.x-h.x)<h.w/2+16&&body.y>200){if(body===p)hurtPlayer(12,h.x,100,true,{kind:'hazard'});else if((body.pulseHurt||0)<=0){damage(body,12,0,'#d5a45d');body.pulseHurt=.8;}}
+      if(m.level.tide&&body.y>m.water&&body.y<FLOOR+80){if(body===p){if(p.waterClock<=0){hurtPlayer(8,p.x,0,true,{kind:'hazard'});p.waterClock=.7;}}else{body.waterClock=(body.waterClock||0)-dt;if(body.waterClock<=0){damage(body,6,0,'#6da8b8');body.waterClock=.7;}}}
+      for(const h of m.hazards)if(h.active&&Math.abs(body.x-h.x)<h.w/2+16&&body.y>200){if(body===p){if(p.pulseHurt<=0){hurtPlayer(12,h.x,100,true,{kind:'hazard'});p.pulseHurt=.8;}}else if((body.pulseHurt||0)<=0){damage(body,12,0,'#d5a45d');body.pulseHurt=.8;}}
     }
     for(const x of m.level.springs||[])if(p.grounded&&Math.abs(p.x-x)<42&&p.springCd<=0){p.vy=-1030;p.grounded=false;p.support=-1;p.springCd=.9;ring(x,p.y,'#d59c46',75,.4);}
-    if(m.level.race&&p.x<m.wall+35)hurtPlayer(18,m.wall-80,600,true,{kind:'hazard'});
+    if(m.level.race&&p.x<m.wall+35&&p.wallHurt<=0){hurtPlayer(18,m.wall-80,600,true,{kind:'hazard'});p.wallHurt=.8;}
     if(m.level.waves){
       if(state.enemies.every(e=>e.dead)){
         if(m.wave<3){m.waveTimer+=dt;if(m.waveTimer>1.4){m.wave++;m.waveTimer=0;spawnWave();}}
@@ -1888,7 +1977,7 @@
     fusion: state.ultimate ? state.ultimate.t : null, projectiles: state.projectiles.map(s => ({ type: s.type, x: s.x, y: s.y, targetX: s.targetX, targetY: s.targetY, phase: s.phase, life: s.life })),
     groundFusions: state.groundFusions.map(g => ({ x: g.x, y: g.y, t: g.t, exploded: g.exploded })), redResidues: state.redResidues.map(r => ({ x: r.x, y: r.y, life: r.life })), lastGroundBlast: state.lastGroundBlast ? { ...state.lastGroundBlast } : null,
     stage: {id:state.stageId,name:state.map?.level.name,end:END,world:WORLD,exitOpen:state.map?exitOpen():false,objective:state.map?objectiveText():'',wave:state.map?.wave,checkpoint:state.map?.checkpoint,fallCount:state.map?.fallCount,surfaces:state.map?.surfaces.map(s=>({x:s.x,y:s.y,w:s.w,active:s.active,kind:s.kind})),targets:state.map?.targets.map(t=>({x:t.x,y:t.y,hp:t.hp,dead:t.dead,type:t.type,active:t.active})),relics:state.map?.relics.map(r=>({...r})),water:state.map?.water,wall:state.map?.wall},balance:{...B},session: state.session, touchMode, orientationBlocked, viewHeight, viewScale, viewOffsetY, screenFloor: FLOOR * viewScale + viewOffsetY, joystick: { active: joystick.pointerId !== null, x: joystick.x, y: joystick.y, upLatched: joystick.upLatched }, camera: state.camera, storm: state.storm, destroyed: state.destroyed, scenery: state.scenery.map(o => ({ x: o.x, destroyed: o.destroyed })),
-    kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead, grounded:e.grounded, blinkCharges:e.blinkCharges,blinkCount:e.blinkCount,blinkTime:e.blinkTime,windup:e.windup,castKind:e.castKind })), settings: { ...settings }, training: { ...training } }) });
+    kills: state.kills, enemies: state.enemies.map(e => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, repel: e.repel, hp: e.hp, maxHp: e.maxHp, gravityHeld: e.gravityHeld, dead: e.dead, grounded:e.grounded, blinkCharges:e.blinkCharges,blinkCount:e.blinkCount,blinkTime:e.blinkTime,windup:e.windup,castKind:e.castKind,infinityCompression:e.infinityCompression||0,infinityPressure:e.infinityPressure||0 })), settings: { ...settings }, training: { ...training } }) });
   refreshHome();
   requestAnimationFrame(frame);
 })();
