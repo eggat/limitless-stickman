@@ -14,6 +14,10 @@
   try { training = { ...training, ...JSON.parse(localStorage.getItem('limitless-training') || '{}') }; } catch (_) {}
   training.hp = Math.max(1, Math.min(1000000000, Math.floor(Number(training.hp) || 1000)));
   training.count = Math.max(1, Math.min(16, Math.floor(Number(training.count) || 6)));
+  // Old accessibility/debug switches must not disable the campaign on returning visits.
+  settings.dummies=true;settings.enemyAttack=true;
+  settings.quality=['high','balanced','low'].includes(settings.quality)?settings.quality:settings.particles?(settings.shake?'high':'balanced'):'low';
+  applyQuality(settings.quality);
   const keys = new Set();
   const touchHolds = new Map();
   const joystick = { pointerId: null, x: 0, y: 0, upLatched: false };
@@ -89,7 +93,8 @@
   document.addEventListener('fullscreenchange', resize);
   window.screen?.orientation?.addEventListener?.('change', resize);
   resize();
-  function saveSettings() { try { localStorage.setItem('limitless-settings', JSON.stringify(settings)); } catch (_) {} }
+  function applyQuality(quality){settings.quality=quality;settings.particles=quality!=='low';settings.shake=quality==='high';}
+  function saveSettings() { try { const {controlMode,quality,sound,volume}=settings;localStorage.setItem('limitless-settings', JSON.stringify({controlMode,quality,sound,volume})); } catch (_) {} }
   function sfx(kind) {
     if (!settings.sound) return;
     try {
@@ -121,7 +126,7 @@
   function heading(eyebrow, title, desc) {
     return `<div class="modal-eyebrow">${eyebrow}</div><h2 id="modal-title">${title}</h2><p class="subtitle">${desc}</p>`;
   }
-  function showPanel(panel) {
+  function showPanel(panel, returnToSelection=null) {
     if (['help', 'characters'].includes(panel) && state.mode !== 'home') return;
     const origin = state.mode === 'pause' ? modalReturn : state.mode;
     if (panel === 'levels') {
@@ -137,27 +142,35 @@
         }
         training = { hp, count, enemyAttack: $('#training-attack').checked, freeCooldown: $('#training-free').checked };
         try { localStorage.setItem('limitless-training', JSON.stringify(training)); } catch (_) {}
-        startGame('training');
+        if(origin==='home')chooseCharacter('training');else startGame('training');
       };
     } else if (panel === 'characters') {
-      openModal(heading('CHARACTER SELECT', '角色選擇', '角色 01 · 最強') +
-        `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">使用中 ✓</span></div>
+      openModal(heading('CHARACTER ARCHIVE', '角色介紹', '角色 01 · 最強') +
+        `<div class="select-card"><span class="big-num"><svg width="64" height="82" viewBox="0 0 64 82" role="img" aria-label="最強，戴黑色眼罩"><g fill="none" stroke="#263e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="11" fill="#fffaf0"/><path d="M32 30v26L19 76M32 56l15 20M32 38L17 47 13 35M32 38l13 9 5-13"/></g><path d="M21 14h22v9H21zM21 18l-8 4 4 2 6-4" fill="#11151c"/></svg></span><div><strong>最強</strong><p>近戰與遠程 · 引力與斥力</p></div><span class="badge">角色 01</span></div>
         <div class="character-guides">
           <article class="character-guide red"><h3><b>1</b>赫 <small>斥力</small></h3><p>拳頭覆蓋紅色能量。近戰加成至 78 傷害，不附帶斥力或擊飛，近戰不消耗附魔。右鍵或點場景，將斥力球投向指定落點；抵達後爆炸，造成 68 傷害並將範圍內敵人向外彈飛。</p></article>
-          <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。每顆蒼可用一次，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
-          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。直接施放時關卡與戰鬥時間暫停，只有大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
+          <article class="character-guide blue"><h3><b>2</b>蒼 <small>引力</small></h3><p>拳頭覆蓋青藍能量。近戰會將前方範圍內敵人拉到面前，造成 50 傷害並命中。投射停留 4.5 秒，造成一次 42 傷害，並以大範圍引力牢牢鎖住敵人。</p><p><strong>蒼的再按移動：</strong>蒼已投出且尚未融合、消失時，再按 Shift／2，會以約 0.24 秒的藍色殘影快速移動到蒼目前的位置。蒼存在期間可重複移動，不消耗蒼，也不重置原本冷卻；途中蒼若融合或消失則中止。格擋、施放大招或位移途中不能再啟動。</p></article>
+          <article class="character-guide purple"><h3><b>3</b>芷 <small>融合</small></h3><p><strong>直接發射：</strong>電腦按 Q，手機點 3，無須先使用赫或蒼，也不消耗手上的附魔。點按造成敵人最大生命值 35% 傷害；按住蓄力最高兩秒，到達 200% 基礎傷害，也就是最大生命值 70%。放手確定力道，蓄滿會自動確定，之後完成詠唱並向前貫穿。冷卻 24 秒；格擋時不能施放。蓄力與詠唱期間關卡以 18% 速度運作；芷發射後時間暫停，只有大招特效繼續，鏡頭回到角色後恢復；投射融合不暫停時間。</p><p><strong>定點引爆：</strong>赫與蒼丟在接近的位置會自動融合，順序不限；落點容許 190 的誤差，赫爆炸後有 4 秒能量殘留。融合期間恢復大範圍引力，吸住附近敵人，但不造成持續傷害；3.2 秒後只爆炸一次，造成敵人最大生命值 75% 傷害，赫與蒼先前命中傷害另計。爆炸後停止引力。</p><p><strong>低血量擊破：</strong>芷的貫穿或最終爆炸命中當下，敵人若剩餘血量不超過 300 HP，會直接死亡；融合期間不觸發這項判定，機關與核心仍按原規則受傷。</p><p><strong>同源減傷：</strong>定點爆炸仍會波及最強，但不套用低血量擊破，同源減傷 90%，實際扣自身最大生命值 10%（目前為 10 HP）。引力與直接發射不傷害自己。</p></article>
         </div><div class="character-rules"><p><strong>附魔規則：</strong>赫、蒼最多持有 6 秒。近戰保留手上的能量；丟出或持有到期後，消耗附魔並冷卻 7 秒。普通近戰前兩擊各造成 32 傷害，第三擊 44 傷害；雙附魔近戰會將敵人拉近，造成 100 傷害且不擊退，方便接續近戰。</p><p><strong>手機施放：</strong>點 1／2 附魔，再點場景指定投射落點。大圓左下半普攻、右上半格擋；格擋只防禦，不會誤丟手上的技能。</p></div>
-        <button class="primary" id="character-confirm">使用角色 01</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
-      $('#character-confirm').onclick = closeModal;
+        <button class="primary" id="character-confirm">${returnToSelection?'返回出戰選擇':'返回主選單'}</button><p class="fine">目前可用角色 01；後續角色將加入陣容。</p>`, origin);
+      $('#character-confirm').onclick = returnToSelection||closeModal;
     } else if (panel === 'options') {
-      const check = k => settings[k] ? 'checked' : '';
-      openModal(heading('PREFERENCES', '選項', '調整屬於你的試煉體驗。設定會自動儲存。') +
-        `<div class="setting"><label for="set-controlMode">操作介面<small>自動依主要輸入裝置選擇，也可手動指定</small></label><select id="set-controlMode"><option value="auto" ${settings.controlMode === 'auto' ? 'selected' : ''}>自動偵測</option><option value="mobile" ${settings.controlMode === 'mobile' ? 'selected' : ''}>手機：觸控按鍵</option><option value="desktop" ${settings.controlMode === 'desktop' ? 'selected' : ''}>電腦：鍵盤滑鼠</option></select></div><div class="setting"><label for="set-shake">畫面震動<small>強力命中與大招的衝擊感</small></label><input id="set-shake" type="checkbox" ${check('shake')}></div><div class="setting"><label for="set-particles">粒子特效<small>關閉可減少畫面粒子數量</small></label><input id="set-particles" type="checkbox" ${check('particles')}></div><div class="setting"><label for="set-dummies">關卡守衛<small>移除關卡假人；下次開始生效，訓練中心不受影響</small></label><input id="set-dummies" type="checkbox" ${check('dummies')}></div><div class="setting"><label for="set-enemyAttack">敵人行動<small>追擊、近戰、突進、脈衝彈與限用一次瞬移</small></label><input id="set-enemyAttack" type="checkbox" ${check('enemyAttack')}></div><div class="setting"><label for="set-sound">戰鬥音效<small>短促撞擊與能量音效</small></label><input id="set-sound" type="checkbox" ${check('sound')}></div><div class="setting"><label for="set-volume">音效音量</label><input id="set-volume" type="range" min="0" max="100" value="${settings.volume}" aria-label="音效音量"></div><button class="primary" id="options-back">完成設定</button>`, origin);
-      Object.keys(defaults).forEach(k => { const input = $(`#set-${k}`); input.oninput = () => { settings[k] = k === 'controlMode' ? input.value : k === 'volume' ? +input.value : input.checked; saveSettings(); if (k === 'controlMode') { resize(); updateHUD(); } }; });
+      const volume=settings.sound?settings.volume:0;
+      openModal(heading('YOUR PLAY / YOUR WAY', '遊戲設定', '調整手感、畫質與聲音，設定會自動儲存。') +
+        `<div class="preferences-grid">
+          <section class="preference-section input-section"><div class="preference-title"><span>01</span><div><h3>操作介面</h3><p>選擇適合目前裝置的操作方式</p></div><b>↗</b></div><div class="setting"><label for="set-controlMode">介面配置</label><select id="set-controlMode"><option value="auto" ${settings.controlMode==='auto'?'selected':''}>自動偵測</option><option value="mobile" ${settings.controlMode==='mobile'?'selected':''}>手機觸控</option><option value="desktop" ${settings.controlMode==='desktop'?'selected':''}>電腦鍵鼠</option></select></div></section>
+          <section class="preference-section quality-section"><div class="preference-title"><span>02</span><div><h3>畫質調整</h3><p>一次設定粒子特效與畫面震動</p></div><b>✦</b></div><div class="setting"><label for="set-quality">視覺品質</label><select id="set-quality"><option value="high" ${settings.quality==='high'?'selected':''}>華麗</option><option value="balanced" ${settings.quality==='balanced'?'selected':''}>均衡</option><option value="low" ${settings.quality==='low'?'selected':''}>流暢</option></select></div><p class="preference-note" id="quality-detail"></p></section>
+          <section class="preference-section sound-section"><div class="preference-title"><span>03</span><div><h3>音量</h3><p>調整戰鬥音效，設為 0 即靜音</p></div><b>♪</b></div><div class="volume-control"><label for="set-volume">遊戲音量 <output id="volume-value">${volume}%</output></label><input id="set-volume" type="range" min="0" max="100" value="${volume}" aria-label="遊戲音量"></div></section>
+        </div><button class="primary" id="options-back">儲存並返回 →</button>`, origin);
+      const descriptions={high:'完整粒子特效與畫面震動，呈現全部衝擊感。',balanced:'保留完整粒子特效，關閉畫面震動。',low:'精簡粒子數量並關閉震動，優先保持流暢。'};
+      $('#quality-detail').textContent=descriptions[settings.quality];
+      $('#set-controlMode').oninput=()=>{settings.controlMode=$('#set-controlMode').value;saveSettings();resize();updateHUD();};
+      $('#set-quality').oninput=()=>{applyQuality($('#set-quality').value);$('#quality-detail').textContent=descriptions[settings.quality];saveSettings();};
+      $('#set-volume').oninput=()=>{settings.volume=Math.max(0,Math.min(100,Number($('#set-volume').value)||0));settings.sound=settings.volume>0;$('#volume-value').textContent=settings.volume+'%';saveSettings();};
       $('#options-back').onclick = closeModal;
     } else if (panel === 'help') {
       openModal(heading('HOW TO PLAY', '操作說明', '選擇十關之一開始挑戰。各關的過關條件與機關規則，列在關卡選單。完成目標後向右抵達出口。') +
-        `<h3 class="guide-section-title">手機 · 橫屏遊玩</h3><div class="control-list"><div class="control-row"><kbd>左下虛擬搖桿</kbd><span>左右移動；輕推慢走、推到底快走。上推跳躍，下推蹲下；鬆手回中。</span></div><div class="control-row"><kbd>右下大圓</kbd><span>左下半按住普攻，右上半按住格擋。</span></div><div class="control-row"><kbd>技能 1／2／3</kbd><span>點圖示施放，支援另一指同時操作搖桿。詳細招式請到角色選單查看。</span></div></div>
+        `<h3 class="guide-section-title">手機 · 橫屏遊玩</h3><div class="control-list"><div class="control-row"><kbd>左下虛擬搖桿</kbd><span>左右移動；輕推慢走、推到底快走。左上／右上是向左／右移動加跳躍，左下／右下是向左／右移動加蹲下；鬆手回中。</span></div><div class="control-row"><kbd>右下大圓</kbd><span>左下半按住普攻，右上半按住格擋。</span></div><div class="control-row"><kbd>技能 1／2／3</kbd><span>點圖示施放，支援另一指同時操作搖桿。詳細招式請到角色選單查看。</span></div></div>
         <h3 class="guide-section-title">電腦 · 鍵盤與滑鼠</h3><div class="control-list"><div class="control-row"><kbd>A / D · ← / →</kbd><span>左右移動</span></div><div class="control-row"><kbd>W / SPACE / ↑</kbd><span>跳躍</span></div><div class="control-row"><kbd>S / ↓</kbd><span>蹲下，並以較慢速度移動</span></div><div class="control-row"><kbd>滑鼠左鍵 / 右鍵</kbd><span>普攻 / 格擋或角色的投射動作</span></div><div class="control-row"><kbd>E / Shift / Q</kbd><span>依序施放赫、蒼、芷；右下圖示只顯示技能狀態，不能點擊。</span></div><div class="control-row"><kbd>ESC / 右上暫停</kbd><span>暫停與繼續</span></div></div>
         <h3 class="guide-section-title">訓練與裝置</h3><p class="subtitle">所有守衛共用追擊、近戰、蓄力突進與脈衝彈，瞬移每名守衛每局只可完成一次；瞬移有預兆，已被蒼鎖住時無法脫困。墜落扣 14 HP 並回到檢查點。訓練中心可自訂敵人血量、數量、反擊與無冷卻。T 開啟設定，R 重建訓練場；手機可用上方設定與重建按鈕。手機請橫放，直屏時暫停；若無法自動旋轉，請關閉手機方向鎖定。選項可手動切換操作介面。</p><button class="secondary" id="guide-character">前往角色與技能說明</button><button class="primary" id="help-back">返回開始介面</button>`, 'home');
       $('#guide-character').onclick = () => showPanel('characters');
@@ -172,6 +185,15 @@
       $('#pause-options').onclick = () => showPanel('options'); $('#restart').onclick = () => startGame(state.session); $('#quit').onclick = home;
       $('#pause-training').onclick = () => showPanel('training');
     } else if (state.mode === 'pause') closeModal();
+  }
+  function chooseCharacter(session='stage'){
+    if(state.mode!=='home')home();
+    const title=session==='training'?'訓練中心':String(selectedStage+1).padStart(2,'0')+' / '+LEVELS[selectedStage].name;
+    openModal(heading('READY TO CROSS', '選擇出戰角色', title)+
+      `<div class="deployment-roster"><button class="deployment-character selected" id="pick-strongest" aria-pressed="true"><span class="deployment-number">01 / STRONGEST</span><svg viewBox="0 0 240 260" aria-hidden="true"><defs><radialGradient id="pickAura"><stop stop-color="#bd9aee" stop-opacity=".5"/><stop offset="1" stop-color="#bd9aee" stop-opacity="0"/></radialGradient></defs><circle cx="130" cy="120" r="116" fill="url(#pickAura)"/><path d="M15 210 222 39M7 242 228 63" stroke="#c9badf" stroke-width="1"/><g fill="none" stroke="#203646" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="110" cy="64" r="21" fill="#fffaf0"/><path d="M110 86 116 151 90 184 72 227M116 151 145 183 162 226M112 103 140 118 165 92M111 105 85 126 71 107"/></g><path d="M89 57h42v16H89zM91 66 72 78 79 81 96 69" fill="#11151c"/><circle cx="170" cy="86" r="16" fill="#e95b78"/><circle cx="65" cy="101" r="15" fill="#18add9"/><circle cx="170" cy="86" r="25" fill="none" stroke="#e95b78"/><circle cx="65" cy="101" r="23" fill="none" stroke="#18add9"/></svg><span class="deployment-copy"><strong>最強</strong><small>引力 · 斥力 · 無限可能</small></span><span class="deployment-check">✓ 已選擇</span></button><div class="deployment-locked"><span>02</span><b>?</b><p>新角色即將加入</p></div></div><div class="deployment-actions"><button class="secondary" id="character-info">查看招式介紹</button><button class="primary" id="character-start">${session==='training'?'進入訓練場':'出戰，突破界線'} →</button></div>`,'home');
+    $('#pick-strongest').onclick=()=>{$('#pick-strongest').setAttribute?.('aria-pressed','true');};
+    $('#character-info').onclick=()=>showPanel('characters',()=>chooseCharacter(session));
+    $('#character-start').onclick=()=>startGame(session);
   }
   function home() {
     state.cinematic=null;
@@ -200,7 +222,7 @@
   }
   $('#rotate-fullscreen').onclick = requestLandscape;
   $('#rotate-home').onclick = home;
-  $('#start').onclick = startGame; $('#pause').onclick = pauseGame;
+  $('#start').onclick = () => chooseCharacter(); $('#pause').onclick = pauseGame;
   $('#training-start').onclick = () => showPanel('training'); $('#training-settings').onclick = () => showPanel('training');
   $('#training-reset').onclick = () => startGame('training');
   $('#close-modal').onclick = () => { if (['dead', 'win'].includes(state.mode)) home(); else closeModal(); };
@@ -308,12 +330,14 @@
     dx *= clamp; dy *= clamp;
     const nx = dx / limit, ny = dy / limit;
     joystick.x = Math.abs(nx) > .18 ? Math.sign(nx) * Math.min(1, Math.sqrt((Math.abs(nx) - .18) / .82)) : 0;
-    joystick.y = ny;
+    // A diagonal sector combines a horizontal action with jump/crouch, even near its edge.
+    const diagonal=Math.abs(nx)>.32&&Math.abs(ny)>.32;
+    joystick.y = diagonal?Math.sign(ny)*Math.max(.68,Math.abs(ny)):ny;
     pad.style.setProperty('--stick-x', `${dx}px`); pad.style.setProperty('--stick-y', `${dy}px`);
-    if (ny < -.55 && !joystick.upLatched) {
+    if (joystick.y < -.55 && !joystick.upLatched) {
       joystick.upLatched = true;
       if (!state.ultimate && !state.cinematic) jump();
-    } else if (ny > -.28) joystick.upLatched = false;
+    } else if (joystick.y > -.28) joystick.upLatched = false;
   }
   const joystickPad = $('#touch-joystick');
   joystickPad.addEventListener('pointerdown', e => {
@@ -336,7 +360,7 @@
   // Desktop abilities are keyboard-only readouts; mobile retains touch controls.
   function guarding(){return !!(state.player?.block||state.touchBlocking||state.mouseRight);}
   function beginGuard(){const p=state.player;if(!p)return;p.block=true;p.attack=0;p.meleeSettle=0;p.castRecovery=0;p.fusionGesture=0;}
-  function recallableBlue(){return [...state.projectiles].reverse().find(s=>s.type==='blue'&&s.life>0&&!s.recalled);}
+  function recallableBlue(){return [...state.projectiles].reverse().find(s=>s.type==='blue'&&s.life>0);}
   function blueDestination(orb){
     const x=Math.max(35,Math.min(WORLD-40,orb.x));let y=Math.min(FLOOR,orb.y+50);
     for(const surface of state.map.surfaces)if(surface.active&&x>=surface.x&&x<=surface.x+surface.w&&surface.y>=orb.y-20&&surface.y<y)y=surface.y;
@@ -344,7 +368,7 @@
   }
   function recallBlue(orb){
     const p=state.player;if(!orb||guarding()||state.ultimate||state.cinematic||p.blueDash)return false;
-    orb.recalled=true;const target=blueDestination(orb),fx={fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,pose:p.motion?.pose,face:p.face,life:.55,max:.55};
+    const target=blueDestination(orb),fx={fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,pose:p.motion?.pose,face:p.face,life:.55,max:.55};
     state.dashTrails.push(fx);if(state.dashTrails.length>4)state.dashTrails.shift();
     p.blueDash={orbId:orb.id,fromX:p.x,fromY:p.y,targetX:target.x,targetY:target.y,t:0,duration:.24,fx};p.dashCamera=.3;
     p.attack=0;p.meleeSettle=0;p.castRecovery=0;p.fusionGesture=0;p.vx=0;p.vy=0;p.grounded=false;p.support=-1;
@@ -729,7 +753,8 @@
   }
   function update(dt) {
     if (orientationBlocked) return;
-    state.time += dt;
+    const worldDt=state.ultimate?dt*.18:dt;
+    state.time += state.mode==='play'?worldDt:dt;
     if (state.mode !== 'play') return;
     updateAtmosphere(dt);
     const p = state.player;
@@ -746,8 +771,9 @@
         burst(u.x, u.y, colors.purple, 75, 600); ring(u.x, u.y, colors.purple, 180, .65);
         shake(26); state.flash = .3; state.aftermath = 5; p.castRecovery=CAST_RECOVERY;p.castFace=u.face;state.ultimate = null; $('#cinema').classList.add('hidden'); sfx('ultimate');
       }
-      updatePlayerMotion(dt);updateFX(dt); updateHUD(); return;
+      if(state.cinematic){updatePlayerMotion(dt);updateFX(dt);updateHUD();return;}
     }
+    const casting=!!state.ultimate,realDt=dt;dt=worldDt;
     state.elapsed += dt;
     for (const k of ['red', 'blue']) {
       const skill = state[k];
@@ -764,6 +790,7 @@
     p.castRecovery=Math.max(0,(p.castRecovery||0)-dt);p.fusionGesture=Math.max(0,(p.fusionGesture||0)-dt);
     p.comboTimer = Math.max(0, p.comboTimer - dt); p.attack = Math.max(0, p.attack - dt); p.hurt = Math.max(0, p.hurt - dt); p.land = Math.max(0, p.land - dt);
     if(p.attack<=0)p.meleeSettle=Math.max(0,(p.meleeSettle||0)-dt);
+    if(!casting){
     if (state.mouseRight) secondary(); else p.block = state.touchBlocking;
     if (state.touchAttacking && !p.block) attack(attackCarry);
     const keyboardMove = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
@@ -774,7 +801,9 @@
     const targetSpeed = move * (p.crouch ? B.crouchSpeed : p.block ? B.guardSpeed : B.moveSpeed)+wind;
     p.vx += (targetSpeed - p.vx) * Math.min(1, dt * (p.hurt > .5 ? 3 : 20));
     if (move && p.attack <= 0 && !p.block) p.face = Math.sign(move);
-    p.dashCamera=Math.max(0,p.dashCamera-dt);if(p.blueDash)updateBlueDash(dt);else advanceBody(p,dt);updatePlayerMotion(dt);
+    }else{p.face=state.ultimate.face;p.crouch=false;p.block=false;}
+    p.dashCamera=Math.max(0,p.dashCamera-dt);if(p.blueDash)updateBlueDash(dt);else advanceBody(p,dt);updatePlayerMotion(casting?realDt:dt);
+    if(casting)Object.assign(state.ultimate,castAnchor(p,Math.min(2.8,state.ultimate.t),state.ultimate.face));
     state.camera += (playerCameraTarget() - state.camera) * Math.min(1, dt * (p.blueDash||p.dashCamera>0?22:5));
     state.camera = Math.max(minimumCamera(), state.camera);
     updateEnemies(dt);
@@ -1159,14 +1188,15 @@
   }
   function locomotionPose(p,motion){
     const move=motion.move||0,run=clamp01((Math.abs(p.vx)-160)/340),phase=motion.phase||0,direction=p.vx*p.face<0?-1:1;
-    const compress=(4+run*4)*move,bob=Math.cos(phase*2)*move*(.7+run*.5),lean=move*(2+run*4)*direction;
+    const compress=(2+run*3)*move,bob=Math.cos(phase*2)*move*(.5+run*.45),lean=move*(2+run*4)*direction+(motion.drive||0)*2*p.face;
     let pose=blendPose(STANDING_POSE,STANDING_POSE,0);
     for(const key of ['hip','shoulder','neck','head','hand','otherHand'])pose[key][1]+=compress+bob;
+    pose.hip[0]+=Math.sin(phase*2)*move*1.3;
     pose.shoulder[0]=lean;pose.neck[0]=lean;pose.head[0]=lean+run*move;
     const breath=Math.sin(state.time*2.1)*.2*(1-move);for(const key of ['head','neck','shoulder'])pose[key][1]+=breath;
     const stride=(12+run*14)*move;
-    pose.frontFoot=[7+Math.cos(phase)*stride*direction,-Math.max(0,Math.sin(phase))*(5+run*11)*move];
-    pose.backFoot=[-7+Math.cos(phase+Math.PI)*stride*direction,-Math.max(0,Math.sin(phase+Math.PI))*(5+run*11)*move];
+    pose.frontFoot=[7+Math.cos(phase)*stride*direction,-Math.pow(Math.max(0,Math.sin(phase)),1.35)*(6+run*12)*move];
+    pose.backFoot=[-7+Math.cos(phase+Math.PI)*stride*direction,-Math.pow(Math.max(0,Math.sin(phase+Math.PI)),1.35)*(6+run*12)*move];
     const swing=Math.sin(phase)*(10+run*13)*move;
     pose.hand=[lean+8-swing,pose.shoulder[1]+45-run*12*move-Math.abs(swing)*.12];
     pose.otherHand=[lean-8+swing,pose.shoulder[1]+45-run*12*move-Math.abs(swing)*.12];
@@ -1197,6 +1227,7 @@
   }
   function playerTargetPose(p,motion){
     const base=locomotionPose(p,motion);
+    if(p.blueDash){const q=p.blueDash.t/p.blueDash.duration;return fitPlayerLegs(fitPlayerArms({...base,hip:[-2,-45],shoulder:[8,-79],neck:[10,-84],head:[12,-98],hand:[40,-83],otherHand:[-12,-64],frontFoot:[20,-14-Math.sin(q*Math.PI)*9],backFoot:[-23,-4]}));}
     if(state.ultimate)return castBodyPose(castPose(Math.min(2.8,state.ultimate.t)));
     if(p.castRecovery>0)return castBodyPose(castPose(CAST_RECOVERY-p.castRecovery,true));
     let pose=base;
@@ -1221,8 +1252,9 @@
   function updatePlayerMotion(dt){
     const p=state.player;if(!p)return;
     const motion=p.motion||(p.motion={phase:0,move:0,ready:0,guard:0,crouch:0,air:0,pose:null});
-    const approach=(key,target,rate)=>motion[key]+=(target-motion[key])*(1-Math.exp(-rate*dt));
+    const approach=(key,target,rate)=>motion[key]=(motion[key]||0)+(target-(motion[key]||0))*(1-Math.exp(-rate*dt));
     const speed=Math.abs(p.vx),run=clamp01((speed-160)/340),cycleDistance=4*(12+run*14)*PLAYER_SCALE;
+    const acceleration=(p.vx-(motion.velocity??p.vx))/Math.max(.001,dt);approach('drive',Math.max(-1,Math.min(1,acceleration/2200)),12);motion.velocity=p.vx;
     motion.phase+=speed*dt/cycleDistance*Math.PI*2;
     approach('move',speed<3?0:Math.min(1,speed/120),14);approach('ready',state.red.active>0||state.blue.active>0?1:0,17);
     approach('guard',p.block?1:0,25);approach('crouch',p.crouch?1:0,20);approach('air',p.grounded?0:1,22);
@@ -1659,14 +1691,14 @@
   function showLevels() {
     openModal(heading('CHAPTER SELECT','十關試煉','每關都有獨立地形、機關與目標。選擇任一關即可開始。')+`<div class="campaign-levels">${LEVELS.map((l,i)=>`<button class="campaign-level ${i===selectedStage?'selected':''}" data-stage="${i}"><b style="background:${l.theme.accent}">${String(i+1).padStart(2,'0')}</b><span><strong>${l.name}</strong><small>${l.tag}</small><p>${l.description}</p></span><em>${progressRecords[i]?'✓':''}</em></button>`).join('')}</div><button class="primary" id="level-start">進入第 ${String(selectedStage+1).padStart(2,'0')} 關 →</button>`,'home');
     $('#modal-content').querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{selectStage(Number(button.dataset.stage));showLevels();});
-    $('#level-start').onclick=()=>startGame();
+    $('#level-start').onclick=()=>chooseCharacter();
   }
   function finish(win) {
     if(state.mode!=='play')return;state.mode=win?'win':'dead';$('#incantation').classList.add('hidden');clearInput();
     if(win&&state.session==='stage'){const old=progressRecords[state.stageId];progressRecords[state.stageId]=old?Math.min(old,state.elapsed):state.elapsed;try{localStorage.setItem('beyond-progress',JSON.stringify(progressRecords));}catch(_){}}
     const sec=Math.floor(state.elapsed),time=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,last=state.stageId===9;
     openModal(heading(win?'CHAPTER COMPLETE':'TRY AGAIN',win?(last?'十關試煉完成':'關卡完成'):'挑戰結束',state.session==='training'?'訓練中心':`${String(state.stageId+1).padStart(2,'0')} / ${state.map.level.name}`)+`<div class="control-list"><div class="control-row"><kbd>時間</kbd><span>${time}</span></div><div class="control-row"><kbd>擊破守衛</kbd><span>${state.kills} / ${state.enemies.length}</span></div><div class="control-row"><kbd>剩餘生命</kbd><span>${state.player.hp} / 100</span></div></div>${win&&!last&&state.session==='stage'?'<button class="primary" id="next-stage">下一關 →</button>':''}<button class="${win&&!last?'secondary':'primary'}" id="again">再次挑戰</button><button class="secondary" id="result-home">返回主選單</button>`,state.mode);
-    if(win&&!last&&state.session==='stage')$('#next-stage').onclick=()=>{selectStage(state.stageId+1);startGame();};
+    if(win&&!last&&state.session==='stage')$('#next-stage').onclick=()=>{selectStage(state.stageId+1);chooseCharacter();};
     $('#again').onclick=()=>{selectStage(state.stageId);startGame(state.session);};$('#result-home').onclick=home;
   }
   function drawTerrain(cam,w) {
